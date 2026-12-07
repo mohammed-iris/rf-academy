@@ -1,0 +1,5 @@
+services:
+  rf-academy:
+    build: .
+    ports: ["9810:9810"]
+    restart: unless-stopped
