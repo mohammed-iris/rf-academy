@@ -89,7 +89,10 @@ Anything Iris writes. The app never edits this section.
 
 - Dark, instrument-like, lit like a lab bench at night: deep blue-black ground, one bright signal colour per band,
   fine grid lines like an oscilloscope graticule.
-- Type: a clean sans for text, tabular figures for numbers, real maths typesetting for equations.
+- Type: sans only (IBM Plex Sans), tabular figures for numbers, real maths typesetting for equations.
+- App layout in layers: icon rail, navigation sidebar (bands, hardware and concepts, recent), the entry canvas, and a
+  right inspector (outline, properties, links, backlinks), like Obsidian. Raised cards float on the canvas.
+  On a phone the sidebar becomes a menu and the inspector is dropped.
 - Desktop first, but every entry must read on a phone (animation on top, sliders below).
 
 ## Technology
