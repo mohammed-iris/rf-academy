@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { dipoleCm, mismatch } from "../src/antenna";
 import { fspl, fresnelM, microwave, satellite, wifi, type WifiIn } from "../src/rf";
 
 const w: WifiIn = { ghz: 5, widthMHz: 80, apDbm: 20, clientDbm: 14, metres: 3, walls: 0, wallType: "drywall", streams: 2, neighbours: 0 };
@@ -22,5 +23,14 @@ describe("reference values", () => {
     expect(satellite({ ...base, orbit: "GEO" }).delayMs).toBeGreaterThan(240);
     expect(satellite({ ...base, orbit: "LEO" }).delayMs).toBeLessThan(10);
     expect(satellite({ ...base, orbit: "GEO" }).mcs).not.toBeNull();
+  });
+});
+
+describe("antenna", () => {
+  it("2.44 GHz dipole is about 5.8 cm", () => expect(dipoleCm(2.44)).toBeCloseTo(5.84, 1));
+  it("5% short gives VSWR a little over 2 and under 1 dB loss", () => {
+    expect(mismatch(0.95).vswr).toBeCloseTo(2.25, 1);
+    expect(mismatch(0.95).lossDb).toBeLessThan(1);
+    expect(mismatch(1).vswr).toBeLessThan(1.5);
   });
 });

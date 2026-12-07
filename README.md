@@ -1,6 +1,6 @@
 # RF Academy
 
-Interactive lessons for Wi-Fi, microwave and satellite links: animated link view, oscilloscope, spectrum analyser,
+Interactive lessons for Wi-Fi, microwave and satellite links and antennas: animated link view, oscilloscope, spectrum analyser,
 constellation, scenarios, definitions with low and high values, and best practices.
 
 ```sh

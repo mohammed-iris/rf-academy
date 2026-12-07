@@ -13,3 +13,9 @@ canvas{width:100%;display:block;background:#0a0f14;border:1px solid var(--line);
 .stat.good b{color:var(--green)}.stat.warn b{color:var(--amber)}.stat.bad b{color:var(--red)}
 .cap{color:var(--muted);font-size:12px;margin:8px 0 4px}
 .tbl{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:500}
+.fig{background:#0a0f14;border:1px solid var(--line);border-radius:10px;padding:8px}.fig svg{width:100%;max-width:760px;display:block;margin:auto}
+.fig text{fill:var(--text);font-size:14px}.fig path{fill:none}.metal{stroke:#8b949e;stroke-width:3}.thin{stroke-width:2}.shell{fill:none;stroke:#8b949e;stroke-dasharray:4 4}.lead{stroke:#6f7c8a;stroke-dasharray:3 3}
+.wave{stroke:#ef9f27;stroke-width:4;stroke-dasharray:12 9;animation:wave .7s linear infinite}.core{stroke:#d85a30;stroke-width:5}.sleeve{stroke:#378add;stroke-width:4}.env{stroke:var(--amber);stroke-width:2}
+.swing{stroke:var(--green);stroke-width:2.5;animation:swing 1s ease-in-out infinite alternate}.jiggle{fill:var(--green);animation:jiggle 1s ease-in-out infinite alternate}
+@keyframes wave{to{stroke-dashoffset:-21}}@keyframes swing{from{transform:scaleX(1)}to{transform:scaleX(-1)}}@keyframes jiggle{from{transform:translateY(-8px)}to{transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.wave,.swing,.jiggle{animation:none}}

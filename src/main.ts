@@ -1,5 +1,6 @@
 import "./style.css";
 import { LESSONS, type Control, type Values, type View } from "./lessons";
+import { antennaPage } from "./antenna";
 import { constellation, scene, scope, spectrum } from "./draw";
 
 const app = document.querySelector<HTMLElement>("#app")!;
@@ -34,10 +35,12 @@ function control(c: Control) {
 }
 
 function show() {
-  kind = location.hash.slice(1) in LESSONS ? location.hash.slice(1) : "wifi";
+  const name = location.hash.slice(1);
+  kind = name in LESSONS || name === "antennas" ? name : "wifi";
+  document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${kind}`));
+  if (kind === "antennas") return antennaPage(app);
   const L = LESSONS[kind];
   values = { ...L.start };
-  document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${kind}`));
   app.replaceChildren(el("h1", "", L.title), el("p", "sub", L.sub));
   const row = el("div", "row"), note = el("div", "note", "Pick a scenario, then change one value at a time.");
   for (const [name, text, set] of L.scenarios) { const b = el("button", "", name); b.onclick = () => { values = { ...L.start, ...set }; note.textContent = text; row.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); update(); }; row.append(b); }
@@ -52,6 +55,13 @@ function show() {
   for (const t of L.terms) { const r = table.insertRow(); for (const cell of t) r.insertCell().textContent = cell; }
   const wrap = el("div", "tbl"); wrap.append(table);
   const list = el("ul"); list.append(...L.practices.map((p) => el("li", "", p)));
+  if (L.changes) {
+    const t = el("table"), th = t.insertRow();
+    for (const h of ["Change", "Spectrum analyser", "Scope and constellation"]) th.append(el("th", "", h));
+    for (const c of L.changes) { const r = t.insertRow(); for (const cell of c) r.insertCell().textContent = cell; }
+    const box = el("div", "tbl"); box.append(t);
+    app.append(el("h2", "", "What changes when you change a value"), box);
+  }
   app.append(el("h2", "", "Definitions"), wrap, el("h2", "", "Best practices"), list, el("p", "cap", "Simplified teaching model with typical values. Use vendor data, local regulations and planning tools for real designs."));
   update();
 }
@@ -59,7 +69,7 @@ function show() {
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 let last = 0;
 function frame(ms: number) {
-  if (ms - last > (still.matches ? 600 : 50)) {
+  if (kind !== "antennas" && ms - last > (still.matches ? 600 : 50)) {
     last = ms; const t = still.matches ? 0 : ms / 1000;
     scene(ctx[0], kind, values, view, t); scope(ctx[1], view, t); spectrum(ctx[2], view); constellation(ctx[3], view);
   }
