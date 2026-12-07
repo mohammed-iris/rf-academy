@@ -20,6 +20,23 @@ SNR. They link to the bands and uses where they matter, and those link back.
 Zooming is spatial: the spectrum ruler stays on screen as a breadcrumb, and moving down a level is a smooth zoom on
 the same axis, not a page jump. The URL hash names the entry (`#rubber-duck-antenna`), so any entry can be linked.
 
+## Learning path (second way in)
+
+Besides zooming by frequency, the home page offers a "Learning path": the same entries ordered as a curriculum.
+Iris shared the [RFtechnik](https://www.youtube.com/@RFtechnik) channel as a reference for this order and for its
+intuition-first, real-systems style. Its public outline has six stages, which we use as the path's skeleton (our own
+wording and entries, no copied content or branding):
+
+1. Fundamentals: electricity, circuits, signals, electromagnetic theory
+2. Analog RF: noise, filters, oscillators, modulation
+3. EM and microwave: transmission lines, Smith chart, antennas
+4. RF system design: LNAs, PAs, mixers, PLLs, link budgets
+5. Digital communication and measurement: QAM, OFDM, VNAs, spectrum analysers
+6. Real applications: Wi-Fi, LTE, 5G, microwave and satellite links
+
+Each entry has a `path: [stage, order]` field in its front matter. Concepts and hardware entries (antenna, Smith
+chart, filter) mostly live here; band, use and channel entries mostly live on the spectrum.
+
 ## Every entry has the same five parts
 
 1. **Plain explanation.** Two or three short paragraphs a curious non-engineer can follow. No jargon without a link.
@@ -43,6 +60,7 @@ The repository's `notebook/` folder is an Obsidian vault. One Markdown file per 
 ---
 id: rubber-duck-antenna
 title: Rubber duck antenna
+path: [3, 4]              # learning-path stage and order
 level: hardware            # spectrum | band | use | channel | symbol | hardware | concept
 range: [136e6, 520e6]      # Hz, places the entry on the spectrum ruler
 animation: rubber-duck     # names a module in src/animations/
