@@ -124,7 +124,7 @@ function calc(){const {f,h,l}=v(),lam=299.79/f,r=h/lam,rr=40*Math.PI**2*r*r,eta=
 function ui(){const c=calc();$('tho').textContent=$('th').value+'°';$('fo').textContent=c.f+' MHz';$('ho').textContent=Math.round(c.h*100)+' cm';$('lo').textContent=c.l.toFixed(1)+' Ω';
 $('rl').textContent=c.lam.toFixed(2)+' m';$('rh').textContent=c.r.toFixed(3);$('rr').textContent=c.rr.toFixed(2)+' Ω';
 $('re').textContent=(100*c.eta).toFixed(0)+'% ('+(10*Math.log10(c.eta)).toFixed(1)+' dB)';$('eff').className=c.eta<.5?'bad':''}
-const R=()=>(mode===4?drawSum:cam===0?draw3d:draw)();
+const R=()=>(mode===5?drawElectron:mode===4?drawSum:cam===0?draw3d:draw)();
 function size(){dpr=devicePixelRatio||1;W=fig.clientWidth;H=fig.clientHeight;cv.width=W*dpr;cv.height=H*dpr}
 const probe=document.createElement('span');document.body.append(probe);
 const col=(n,al=1)=>{probe.style.color=`var(${n})`;const m=getComputedStyle(probe).color.match(/[\d.]+/g);return `rgba(${m[0]},${m[1]},${m[2]},${al})`};
@@ -223,13 +223,32 @@ g.strokeStyle=col('--hot');g.lineWidth=1.5;g.beginPath();g.moveTo(px,py);g.lineT
 g.fillStyle=mut;g.textAlign='right';g.fillText('Direction '+Math.round(th*180/Math.PI)+'°: '+Math.round(100*sn*S(th))+'% of a tiny source',W-10,H*.5+10);
 g.textAlign='left';g.fillText('dashed: tiny antenna (sin)',10,H-26);g.fillStyle=col('--trace');g.fillText('solid: this antenna, all pieces added',10,H-8);
 }
+
+function drawElectron(){const c=calc();g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+const cx=W*.5,cy=H*.46,rmax=Math.hypot(W,H)*.6,lamPx=Math.max(70,Math.min(W*.5,c.lam*70)),A=Math.min(18,W*.035),ph=t*2*Math.PI*1.1,mut=col('--mut');
+// field lines from the electron; each point shows where the electron was when that bit of field left it
+const NL=small2()?16:24;for(let j=0;j<NL;j++){const th=(j+.5)/NL*Math.PI*2,sx=Math.sin(th),cyy=Math.cos(th);g.strokeStyle=col('--trace',.75);g.lineWidth=1.4;g.beginPath();
+ for(let r=8;r<rmax;r+=3){const ret=ph-2*Math.PI*r/lamPx,d=A*Math.sin(ret)*Math.min(2.2,1+r/lamPx*.45),x=cx+sx*r,y=cy-cyy*r-d;r===8?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()}
+// the electron itself, shaking up and down along the wire
+const ey=cy-A*Math.sin(ph);g.strokeStyle=col('--mut',.5);g.lineWidth=1;g.setLineDash([3,4]);g.beginPath();g.moveTo(cx,cy-A*2.2);g.lineTo(cx,cy+A*2.2);g.stroke();g.setLineDash([]);
+const gl=g.createRadialGradient(cx,ey,0,cx,ey,16);gl.addColorStop(0,col('--hot',1));gl.addColorStop(1,col('--hot',0));g.fillStyle=gl;g.beginPath();g.arc(cx,ey,16,0,7);g.fill();g.fillStyle=col('--hot');g.beginPath();g.arc(cx,ey,5,0,7);g.fill();
+const tb=(x,y,w,h)=>{g.fillStyle=col('--panel',.88);g.fillRect(x,y,w,h)};g.font='13px "IBM Plex Sans",system-ui';tb(0,0,W,48);tb(0,H-26,W,26);g.textAlign='left';g.fillStyle=mut;
+g.fillText('One electron in the antenna, shaken up and down by the radio',12,20);
+g.fillText(W<460?'Each shake sends a kink outward: the wave.':'Each shake puts a kink in its field. The kink runs outward: that is the wave.',12,38);
+// inset: inside the wire
+const iw=Math.min(150,W*.32),ih=Math.min(110,H*.22),ix=W-iw-12,iy=H-ih-30;g.fillStyle=col('--panel',.92);g.strokeStyle=col('--line');g.lineWidth=1;g.beginPath();g.roundRect(ix,iy,iw,ih,8);g.fill();g.stroke();
+g.fillStyle=col('--body');g.fillRect(ix+iw*.3,iy+8,iw*.4,ih-16);
+for(let i=0;i<5;i++)for(let j=0;j<4;j++){const y=iy+16+j*(ih-28)/3,x=ix+iw*.36+i*iw*.07,yy=y-4*Math.sin(ph);g.fillStyle=col('--mut',.5);g.beginPath();g.arc(x,y,2.4,0,7);g.fill();g.fillStyle=col('--hot',.9);g.beginPath();g.arc(x+iw*.035,yy,1.8,0,7);g.fill()}
+g.fillStyle=mut;g.textAlign='center';g.fillText('Inside the wire',ix+iw/2,iy-6);
+g.textAlign='center';g.fillText((W<460?'Biggest kinks sideways: the doughnut again':'Kinks are biggest sideways, none along the shake: the doughnut again'),W/2,H-8)}
+const small2=()=>W<420;
 function loop(){if(!paused){t+=.016*spd;if(cam===0&&!drag&&mode!==3)yaw+=.004*spd}R();requestAnimationFrame(loop)}
 ['f','h','l','th'].forEach(i=>$(i).addEventListener('input',()=>{ui();if(paused)R()}));
 $('pp').onclick=e=>{paused=!paused;e.target.textContent=paused?'Play':'Pause';e.target.setAttribute('aria-pressed',paused)};
 $('sp').onclick=e=>{spd=spd===.5?1:spd===1?2:.5;e.target.textContent='Speed: '+(spd===.5?'slow':spd===1?'normal':'fast')};
 $('cm').onclick=e=>{cam=1-cam;e.target.textContent='Camera: '+(cam?'side':'perspective');if(paused)R()};
 cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,yaw,pitch];cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*.008;pitch=Math.max(-.2,Math.min(1.2,drag[3]+(e.clientY-drag[1])*.006));if(paused)draw3d()});cv.addEventListener('pointerup',()=>drag=null);cv.style.touchAction='none';cv.style.cursor='grab';
-$('vw').onclick=e=>{mode=(mode+1)%5;if(mode===3&&cam===0){yaw=.25;pitch=.3}e.target.textContent='View: '+['field and pattern','pattern only','antenna only','single wave','all pieces added'][mode];$('rw').hidden=mode<3;if(paused)R()};
+$('vw').onclick=e=>{mode=(mode+1)%6;if(mode===3&&cam===0){yaw=.25;pitch=.3}e.target.textContent='View: '+['field and pattern','pattern only','antenna only','single wave','all pieces added','electron view'][mode];$('rw').hidden=mode<3||mode>4;if(paused)R()};
 document.querySelectorAll('#nb button').forEach(b=>b.onclick=()=>location.href='spectrum.html');document.getElementById('tg').onclick=()=>document.getElementById('app').classList.toggle('menu');const ro=new ResizeObserver(()=>{size();R()});ro.observe(fig);ui();size();loop();
 }
 </script>
