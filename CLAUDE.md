@@ -1,0 +1,34 @@
+# CLAUDE.md
+
+RF Academy is Iris's illustrated, interactive RF notebook. Read `docs/DESIGN.md` before changing anything.
+
+## Commands
+
+```sh
+npm ci
+npm run dev        # http://localhost:9810
+npm run typecheck
+npm test           # vitest
+npm run build      # dist/rf-academy.html, one file that opens offline
+docker compose up -d --build
+```
+
+CI runs typecheck, tests and build on every push and PR.
+
+## Layout
+
+- `src/units.ts`, `src/rf.ts`, `src/mcs.ts`: pure RF maths. No DOM. Every formula has a reference-value test in `tests/`.
+- `src/draw.ts`: canvas drawing only; it draws what the maths returns.
+- `src/lessons.ts`, `src/main.ts`: current lessons and UI (to become entries, see DESIGN.md).
+- `notebook/` (planned): the Obsidian vault, one Markdown file per entry.
+
+## Rules
+
+- Never edit the "## My notes" section of a notebook entry. It is Iris's.
+- Keep words and numbers in the vault, code in `src/`. Link entries with `[[wikilinks]]`.
+- Real-world values say where they come from, or say "typical". Power limits and band plans vary by country: say so.
+- Animations must be physically right first, cinematic second, and respect `prefers-reduced-motion`.
+- No runtime network requests: the single-file build must work offline. Bundle any library.
+- Keep dependencies few; add one only when it does real work (e.g. KaTeX, three.js).
+- Mock up new page types for Iris's review before writing app code for them.
+- Iris prefers brief answers.
