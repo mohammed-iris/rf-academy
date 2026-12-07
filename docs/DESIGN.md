@@ -95,6 +95,32 @@ Anything Iris writes. The app never edits this section.
   On a phone the sidebar becomes a menu and the inspector is dropped.
 - Desktop first, but every entry must read on a phone (animation on top, sliders below).
 
+## Animation views (from the rubber duck mock-up)
+
+An entry's animation can offer several views of the same physics, switched with one "View" button. The duck
+mock-up (`docs/mockups/rubber-duck-antenna.html`) defines the pattern every antenna entry should follow:
+
+1. **Field and pattern:** 3D perspective (drag to orbit, slow auto-rotate) with the doughnut pattern and wavefront
+   shells leaving the antenna. A camera button switches to a flat side view.
+2. **Pattern only** and 3. **Antenna only:** for reading one thing at a time.
+4. **Single wave:** one ray with E and B at right angles; a direction slider (angle from the axis) shows the
+   amplitude falling as sin θ.
+5. **All pieces added:** the antenna cut into pieces, each piece's wave as an arrow added head to tail, and the
+   resulting polar pattern compared with a tiny antenna. Shows why long antennas change the pattern.
+6. **Electron view:** one electron shaken along the wire, its field lines kinked by each shake; inset of electrons
+   swaying inside the copper.
+
+Iris's questions while reviewing these became her note "How an antenna radiates"; the real entry's plain
+explanation should answer them in the same order (crests vs loss, one ray, every direction, every piece, electrons
+barely move, frequency vs amplitude, why length relates to wavelength).
+
+## Where the vault lives
+
+Iris's own Obsidian vault is on her laptop (Google Drive), with RF notes in `Learn/RF Comm/`. Open question: should
+the app read entries from a `notebook/` folder in this repo, or from a folder inside her vault (synced or symlinked
+at build time)? Default until decided: `notebook/` in the repo, with "My notes" kept short and linking to her
+vault note by name.
+
 ## Technology
 
 - Keep the current stack: TypeScript, Vite, Vitest, Docker on port 9810, single-file offline build.
