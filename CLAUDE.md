@@ -14,7 +14,7 @@ docker compose up -d --build
 ```
 
 CI runs typecheck, tests and build on every push and PR. `.github/workflows/pages.yml` deploys to GitHub Pages on push to main
-(mock-ups at the root, app at `/app/` until the notebook app replaces the mock-ups). Docker is kept for local use.
+(the app at the root, mock-ups under `/mockups/`). Docker is kept for local use.
 
 ## Layout
 

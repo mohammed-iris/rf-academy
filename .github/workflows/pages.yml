@@ -19,13 +19,12 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci
       - run: npm run build
-      # Site layout: mock-ups at the root for now, current app under /app/.
-      # When the notebook app replaces the mock-ups, point the root at dist/ instead.
+      # Site layout: the notebook app at the root, the reviewed mock-ups under /mockups/.
       - run: |
-          mkdir -p _site/app
-          cp docs/mockups/*.html _site/
-          cp docs/mockups/spectrum.html _site/index.html
-          cp dist/rf-academy.html _site/app/index.html
+          mkdir -p _site/mockups
+          cp dist/rf-academy.html _site/index.html
+          cp docs/mockups/*.html _site/mockups/
+          cp docs/mockups/spectrum.html _site/mockups/index.html
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
   deploy:
