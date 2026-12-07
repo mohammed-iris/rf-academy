@@ -47,7 +47,7 @@ level: hardware            # spectrum | band | use | channel | symbol | hardware
 range: [136e6, 520e6]      # Hz, places the entry on the spectrum ruler
 animation: rubber-duck     # names a module in src/animations/
 equation: short-monopole   # names a module in src/equations/
-links: [[VHF]], [[UHF]], [[2 m amateur band]], [[Quarter-wave whip]]
+links: ["[[VHF]]", "[[UHF]]", "[[2 m amateur band]]", "[[Quarter-wave whip]]"]
 ---
 
 ## Explanation
