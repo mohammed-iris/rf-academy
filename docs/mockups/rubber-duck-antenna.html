@@ -163,6 +163,14 @@ const gy=-bh-u*.25;for(let i=-6;i<=6;i++){L([[i*u,gy,-6*u],[i*u,gy,6*u]],col('--
 const surf=(rf,al,lat,mer,w)=>{const pt=(th,ph)=>{const r=rf(th);return [r*Math.sin(th)*Math.cos(ph),fy+r*Math.cos(th),r*Math.sin(th)*Math.sin(ph)]};
  for(let i=1;i<lat;i++){const th=Math.PI*i/lat,a=[];for(let j=0;j<=48;j++)a.push(pt(th,j/48*Math.PI*2));L(a,col('--trace',al),w)}
  for(let j=0;j<mer;j++){const ph=j/mer*Math.PI*2,a=[];for(let i=0;i<=40;i++)a.push(pt(Math.PI*i/40,ph));L(a,col('--trace',al),w)}};
+if(mode===3){const len=u*4.4,lam=Math.max(u*1.1,Math.min(u*2.6,c.lam*u*1.2)),A=u*1.0*(.35+.65*amp),N=90;
+ L([[0,fy,0],[len,fy,0]],col('--mut',.7),1);const E=[],Bf=[];
+ for(let i=0;i<=N;i++){const x=i/N*len,ph=2*Math.PI*(x/lam-t*1.2),f=Math.sin(ph)*A*Math.min(1,x/(u*.8))*(1/(1+x/(u*4)));E.push([x,fy+f,0]);Bf.push([x,fy,f*.8]);if(i%3===0){L([[x,fy,0],[x,fy+f,0]],col('--trace',.35),1);L([[x,fy,0],[x,fy,f*.8]],col('--hot',.3),1)}}
+ L(E,col('--trace',1),2.4);L(Bf,col('--hot',.9),2);
+ const lx=14,ly=26;g.font='13px "IBM Plex Sans",system-ui';g.textAlign='left';
+ g.fillStyle=col('--trace');g.fillRect(lx,ly-9,14,3);g.fillText('Electric field E, along the antenna',lx+22,ly);
+ g.fillStyle=col('--hot');g.fillRect(lx,ly+13,14,3);g.fillText('Magnetic field B, sideways',lx+22,ly+22);
+ g.fillStyle=col('--mut');g.fillText('Wavelength '+c.lam.toFixed(2)+' m: one full swing',lx+22,ly+44)}
 if(mode<2){surf(th=>R0*Math.sin(th)*1.5,.55,8,8,1.2);
  if(mode===0){const lamPx=Math.max(u*.9,Math.min(u*5,c.lam*u*2)),n=5,ph=(t*lamPx)%lamPx;for(let i=0;i<n;i++){const r=ph+i*lamPx,a=Math.max(0,1-r/(u*7))*amp;if(a<=0)continue;surf(th=>r*(.12+.88*Math.sin(th)),a*.45,6,0,1.4)}}}
 // body: six faces sorted by depth
@@ -181,14 +189,14 @@ if(mode<2)surf(th=>R0*Math.sin(th)*1.5,.2,8,8,1.2);
 // loss sparks at the coil
 const heat=1-c.eta;for(let i=0;i<6&&heat>.02;i++){const k=(t*.8+i/6)%1,a=P(Math.sin(t*3+i*2)*u*.2,fy+k*u*1.2,0);g.fillStyle=col('--hot',heat*.6*(1-k));g.beginPath();g.arc(a[0],a[1],3,0,7);g.fill()}
 const t0=P(0,ah+u*.3,0);g.fillStyle=col('--mut');g.font='13px "IBM Plex Sans",system-ui';g.textAlign='left';g.fillText('Antenna',t0[0]+14,t0[1]);
-g.textAlign='center';g.fillText('Drag to orbit · doughnut: strong sideways, null along the antenna',W/2,H-8)}
-function loop(){if(!paused){t+=.016*spd;if(cam===0&&!drag)yaw+=.004*spd}(cam===0?draw3d:draw)();requestAnimationFrame(loop)}
+g.textAlign='center';g.fillText(''+(mode===3?'One ray: E and B swing at right angles, moving outward':'Rings are wave crests, not lost energy. Drag to orbit')+'',W/2,H-8)}
+function loop(){if(!paused){t+=.016*spd;if(cam===0&&!drag&&mode!==3)yaw+=.004*spd}(cam===0?draw3d:draw)();requestAnimationFrame(loop)}
 ['f','h','l'].forEach(i=>$(i).addEventListener('input',()=>{ui();if(paused)(cam?draw:draw3d)()}));
 $('pp').onclick=e=>{paused=!paused;e.target.textContent=paused?'Play':'Pause';e.target.setAttribute('aria-pressed',paused)};
 $('sp').onclick=e=>{spd=spd===.5?1:spd===1?2:.5;e.target.textContent='Speed: '+(spd===.5?'slow':spd===1?'normal':'fast')};
 $('cm').onclick=e=>{cam=1-cam;e.target.textContent='Camera: '+(cam?'side':'perspective');if(paused)(cam?draw:draw3d)()};
 cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,yaw,pitch];cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*.008;pitch=Math.max(-.2,Math.min(1.2,drag[3]+(e.clientY-drag[1])*.006));if(paused)draw3d()});cv.addEventListener('pointerup',()=>drag=null);cv.style.touchAction='none';cv.style.cursor='grab';
-$('vw').onclick=e=>{mode=(mode+1)%3;e.target.textContent='View: '+['field and pattern','pattern only','antenna only'][mode]};
+$('vw').onclick=e=>{mode=(mode+1)%4;if(mode===3&&cam===0){yaw=.25;pitch=.3}e.target.textContent='View: '+['field and pattern','pattern only','antenna only','single wave'][mode]};
 document.querySelectorAll('#nb button').forEach(b=>b.onclick=()=>location.href='spectrum.html');document.getElementById('tg').onclick=()=>document.getElementById('app').classList.toggle('menu');const ro=new ResizeObserver(()=>{size();(cam?draw:draw3d)()});ro.observe(fig);ui();size();loop();
 }
 </script>
