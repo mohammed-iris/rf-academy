@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>From One Electron</title>
+<style>
+/* Layout: one long reading column, each step opens with a wide interactive figure under a short narration. */
+:root{
+  --bg:#f4f5fa; --surface:#ffffff; --fig:#eceef6; --fg:#15192b; --muted:#4f566e; --line:#d6d9e6;
+  --e:#b35a00; --e2:#6a4fd0; --b:#07768b; --charge:#15192b; --focus:#3556d8;
+  --display:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+  --body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#090d19; --surface:#121829; --fig:#0e1424; --fg:#e9ecf6; --muted:#a0a8c2; --line:#252d47;
+    --e:#ffb347; --e2:#a999ff; --b:#4fd1e6; --charge:#ffffff; --focus:#8fa4ff; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#090d19; --surface:#121829; --fig:#0e1424; --fg:#e9ecf6; --muted:#a0a8c2; --line:#252d47;
+  --e:#ffb347; --e2:#a999ff; --b:#4fd1e6; --charge:#ffffff; --focus:#8fa4ff; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:18px/1.65 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+.in{max-width:1000px;margin-inline:auto}
+.kicker{font:600 13px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--e);margin:0 0 14px}
+h1,h2{font-family:var(--display);line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.4rem,7vw,4.6rem);font-weight:800;max-width:15ch}
+h2{font-size:clamp(1.8rem,4.6vw,2.9rem);font-weight:800;max-width:20ch}
+.hero{padding-block:56px 48px}
+.lead{font-size:1.25rem;max-width:34em;color:var(--fg);margin:22px 0 10px}
+.hint{color:var(--muted);margin:0;font-size:1rem}
+.step{padding-block:60px 12px;border-top:1px solid var(--line)}
+.copy{max-width:38em;margin-top:18px}
+.copy p{margin:0 0 14px}
+.aside{border-left:3px solid var(--line);padding-left:14px;color:var(--muted);font-size:1rem}
+.e{color:var(--e);font-weight:600}.b{color:var(--b);font-weight:600}.v{color:var(--e2);font-weight:600}
+.figure{margin-top:26px}
+canvas{display:block;width:100%;aspect-ratio:16/9;background:var(--fig);border:1px solid var(--line);border-radius:6px;touch-action:pan-y}
+#c1{cursor:grab}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:12px}
+.btn{font:600 15px/1 var(--body);padding:14px 16px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:6px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.btn:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sl{display:flex;align-items:center;gap:10px;font-size:.95rem;color:var(--muted);min-width:0;flex:1 1 260px}
+.sl input[type=range]{flex:1;min-width:0;accent-color:var(--e);height:32px}
+.sl output{font:600 14px var(--mono);color:var(--fg);min-width:3.2em;text-align:right}
+.chk{display:flex;align-items:center;gap:6px;font-size:.95rem}
+.chk input{accent-color:var(--e);width:18px;height:18px}
+.cap{margin:10px 0 0;font-size:.95rem;color:var(--muted);max-width:46em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.read div{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-width:0}
+.read span{display:block;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.read strong{display:block;font:600 1.25rem/1.3 var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.eq{font:600 1.5rem var(--mono);margin:6px 0 16px}
+ol.recap{max-width:38em;padding-left:1.3em;margin:18px 0 0}
+ol.recap li{margin-bottom:8px}
+.end{padding-block:60px 0;border-top:1px solid var(--line);margin-top:48px;color:var(--muted);font-size:1rem}
+@media (max-width:640px){canvas{aspect-ratio:4/3}body{font-size:17px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="in">
+  <p class="kicker">RF Academy</p>
+  <h1>From one electron to a radio wave</h1>
+  <p class="lead">Every radio link you have used, from FM in the car to a microwave dish across the city, starts with the same event. An electron gets pushed back and forth. This page builds the whole idea from that one electron, a single step at a time.</p>
+  <p class="hint">Six short steps. Every picture reacts when you touch it.</p>
+</div></header>
+
+<main>
+<section class="step"><div class="in">
+  <p class="kicker">Step 1</p>
+  <h2>Start with one electron, sitting still</h2>
+  <div class="copy">
+    <p>An electron carries electric charge. Charge has a <span class="e">field</span> around it: an invisible influence that fills the space and would push or pull on any other charge that wandered in. We draw the field as lines. The arrows point toward the electron because electrons are negative.</p>
+    <p>Drag it around. The whole field goes with it.</p>
+    <p class="aside">Keep one detail in mind. Here the field follows the electron instantly. That is a shortcut, and Step 4 takes it away.</p>
+  </div>
+  <div class="figure">
+    <canvas id="c1" tabindex="0" role="img" aria-label="An electron with electric field lines pointing toward it. Drag it, or use the arrow keys, to move it."></canvas>
+    <p class="cap">Electric field of a single electron. The field points in every direction in space, so the camera turns slowly to show it in 3D. Drag the dot or tap anywhere to move it. On a keyboard, focus the picture and use the arrow keys.</p>
+  </div>
+</div></section>
+
+<section class="step"><div class="in">
+  <p class="kicker">Step 2</p>
+  <h2>Now let it move</h2>
+  <div class="copy">
+    <p>A charge that sits still makes only an electric field. A charge that moves makes a second one, a <span class="b">magnetic field</span>, and it does not point along the motion. It curls around it.</p>
+    <p>Picture a skewer with donuts threaded on it. The skewer is the path of the electrons. The donuts are the magnetic field. Point your right thumb along the current and your fingers curl the way the field goes.</p>
+    <p>Reverse the current and every ring turns the other way. Then slide the view angle to 90° and look straight down the wire. The stack of donuts becomes concentric circles.</p>
+  </div>
+  <div class="figure">
+    <canvas id="c2" role="img" aria-label="A wire carrying current with rings of magnetic field around it. Arrows on the rings show the field direction."></canvas>
+    <div class="ctl">
+      <button class="btn" id="b2f" aria-pressed="true" type="button">Current to the right</button>
+      <button class="btn" id="b2r" aria-pressed="false" type="button">Current to the left</button>
+      <label class="sl" for="s2">View angle <input id="s2" type="range" min="0" max="90" value="50"><output id="o2">50°</output></label>
+    </div>
+    <p class="cap">Dark dots are electrons. They drift against the arrow because current is defined as the flow of positive charge. Teal rings and arrows are the magnetic field.</p>
+  </div>
+</div></section>
+
+<section class="step"><div class="in">
+  <p class="kicker">Step 3</p>
+  <h2>Many electrons, pushed back and forth</h2>
+  <div class="copy">
+    <p>A wire holds a huge crowd of electrons. Push them one way and you have a current. Push them the other way and the donuts flip. Now keep reversing the push, over and over, very fast.</p>
+    <p>The field breathes in and out, and it turns around every half cycle. A Wi-Fi radio at 2.4 GHz reverses its push 4.8 billion times each second.</p>
+  </div>
+  <div class="figure">
+    <canvas id="c3" role="img" aria-label="The same wire with an alternating current. The rings grow, shrink and reverse direction."></canvas>
+    <div class="ctl">
+      <label class="sl" for="s3">View angle <input id="s3" type="range" min="0" max="90" value="50"><output id="o3">50°</output></label>
+    </div>
+    <p class="cap">Slowed down a billion times or more. The rings fade as the current passes through zero and brighten when it reverses.</p>
+  </div>
+</div></section>
+
+<section class="step"><div class="in">
+  <p class="kicker">Step 4</p>
+  <h2>The universe has a speed limit</h2>
+  <div class="copy">
+    <p>Here is the catch. Nothing travels faster than light, and that includes news about where an electron is. When the electron shakes, a faraway piece of field cannot know yet. It keeps pointing at the old position.</p>
+    <p>The change spreads outward as a ring at 300,000 kilometres per second. Press <em>Shake once</em> and watch one shell of changed field leave in every direction.</p>
+    <p>Then press <em>Keep shaking</em>. The picture shows how strong the sideways field is. Nothing leaves along the line of the shaking. The most leaves at the sides. That shape is the donut again, and it is why antennas favour some directions. Raise the camera to 90° and you look straight down the shaking line.</p>
+  </div>
+  <div class="figure">
+    <canvas id="c4" role="img" aria-label="A heat map of the field spreading from a shaking electron. Colour shows which way the field points."></canvas>
+    <div class="ctl">
+      <button class="btn" id="b4a" aria-pressed="true" type="button">Shake once</button>
+      <button class="btn" id="b4b" aria-pressed="false" type="button">Keep shaking</button>
+      <label class="sl" for="s4">Camera height <input id="s4" type="range" min="0" max="90" value="25"><output id="o4">25°</output></label>
+    </div>
+    <p class="cap">3D view. The electron shakes up and down along the dashed line. Each ring is a slice of a spherical shell. <span class="e">Amber</span> is field pointing one way, <span class="v">violet</span> is the opposite way. Brighter means stronger.</p>
+  </div>
+</div></section>
+
+<section class="step"><div class="in">
+  <p class="kicker">Step 5</p>
+  <h2>Two fields that hold each other up</h2>
+  <div class="copy">
+    <p>A changing electric field makes a magnetic field. A changing magnetic field makes an electric field. Out in empty space the two keep regenerating each other, and the pair carries on with no wire and no electron to push it. That is an electromagnetic wave.</p>
+    <p>The <span class="e">electric part</span>, the <span class="b">magnetic part</span> and the direction of travel sit at right angles to one another. The two parts rise and fall together.</p>
+  </div>
+  <div class="figure">
+    <canvas id="c5" role="img" aria-label="A travelling electromagnetic wave with the electric field in one plane and the magnetic field in a perpendicular plane."></canvas>
+    <div class="ctl">
+      <label class="chk" for="k5e"><input id="k5e" type="checkbox" checked>Electric field</label>
+      <label class="chk" for="k5b"><input id="k5b" type="checkbox" checked>Magnetic field</label>
+      <label class="sl" for="s5">View angle <input id="s5" type="range" min="0" max="90" value="50"><output id="o5">50°</output></label>
+    </div>
+    <p class="cap">The wave travels to the right. Turn one field off and rotate the view to see how the planes sit.</p>
+  </div>
+</div></section>
+
+<section class="step"><div class="in">
+  <p class="kicker">Step 6</p>
+  <h2>Give the shaking a shape: the antenna</h2>
+  <div class="copy">
+    <p>To launch a wave on purpose, shake electrons in a piece of metal. It works best when the metal fits the wave. One wavelength is the distance between two crests. A rod half that long lets the electrons slosh in step with the wave. They move most in the middle, where the cable connects, and not at all at the tips. That is a half-wave dipole.</p>
+    <p>The wavelength comes from one line, where c is the speed of light and f is the frequency.</p>
+    <p class="eq">λ = c / f</p>
+    <p>Slide the frequency. A higher frequency makes a shorter wave and a smaller antenna. An FM antenna is a stick. A Wi-Fi antenna is shorter than your finger.</p>
+  </div>
+  <div class="figure">
+    <canvas id="c6" role="img" aria-label="A half-wave dipole antenna fed by a cable, with current largest in the middle and zero at the tips."></canvas>
+    <div class="ctl">
+      <label class="sl" for="freq">Frequency <input id="freq" type="range" min="0" max="1000" value="500"></label>
+      <label class="sl" for="s6">Camera height <input id="s6" type="range" min="0" max="90" value="25"><output id="o6">25°</output></label>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="read">
+      <div><span>Frequency</span><strong id="r-f">-</strong></div>
+      <div><span>Wavelength λ</span><strong id="r-l">-</strong></div>
+      <div><span>Half-wave rod λ/2</span><strong id="r-h">-</strong></div>
+      <div><span>Built length</span><strong id="r-b">-</strong></div>
+      <div><span>About the size of</span><strong id="r-s">-</strong></div>
+    </div>
+    <p class="cap">Built length is about 5% shorter than λ/2 because real rods are slightly slower to resonate than the ideal maths says. The teal curve is the current along the rod, and the amber and violet shells are the wave leaving it. Raise the camera to look down on the rod.</p>
+  </div>
+</div></section>
+
+<section class="step"><div class="in">
+  <p class="kicker">Last step</p>
+  <h2>Catching it again</h2>
+  <div class="copy">
+    <p>The wave crosses the room. Its field pushes on the electrons in the receiving antenna, and they shake in the same pattern, only a very long way weaker. A receiver amplifies that tiny current.</p>
+    <p>To carry information, the sender changes the wave a little: its strength, its frequency or its timing. Those three changes are called modulation. The whole story in order:</p>
+  </div>
+  <ol class="recap">
+    <li>A still charge has an electric field around it.</li>
+    <li>A moving charge adds a magnetic field that loops around its path.</li>
+    <li>Shake the charge and both fields change.</li>
+    <li>Changes spread outward at the speed of light, strongest sideways to the shaking.</li>
+    <li>The two changing fields sustain each other as a wave, and an antenna of the right length launches and catches it.</li>
+  </ol>
+  <div class="end"><div class="in">Next stop: the field donuts, seen from the top, the side and at an angle.</div></div>
+</div></section>
+</main>
+
+<script>
+(function(){
+'use strict';
+var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var TAU=Math.PI*2, T={};
+function $(id){return document.getElementById(id);}
+function readTokens(){var s=getComputedStyle(document.documentElement);function g(n){return s.getPropertyValue(n).trim();}
+  T={fig:g('--fig'),fg:g('--fg'),muted:g('--muted'),line:g('--line'),e:g('--e'),e2:g('--e2'),b:g('--b'),charge:g('--charge')};}
+function rgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function a(h,al){var c=rgb(h);return 'rgba('+c[0]+','+c[1]+','+c[2]+','+al+')';}
+function proj(x,y,z,yaw,pitch){var cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  var x1=x*cy+z*sy,z1=-x*sy+z*cy,y2=y*cp-z1*sp;return [x1,-y2,y*sp+z1*cp];}
+function arrow(ctx,x,y,ang,s,col){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle=col;ctx.beginPath();
+  ctx.moveTo(s,0);ctx.lineTo(-s*.7,s*.62);ctx.lineTo(-s*.7,-s*.62);ctx.closePath();ctx.fill();ctx.restore();}
+function label(ctx,txt,x,y,align,col){ctx.font='600 12px '+getComputedStyle(document.body).getPropertyValue('--mono');
+  ctx.font='600 12px ui-monospace,Menlo,Consolas,monospace';ctx.textAlign=align||'left';ctx.textBaseline='middle';
+  var m=ctx.measureText(txt).width,px=align==='right'?x-m:align==='center'?x-m/2:x;
+  ctx.fillStyle=a(T.fig,.85);ctx.fillRect(px-6,y-10,m+12,20);ctx.fillStyle=col||T.muted;ctx.fillText(txt,x,y);}
+function pressed(btns,on){btns.forEach(function(b){b.setAttribute('aria-pressed',b===on?'true':'false');});}
+
+var figs=[],now=0;
+function fig(canvas,o){
+  var f={canvas:canvas,ctx:canvas.getContext('2d'),w:0,h:0,visible:false,animated:!!o.animated,draw:o.draw,state:o.state||{}};
+  f.resize=function(){var dpr=Math.min(window.devicePixelRatio||1,2),w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+    f.w=w;f.h=h;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);f.ctx.setTransform(dpr,0,0,dpr,0,0);f.redraw();};
+  f.redraw=function(){if(!f.w)return;f.draw(f,RM?(o.staticT||1.3):now,0);};
+  figs.push(f);new ResizeObserver(f.resize).observe(canvas);
+  if(f.animated)new IntersectionObserver(function(es){f.visible=es[0].isIntersecting;},{rootMargin:'80px'}).observe(canvas);
+  return f;}
+var prev=performance.now();
+function loop(ts){var dt=Math.max(0,Math.min(.05,(ts-prev)/1000));prev=ts;now+=dt;
+  for(var i=0;i<figs.length;i++){var f=figs[i];if(f.animated&&f.visible&&f.w)f.draw(f,now,dt);}
+  requestAnimationFrame(loop);}
+function themeChange(){readTokens();figs.forEach(function(f){f.redraw();});}
+readTokens();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeChange);
+new MutationObserver(themeChange).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* Step 1: one electron and its field, in 3D */
+function drawStill(f,t){var ctx=f.ctx,w=f.w,h=f.h,s=f.state;ctx.clearRect(0,0,w,h);
+  var ex=s.x*w,ey=s.y*h,n=46,len=Math.hypot(w,h)*.6,yaw=t*.3,pitch=.4;
+  for(var i=0;i<n;i++){var yv=1-2*(i+.5)/n,rad=Math.sqrt(1-yv*yv),th=i*2.399963,
+    p=proj(Math.cos(th)*rad,yv,Math.sin(th)*rad,yaw,pitch),sx=p[0],sy=p[1],al=.3+.65*(p[2]+1)/2;
+    var g=ctx.createLinearGradient(ex+sx*20,ey+sy*20,ex+sx*len*.55,ey+sy*len*.55);
+    g.addColorStop(0,a(T.e,al));g.addColorStop(1,a(T.e,0));
+    ctx.strokeStyle=g;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ex+sx*20,ey+sy*20);ctx.lineTo(ex+sx*len,ey+sy*len);ctx.stroke();
+    if(Math.hypot(sx,sy)>.25)[80,170,270].forEach(function(r,k){arrow(ctx,ex+sx*r,ey+sy*r,Math.atan2(sy,sx)+Math.PI,7,a(T.e,Math.max(0,al-k*.25)));});}
+  ctx.fillStyle=a(T.e,.2);ctx.beginPath();ctx.arc(ex,ey,17,0,TAU);ctx.fill();
+  ctx.fillStyle=T.charge;ctx.beginPath();ctx.arc(ex,ey,10,0,TAU);ctx.fill();
+  ctx.fillStyle=T.fig;ctx.fillRect(ex-5,ey-1.5,10,3);
+  if(!s.moved)label(ctx,'drag me',ex,ey+38,'center',T.fg);}
+var f1=fig($('c1'),{animated:true,staticT:1.3,state:{x:.5,y:.5,moved:false},draw:drawStill}),c1=$('c1'),drag=false;
+function setPos(x,y){var r=c1.getBoundingClientRect();f1.state.x=Math.min(.97,Math.max(.03,(x-r.left)/r.width));
+  f1.state.y=Math.min(.95,Math.max(.05,(y-r.top)/r.height));f1.state.moved=true;f1.redraw();}
+c1.addEventListener('pointerdown',function(e){drag=true;c1.setPointerCapture(e.pointerId);c1.style.cursor='grabbing';setPos(e.clientX,e.clientY);});
+c1.addEventListener('pointermove',function(e){if(drag)setPos(e.clientX,e.clientY);});
+['pointerup','pointercancel'].forEach(function(n){c1.addEventListener(n,function(){drag=false;c1.style.cursor='grab';});});
+c1.addEventListener('keydown',function(e){var d={ArrowLeft:[-.03,0],ArrowRight:[.03,0],ArrowUp:[0,-.04],ArrowDown:[0,.04]}[e.key];
+  if(!d)return;e.preventDefault();f1.state.x=Math.min(.97,Math.max(.03,f1.state.x+d[0]));f1.state.y=Math.min(.95,Math.max(.05,f1.state.y+d[1]));f1.state.moved=true;f1.redraw();});
+
+/* Steps 2 and 3: current in a wire and the rings around it */
+function makeRings(canvas,mode){
+  var st={mode:mode,yaw:50*Math.PI/180,phase:0};
+  return fig(canvas,{animated:true,state:st,staticT:.9,draw:function(f,t,dt){
+    var ctx=f.ctx,w=f.w,h=f.h,s=f.state;ctx.clearRect(0,0,w,h);
+    var cur=s.mode==='fwd'?1:s.mode==='rev'?-1:Math.sin(t*TAU*.3);
+    s.phase+=cur*dt*1.5;
+    var sc=Math.min(w/470,h/270),cx=w/2,cy=h/2,pitch=.38;
+    function P(x,y,z){var p=proj(x,y,z,s.yaw,pitch);return [cx+p[0]*sc,cy+p[1]*sc];}
+    var A0=P(-200,0,0),A1=P(200,0,0);
+    ctx.strokeStyle=a(T.charge,.85);ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(A0[0],A0[1]);ctx.lineTo(A1[0],A1[1]);ctx.stroke();
+    var ab=Math.abs(cur),rings=[[-150,46],[-150,88],[-75,46],[-75,88],[0,46],[0,88],[75,46],[75,88],[150,46],[150,88]];
+    rings.forEach(function(r){ctx.strokeStyle=a(T.b,.2+.6*ab);ctx.lineWidth=2;ctx.beginPath();
+      for(var i=0;i<=64;i++){var ph=i/64*TAU,p=P(r[0],r[1]*Math.cos(ph),r[1]*Math.sin(ph));i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);}ctx.stroke();
+      if(ab>.08){var sg=cur>=0?1:-1;for(var k=0;k<3;k++){var ph2=s.phase*.9+k*TAU/3+r[1],p1=P(r[0],r[1]*Math.cos(ph2),r[1]*Math.sin(ph2)),
+        p2=P(r[0],r[1]*Math.cos(ph2+.06*sg),r[1]*Math.sin(ph2+.06*sg));arrow(ctx,p1[0],p1[1],Math.atan2(p2[1]-p1[1],p2[0]-p1[0]),7,a(T.b,.35+.65*ab));}}});
+    for(var i=0;i<9;i++){var x=((i*50-s.phase*30)%400+400)%400-200,p=P(x,0,0);
+      ctx.fillStyle=T.charge;ctx.strokeStyle=T.fig;ctx.lineWidth=2;ctx.beginPath();ctx.arc(p[0],p[1],5,0,TAU);ctx.fill();ctx.stroke();}
+    var txt=s.mode==='alt'?('current '+(cur>=0?'→':'←')+' '+Math.round(ab*100)+'%'):(cur>0?'current →':'← current');
+    label(ctx,txt,12,22,'left',T.fg);
+  }});}
+var f2=makeRings($('c2'),'fwd'),f3=makeRings($('c3'),'alt');
+function bindYaw(sl,out,f){sl.addEventListener('input',function(){f.state.yaw=sl.value*Math.PI/180;out.textContent=sl.value+'°';f.redraw();});}
+bindYaw($('s2'),$('o2'),f2);bindYaw($('s3'),$('o3'),f3);
+$('b2f').addEventListener('click',function(){f2.state.mode='fwd';pressed([$('b2f'),$('b2r')],$('b2f'));f2.redraw();});
+$('b2r').addEventListener('click',function(){f2.state.mode='rev';pressed([$('b2f'),$('b2r')],$('b2r'));f2.redraw();});
+
+/* Shells of field leaving a shaking charge, drawn in 3D. Brightness follows sin(theta), so the axis is silent. */
+function shells(ctx,P,o){
+  var lat=[],i;for(i=1;i<=11;i++)lat.push(i*Math.PI/12);
+  function pt(r,th,ph){return P(r*Math.sin(th)*Math.cos(ph),r*Math.cos(th),r*Math.sin(th)*Math.sin(ph));}
+  function shell(r,sign,fade,lw){if(fade<.02||r<2)return;var col=sign>0?T.e:T.e2;ctx.lineWidth=lw;
+    lat.forEach(function(th){ctx.strokeStyle=a(col,Math.min(1,Math.sin(th)*fade*1.2));ctx.beginPath();
+      for(var k=0;k<=40;k++){var q=pt(r,th,k/40*TAU);k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}ctx.stroke();});
+    for(var m=0;m<4;m++){for(var k=0;k<16;k++){var t0=k/16*Math.PI,t1=(k+1)/16*Math.PI,q0=pt(r,t0,m*Math.PI/4),q1=pt(r,t1,m*Math.PI/4),
+      q2=pt(r,t0,m*Math.PI/4+Math.PI),q3=pt(r,t1,m*Math.PI/4+Math.PI);ctx.strokeStyle=a(col,Math.min(1,Math.sin((t0+t1)/2)*fade*.8));
+      ctx.beginPath();ctx.moveTo(q0[0],q0[1]);ctx.lineTo(q1[0],q1[1]);ctx.moveTo(q2[0],q2[1]);ctx.lineTo(q3[0],q3[1]);ctx.stroke();}}}
+  if(o.mode==='pulse'){var R=o.cpx*1.4*o.tp;shell(R,1,Math.min(1,R/(o.lam*.3))*Math.max(0,1-R/(o.Rmax*1.1)),2.4);}
+  else{var half=o.lam/2,u=o.cpx*o.t/half,n0=Math.floor(u),cnt=Math.ceil(o.Rmax/half)+1;
+    for(i=0;i<=cnt;i++){var n=n0-i,r=(u-n)*half,sg=(((n%2)+2)%2===0)?1:-1;
+      shell(r,sg,Math.max(0,1-r/o.Rmax)*Math.min(1,r/(o.lam*.25)),1.6);}}
+}
+var DEG=Math.PI/180;
+/* Step 4: the field spreading from a shaking electron */
+var f4=fig($('c4'),{animated:true,staticT:1.3,state:{mode:'pulse',tp:1.2,pitch:25*DEG},draw:function(f,t,dt){
+  var ctx=f.ctx,w=f.w,h=f.h,s=f.state;ctx.clearRect(0,0,w,h);
+  if(!RM&&s.mode==='pulse'){s.tp+=dt;if(s.tp>5)s.tp=0;}
+  var pulse=s.mode==='pulse',tp=RM?1.5:s.tp,sc=Math.min(w/400,h/360),cx=w/2,cy=h/2,lam=110,cpx=lam*.45,Rmax=170,om=TAU*cpx/lam;
+  function P(x,y,z){var p=proj(x,y,z,.5,s.pitch);return [cx+p[0]*sc,cy+p[1]*sc];}
+  var a0=P(0,-Rmax*.95,0),a1=P(0,Rmax*.95,0);ctx.strokeStyle=a(T.muted,.7);ctx.lineWidth=1.2;ctx.setLineDash([4,5]);
+  ctx.beginPath();ctx.moveTo(a0[0],a0[1]);ctx.lineTo(a1[0],a1[1]);ctx.stroke();ctx.setLineDash([]);
+  shells(ctx,P,{mode:s.mode,lam:lam,cpx:cpx,tp:tp,t:t,Rmax:Rmax});
+  var yo=pulse?10*Math.sin(Math.min(tp,.6)/.6*Math.PI):10*Math.sin(om*t),e=P(0,yo,0);
+  ctx.fillStyle=T.charge;ctx.strokeStyle=T.fig;ctx.lineWidth=2;ctx.beginPath();ctx.arc(e[0],e[1],7,0,TAU);ctx.fill();ctx.stroke();
+  if(pulse){label(ctx,'shell: how far the news has travelled',12,22,'left',T.fg);label(ctx,'outside the shell the field has not heard yet',12,h-22,'left',T.muted);}
+  else{label(ctx,'silent along the dashed shaking line',12,22,'left',T.fg);label(ctx,'loudest around the middle',12,h-22,'left',T.muted);}
+}});
+$('b4a').addEventListener('click',function(){f4.state.mode='pulse';f4.state.tp=0;pressed([$('b4a'),$('b4b')],$('b4a'));f4.redraw();});
+$('b4b').addEventListener('click',function(){f4.state.mode='wave';pressed([$('b4a'),$('b4b')],$('b4b'));f4.redraw();});
+function bindPitch(sl,out,f){sl.addEventListener('input',function(){f.state.pitch=sl.value*DEG;out.textContent=sl.value+'°';f.redraw();});}
+bindPitch($('s4'),$('o4'),f4);
+
+/* Step 5: the travelling wave */
+var f5=fig($('c5'),{animated:true,staticT:.8,state:{yaw:50*Math.PI/180,e:true,b:true},draw:function(f,t){
+  var ctx=f.ctx,w=f.w,h=f.h,s=f.state;ctx.clearRect(0,0,w,h);
+  var sc=Math.min(w/460,h/250),cx=w/2,cy=h/2,L=200,A=72,k=TAU/190,ph=t*2.2;
+  function P(x,y,z){var p=proj(x,y,z,s.yaw,.4);return [cx+p[0]*sc,cy+p[1]*sc];}
+  function poly(pts,col){ctx.fillStyle=col;ctx.beginPath();pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});ctx.closePath();ctx.fill();}
+  if(s.e)poly([P(-L,-A*1.25,0),P(L,-A*1.25,0),P(L,A*1.25,0),P(-L,A*1.25,0)],a(T.e,.07));
+  if(s.b)poly([P(-L,0,-A*1.25),P(L,0,-A*1.25),P(L,0,A*1.25),P(-L,0,A*1.25)],a(T.b,.07));
+  var p0=P(-L,0,0),p1=P(L,0,0);ctx.strokeStyle=a(T.muted,.8);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.lineTo(p1[0],p1[1]);ctx.stroke();
+  function field(col,mk){ctx.lineWidth=1.3;ctx.strokeStyle=a(col,.5);
+    for(var x=-L+10;x<=L;x+=19){var v=A*Math.sin(k*x-ph),q=mk(x,v),o=mk(x,0);ctx.beginPath();ctx.moveTo(o[0],o[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();}
+    ctx.lineWidth=2.8;ctx.strokeStyle=col;ctx.beginPath();
+    for(var x2=-L;x2<=L;x2+=4){var q2=mk(x2,A*Math.sin(k*x2-ph));x2===-L?ctx.moveTo(q2[0],q2[1]):ctx.lineTo(q2[0],q2[1]);}ctx.stroke();}
+  if(s.e)field(T.e,function(x,v){return P(x,v,0);});
+  if(s.b)field(T.b,function(x,v){return P(x,0,v);});
+  var tip=P(L,0,0);arrow(ctx,tip[0],tip[1],Math.atan2(tip[1]-P(L-30,0,0)[1],tip[0]-P(L-30,0,0)[0]),9,T.muted);
+  label(ctx,'travels this way',Math.min(w-12,tip[0]),Math.max(22,tip[1]-18),'right',T.fg);
+  if(s.e){var le=P(-L*.55,A*1.25,0);label(ctx,'electric field E',le[0],le[1],'center',T.e);}
+  if(s.b){var lb=P(-L*.55,0,A*1.3);label(ctx,'magnetic field B',lb[0],lb[1],'center',T.b);}
+}});
+bindYaw($('s5'),$('o5'),f5);
+$('k5e').addEventListener('change',function(e){f5.state.e=e.target.checked;f5.redraw();});
+$('k5b').addEventListener('change',function(e){f5.state.b=e.target.checked;f5.redraw();});
+
+/* Step 6: half-wave dipole and wavelength */
+var C=299792458,FMIN=30e6,FMAX=30e9;
+function fmtF(f){return f>=1e9?(f/1e9).toFixed(f>=1e10?1:2)+' GHz':(f/1e6).toFixed(f>=1e8?0:1)+' MHz';}
+function fmtL(m){return m>=1?m.toFixed(2)+' m':m>=.01?(m*100).toFixed(1)+' cm':(m*1000).toFixed(1)+' mm';}
+function sizeOf(h){return h>=1?'a walking stick':h>=.3?'a school ruler':h>=.1?'a pen':h>=.04?'a house key':h>=.015?'a coin':'a grain of rice';}
+var f6=fig($('c6'),{animated:true,staticT:.7,state:{lenText:'',pitch:25*DEG},draw:function(f,t){
+  var ctx=f.ctx,w=f.w,h=f.h,s=f.state;ctx.clearRect(0,0,w,h);
+  var sc=Math.min(w/440,h/360),cx=w*.5,cy=h*.52,Lh=100,om=t*TAU*.5,lam=110,cpx=lam*.45,Rmax=170;
+  function P(x,y,z){var p=proj(x,y,z,.5,s.pitch);return [cx+p[0]*sc,cy+p[1]*sc];}
+  function seg(a,b){ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
+  shells(ctx,P,{mode:'wave',lam:lam,cpx:cpx,t:t,Rmax:Rmax});
+  ctx.lineCap='round';ctx.strokeStyle=a(T.muted,.95);ctx.lineWidth=3;seg(P(-210,0,-3),P(-4,0,-3));seg(P(-210,0,3),P(-4,0,3));
+  var amp=45,ci=Math.cos(om);ctx.beginPath();var q=P(14,-Lh,0);ctx.moveTo(q[0],q[1]);
+  for(var y=-Lh;y<=Lh;y+=4){q=P(14+amp*Math.cos(Math.PI*y/(2*Lh))*ci,y,0);ctx.lineTo(q[0],q[1]);}
+  q=P(14,Lh,0);ctx.lineTo(q[0],q[1]);ctx.closePath();ctx.fillStyle=a(T.b,.3);ctx.fill();ctx.strokeStyle=T.b;ctx.lineWidth=2.5;ctx.stroke();
+  ctx.strokeStyle=T.fg;ctx.lineWidth=6;seg(P(0,-Lh,0),P(0,-4,0));seg(P(0,4,0),P(0,Lh,0));
+  for(var i=0;i<11;i++){var yi=-Lh+8+i*(2*Lh-16)/10,dy=9*Math.cos(Math.PI*yi/(2*Lh))*Math.sin(om),e=P(0,yi+dy,0);
+    ctx.fillStyle=T.charge;ctx.strokeStyle=T.fig;ctx.lineWidth=2;ctx.beginPath();ctx.arc(e[0],e[1],4,0,TAU);ctx.fill();ctx.stroke();}
+  ctx.strokeStyle=T.fg;ctx.lineWidth=1.5;seg(P(-40,-Lh,0),P(-40,Lh,0));seg(P(-46,-Lh,0),P(-34,-Lh,0));seg(P(-46,Lh,0),P(-34,Lh,0));
+  var lp=P(-40,Lh,0);label(ctx,'λ/2 = '+s.lenText,lp[0],lp[1]-18,'center',T.fg);
+  var cp=P(-210,0,0);label(ctx,'cable from the radio',Math.max(10,cp[0]),Math.min(h-14,cp[1]+26),'left',T.muted);
+  label(ctx,'current: 0 at the tips, max at the feed',12,22,'left',T.muted);
+}});
+bindPitch($('s6'),$('o6'),f6);
+var slF=$('freq'),presets=[['FM radio',100e6],['Cellular',1.8e9],['Wi-Fi 2.4 GHz',2.44e9],['Wi-Fi 5 GHz',5.5e9],['Microwave link',18e9]];
+function toVal(f){return Math.round(1000*Math.log(f/FMIN)/Math.log(FMAX/FMIN));}
+function update(){var f=FMIN*Math.pow(FMAX/FMIN,slF.value/1000),lam=C/f,half=lam/2;
+  $('r-f').textContent=fmtF(f);$('r-l').textContent=fmtL(lam);$('r-h').textContent=fmtL(half);$('r-b').textContent=fmtL(half*.95);$('r-s').textContent=sizeOf(half);
+  f6.state.lenText=fmtL(half);f6.redraw();
+  document.querySelectorAll('#chips .btn').forEach(function(b){b.setAttribute('aria-pressed',Math.abs(toVal(+b.dataset.f)-slF.value)<4?'true':'false');});}
+presets.forEach(function(p){var b=document.createElement('button');b.className='btn';b.type='button';b.textContent=p[0];b.dataset.f=p[1];
+  b.addEventListener('click',function(){slF.value=toVal(p[1]);update();});$('chips').appendChild(b);});
+slF.value=toVal(2.44e9);slF.addEventListener('input',update);update();
+
+if(!RM)requestAnimationFrame(loop);
+})();
+</script>
+
+</body>
+</html>
