@@ -86,7 +86,7 @@ ol.recap li{margin-bottom:8px}
   </div>
   <div class="figure">
     <canvas id="c1" tabindex="0" role="img" aria-label="An electron with electric field lines pointing toward it. Drag it, or use the arrow keys, to move it."></canvas>
-    <p class="cap">Electric field of a single electron. Drag the dot or tap anywhere to move it. On a keyboard, focus the picture and use the arrow keys.</p>
+    <p class="cap">Electric field of a single electron. The field points in every direction in space, so the camera turns slowly to show it in 3D. Drag the dot or tap anywhere to move it. On a keyboard, focus the picture and use the arrow keys.</p>
   </div>
 </div></section>
 
@@ -130,16 +130,17 @@ ol.recap li{margin-bottom:8px}
   <h2>The universe has a speed limit</h2>
   <div class="copy">
     <p>Here is the catch. Nothing travels faster than light, and that includes news about where an electron is. When the electron shakes, a faraway piece of field cannot know yet. It keeps pointing at the old position.</p>
-    <p>The change spreads outward as a ring at 300,000 kilometres per second. Press <em>Shake once</em> and watch one shake leave.</p>
-    <p>Then press <em>Keep shaking</em>. The picture shows how strong the sideways field is. Nothing leaves along the line of the shaking. The most leaves at the sides. That shape is the donut again, and it is why antennas favour some directions.</p>
+    <p>The change spreads outward as a ring at 300,000 kilometres per second. Press <em>Shake once</em> and watch one shell of changed field leave in every direction.</p>
+    <p>Then press <em>Keep shaking</em>. The picture shows how strong the sideways field is. Nothing leaves along the line of the shaking. The most leaves at the sides. That shape is the donut again, and it is why antennas favour some directions. Raise the camera to 90° and you look straight down the shaking line.</p>
   </div>
   <div class="figure">
     <canvas id="c4" role="img" aria-label="A heat map of the field spreading from a shaking electron. Colour shows which way the field points."></canvas>
     <div class="ctl">
       <button class="btn" id="b4a" aria-pressed="true" type="button">Shake once</button>
       <button class="btn" id="b4b" aria-pressed="false" type="button">Keep shaking</button>
+      <label class="sl" for="s4">Camera height <input id="s4" type="range" min="0" max="90" value="25"><output id="o4">25°</output></label>
     </div>
-    <p class="cap">Side view. The electron shakes up and down. <span class="e">Amber</span> is field pointing one way, <span class="v">violet</span> is the opposite way. Brighter means stronger.</p>
+    <p class="cap">3D view. The electron shakes up and down along the dashed line. Each ring is a slice of a spherical shell. <span class="e">Amber</span> is field pointing one way, <span class="v">violet</span> is the opposite way. Brighter means stronger.</p>
   </div>
 </div></section>
 
@@ -174,6 +175,7 @@ ol.recap li{margin-bottom:8px}
     <canvas id="c6" role="img" aria-label="A half-wave dipole antenna fed by a cable, with current largest in the middle and zero at the tips."></canvas>
     <div class="ctl">
       <label class="sl" for="freq">Frequency <input id="freq" type="range" min="0" max="1000" value="500"></label>
+      <label class="sl" for="s6">Camera height <input id="s6" type="range" min="0" max="90" value="25"><output id="o6">25°</output></label>
     </div>
     <div class="chips" id="chips"></div>
     <div class="read">
@@ -183,7 +185,7 @@ ol.recap li{margin-bottom:8px}
       <div><span>Built length</span><strong id="r-b">-</strong></div>
       <div><span>About the size of</span><strong id="r-s">-</strong></div>
     </div>
-    <p class="cap">Built length is about 5% shorter than λ/2 because real rods are slightly slower to resonate than the ideal maths says. The teal curve is the current along the rod.</p>
+    <p class="cap">Built length is about 5% shorter than λ/2 because real rods are slightly slower to resonate than the ideal maths says. The teal curve is the current along the rod, and the amber and violet shells are the wave leaving it. Raise the camera to look down on the rod.</p>
   </div>
 </div></section>
 
@@ -216,7 +218,7 @@ function readTokens(){var s=getComputedStyle(document.documentElement);function 
 function rgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
 function a(h,al){var c=rgb(h);return 'rgba('+c[0]+','+c[1]+','+c[2]+','+al+')';}
 function proj(x,y,z,yaw,pitch){var cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
-  var x1=x*cy+z*sy,z1=-x*sy+z*cy,y2=y*cp-z1*sp;return [x1,-y2];}
+  var x1=x*cy+z*sy,z1=-x*sy+z*cy,y2=y*cp-z1*sp;return [x1,-y2,y*sp+z1*cp];}
 function arrow(ctx,x,y,ang,s,col){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle=col;ctx.beginPath();
   ctx.moveTo(s,0);ctx.lineTo(-s*.7,s*.62);ctx.lineTo(-s*.7,-s*.62);ctx.closePath();ctx.fill();ctx.restore();}
 function label(ctx,txt,x,y,align,col){ctx.font='600 12px '+getComputedStyle(document.body).getPropertyValue('--mono');
@@ -243,19 +245,20 @@ readTokens();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeChange);
 new MutationObserver(themeChange).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
-/* Step 1: one electron and its field */
-function drawStill(f){var ctx=f.ctx,w=f.w,h=f.h,s=f.state;ctx.clearRect(0,0,w,h);
-  var ex=s.x*w,ey=s.y*h,n=20,len=Math.hypot(w,h)*.6;
-  for(var i=0;i<n;i++){var an=i/n*TAU+.1,dx=Math.cos(an),dy=Math.sin(an);
-    var g=ctx.createLinearGradient(ex+dx*20,ey+dy*20,ex+dx*len*.55,ey+dy*len*.55);
-    g.addColorStop(0,a(T.e,.95));g.addColorStop(1,a(T.e,0));
-    ctx.strokeStyle=g;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ex+dx*20,ey+dy*20);ctx.lineTo(ex+dx*len,ey+dy*len);ctx.stroke();
-    [80,170,270].forEach(function(r,k){arrow(ctx,ex+dx*r,ey+dy*r,an+Math.PI,7,a(T.e,.95-k*.28));});}
+/* Step 1: one electron and its field, in 3D */
+function drawStill(f,t){var ctx=f.ctx,w=f.w,h=f.h,s=f.state;ctx.clearRect(0,0,w,h);
+  var ex=s.x*w,ey=s.y*h,n=46,len=Math.hypot(w,h)*.6,yaw=t*.3,pitch=.4;
+  for(var i=0;i<n;i++){var yv=1-2*(i+.5)/n,rad=Math.sqrt(1-yv*yv),th=i*2.399963,
+    p=proj(Math.cos(th)*rad,yv,Math.sin(th)*rad,yaw,pitch),sx=p[0],sy=p[1],al=.3+.65*(p[2]+1)/2;
+    var g=ctx.createLinearGradient(ex+sx*20,ey+sy*20,ex+sx*len*.55,ey+sy*len*.55);
+    g.addColorStop(0,a(T.e,al));g.addColorStop(1,a(T.e,0));
+    ctx.strokeStyle=g;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ex+sx*20,ey+sy*20);ctx.lineTo(ex+sx*len,ey+sy*len);ctx.stroke();
+    if(Math.hypot(sx,sy)>.25)[80,170,270].forEach(function(r,k){arrow(ctx,ex+sx*r,ey+sy*r,Math.atan2(sy,sx)+Math.PI,7,a(T.e,Math.max(0,al-k*.25)));});}
   ctx.fillStyle=a(T.e,.2);ctx.beginPath();ctx.arc(ex,ey,17,0,TAU);ctx.fill();
   ctx.fillStyle=T.charge;ctx.beginPath();ctx.arc(ex,ey,10,0,TAU);ctx.fill();
   ctx.fillStyle=T.fig;ctx.fillRect(ex-5,ey-1.5,10,3);
   if(!s.moved)label(ctx,'drag me',ex,ey+38,'center',T.fg);}
-var f1=fig($('c1'),{state:{x:.5,y:.5,moved:false},draw:drawStill}),c1=$('c1'),drag=false;
+var f1=fig($('c1'),{animated:true,staticT:1.3,state:{x:.5,y:.5,moved:false},draw:drawStill}),c1=$('c1'),drag=false;
 function setPos(x,y){var r=c1.getBoundingClientRect();f1.state.x=Math.min(.97,Math.max(.03,(x-r.left)/r.width));
   f1.state.y=Math.min(.95,Math.max(.05,(y-r.top)/r.height));f1.state.moved=true;f1.redraw();}
 c1.addEventListener('pointerdown',function(e){drag=true;c1.setPointerCapture(e.pointerId);c1.style.cursor='grabbing';setPos(e.clientX,e.clientY);});
@@ -291,30 +294,40 @@ bindYaw($('s2'),$('o2'),f2);bindYaw($('s3'),$('o3'),f3);
 $('b2f').addEventListener('click',function(){f2.state.mode='fwd';pressed([$('b2f'),$('b2r')],$('b2f'));f2.redraw();});
 $('b2r').addEventListener('click',function(){f2.state.mode='rev';pressed([$('b2f'),$('b2r')],$('b2r'));f2.redraw();});
 
+/* Shells of field leaving a shaking charge, drawn in 3D. Brightness follows sin(theta), so the axis is silent. */
+function shells(ctx,P,o){
+  var lat=[],i;for(i=1;i<=11;i++)lat.push(i*Math.PI/12);
+  function pt(r,th,ph){return P(r*Math.sin(th)*Math.cos(ph),r*Math.cos(th),r*Math.sin(th)*Math.sin(ph));}
+  function shell(r,sign,fade,lw){if(fade<.02||r<2)return;var col=sign>0?T.e:T.e2;ctx.lineWidth=lw;
+    lat.forEach(function(th){ctx.strokeStyle=a(col,Math.min(1,Math.sin(th)*fade*1.2));ctx.beginPath();
+      for(var k=0;k<=40;k++){var q=pt(r,th,k/40*TAU);k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}ctx.stroke();});
+    for(var m=0;m<4;m++){for(var k=0;k<16;k++){var t0=k/16*Math.PI,t1=(k+1)/16*Math.PI,q0=pt(r,t0,m*Math.PI/4),q1=pt(r,t1,m*Math.PI/4),
+      q2=pt(r,t0,m*Math.PI/4+Math.PI),q3=pt(r,t1,m*Math.PI/4+Math.PI);ctx.strokeStyle=a(col,Math.min(1,Math.sin((t0+t1)/2)*fade*.8));
+      ctx.beginPath();ctx.moveTo(q0[0],q0[1]);ctx.lineTo(q1[0],q1[1]);ctx.moveTo(q2[0],q2[1]);ctx.lineTo(q3[0],q3[1]);ctx.stroke();}}}
+  if(o.mode==='pulse'){var R=o.cpx*1.4*o.tp;shell(R,1,Math.min(1,R/(o.lam*.3))*Math.max(0,1-R/(o.Rmax*1.1)),2.4);}
+  else{var half=o.lam/2,u=o.cpx*o.t/half,n0=Math.floor(u),cnt=Math.ceil(o.Rmax/half)+1;
+    for(i=0;i<=cnt;i++){var n=n0-i,r=(u-n)*half,sg=(((n%2)+2)%2===0)?1:-1;
+      shell(r,sg,Math.max(0,1-r/o.Rmax)*Math.min(1,r/(o.lam*.25)),1.6);}}
+}
+var DEG=Math.PI/180;
 /* Step 4: the field spreading from a shaking electron */
-var f4=fig($('c4'),{animated:true,staticT:1.3,state:{mode:'pulse',tp:1.2},draw:function(f,t,dt){
-  var ctx=f.ctx,w=f.w,h=f.h,s=f.state;
-  var gw=Math.max(60,Math.round(w/3)),gh=Math.max(40,Math.round(h/3));
-  if(!s.off||s.off.width!==gw||s.off.height!==gh){s.off=document.createElement('canvas');s.off.width=gw;s.off.height=gh;s.img=s.off.getContext('2d').createImageData(gw,gh);}
-  if(!RM&&s.mode==='pulse'){s.tp+=dt;if(s.tp>6)s.tp=0;}
-  var tp=RM?1.8:s.tp,lam=Math.max(70,w/6),k=TAU/lam,cpx=lam*.45,om=k*cpx,R=cpx*1.4*tp,wp=lam*.28;
-  var bg=rgb(T.fig),c1=rgb(T.e),c2=rgb(T.e2),d=s.img.data,pulse=s.mode==='pulse',cx=w/2,cy=h/2;
-  for(var j=0;j<gh;j++){for(var i=0;i<gw;i++){
-    var dx=(i+.5)/gw*w-cx,dy=(j+.5)/gh*h-cy,r=Math.sqrt(dx*dx+dy*dy)||1,v=Math.abs(dx)/r;
-    v*=1/(1+r/(w*.35))*Math.min(1,r/(lam*.5))*1.5;
-    if(pulse){var q=(r-R)/wp;v*=Math.exp(-q*q);}else v*=Math.cos(k*r-om*t);
-    var al=Math.min(1,Math.abs(v)),c=v>0?c1:c2,o=(j*gw+i)*4;
-    d[o]=bg[0]+(c[0]-bg[0])*al;d[o+1]=bg[1]+(c[1]-bg[1])*al;d[o+2]=bg[2]+(c[2]-bg[2])*al;d[o+3]=255;}}
-  s.off.getContext('2d').putImageData(s.img,0,0);
-  ctx.clearRect(0,0,w,h);ctx.imageSmoothingEnabled=true;ctx.drawImage(s.off,0,0,w,h);
-  var yo=pulse?12*Math.sin(Math.min(tp,.6)/.6*Math.PI):12*Math.sin(om*t);
-  if(pulse){ctx.strokeStyle=a(T.fg,.45);ctx.setLineDash([5,5]);ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.stroke();ctx.setLineDash([]);}
-  ctx.fillStyle=T.charge;ctx.strokeStyle=T.fig;ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy-yo,7,0,TAU);ctx.fill();ctx.stroke();
-  if(pulse){label(ctx,'ring: how far the news has travelled',12,22,'left',T.fg);label(ctx,'outside the ring the field has not heard yet',12,h-22,'left',T.muted);}
-  else{label(ctx,'silent along the shaking line',cx,22,'center',T.muted);label(ctx,'loudest sideways',w-12,cy,'right',T.fg);}
+var f4=fig($('c4'),{animated:true,staticT:1.3,state:{mode:'pulse',tp:1.2,pitch:25*DEG},draw:function(f,t,dt){
+  var ctx=f.ctx,w=f.w,h=f.h,s=f.state;ctx.clearRect(0,0,w,h);
+  if(!RM&&s.mode==='pulse'){s.tp+=dt;if(s.tp>5)s.tp=0;}
+  var pulse=s.mode==='pulse',tp=RM?1.5:s.tp,sc=Math.min(w/400,h/360),cx=w/2,cy=h/2,lam=110,cpx=lam*.45,Rmax=170,om=TAU*cpx/lam;
+  function P(x,y,z){var p=proj(x,y,z,.5,s.pitch);return [cx+p[0]*sc,cy+p[1]*sc];}
+  var a0=P(0,-Rmax*.95,0),a1=P(0,Rmax*.95,0);ctx.strokeStyle=a(T.muted,.7);ctx.lineWidth=1.2;ctx.setLineDash([4,5]);
+  ctx.beginPath();ctx.moveTo(a0[0],a0[1]);ctx.lineTo(a1[0],a1[1]);ctx.stroke();ctx.setLineDash([]);
+  shells(ctx,P,{mode:s.mode,lam:lam,cpx:cpx,tp:tp,t:t,Rmax:Rmax});
+  var yo=pulse?10*Math.sin(Math.min(tp,.6)/.6*Math.PI):10*Math.sin(om*t),e=P(0,yo,0);
+  ctx.fillStyle=T.charge;ctx.strokeStyle=T.fig;ctx.lineWidth=2;ctx.beginPath();ctx.arc(e[0],e[1],7,0,TAU);ctx.fill();ctx.stroke();
+  if(pulse){label(ctx,'shell: how far the news has travelled',12,22,'left',T.fg);label(ctx,'outside the shell the field has not heard yet',12,h-22,'left',T.muted);}
+  else{label(ctx,'silent along the dashed shaking line',12,22,'left',T.fg);label(ctx,'loudest around the middle',12,h-22,'left',T.muted);}
 }});
 $('b4a').addEventListener('click',function(){f4.state.mode='pulse';f4.state.tp=0;pressed([$('b4a'),$('b4b')],$('b4a'));f4.redraw();});
 $('b4b').addEventListener('click',function(){f4.state.mode='wave';pressed([$('b4a'),$('b4b')],$('b4b'));f4.redraw();});
+function bindPitch(sl,out,f){sl.addEventListener('input',function(){f.state.pitch=sl.value*DEG;out.textContent=sl.value+'°';f.redraw();});}
+bindPitch($('s4'),$('o4'),f4);
 
 /* Step 5: the travelling wave */
 var f5=fig($('c5'),{animated:true,staticT:.8,state:{yaw:50*Math.PI/180,e:true,b:true},draw:function(f,t){
@@ -345,27 +358,25 @@ var C=299792458,FMIN=30e6,FMAX=30e9;
 function fmtF(f){return f>=1e9?(f/1e9).toFixed(f>=1e10?1:2)+' GHz':(f/1e6).toFixed(f>=1e8?0:1)+' MHz';}
 function fmtL(m){return m>=1?m.toFixed(2)+' m':m>=.01?(m*100).toFixed(1)+' cm':(m*1000).toFixed(1)+' mm';}
 function sizeOf(h){return h>=1?'a walking stick':h>=.3?'a school ruler':h>=.1?'a pen':h>=.04?'a house key':h>=.015?'a coin':'a grain of rice';}
-var f6=fig($('c6'),{animated:true,staticT:.7,state:{lenText:''},draw:function(f,t){
+var f6=fig($('c6'),{animated:true,staticT:.7,state:{lenText:'',pitch:25*DEG},draw:function(f,t){
   var ctx=f.ctx,w=f.w,h=f.h,s=f.state;ctx.clearRect(0,0,w,h);
-  var cx=w*.56,cy=h/2,Lh=Math.min(h*.36,150),om=t*TAU*.5;
-  for(var j=0;j<4;j++){var r=((t*38+j*85)%340+340)%340,al=.4*(1-r/340);ctx.strokeStyle=a(T.e,al);ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(cx,cy,r,r*.55,0,0,TAU);ctx.stroke();}
-  ctx.strokeStyle=a(T.muted,.9);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(w*.05,cy-3);ctx.lineTo(cx-3,cy-3);ctx.moveTo(w*.05,cy+3);ctx.lineTo(cx-3,cy+3);ctx.stroke();
-  label(ctx,'cable from the radio',w*.05,cy-26,'left',T.muted);
-  var amp=Math.min(70,w*.12),ci=Math.cos(om);
-  ctx.beginPath();ctx.moveTo(cx+16,cy-Lh);
-  for(var y=-Lh;y<=Lh;y+=4){ctx.lineTo(cx+16+amp*Math.cos(Math.PI*y/(2*Lh))*ci,cy+y);}
-  ctx.lineTo(cx+16,cy+Lh);ctx.closePath();ctx.fillStyle=a(T.b,.28);ctx.fill();ctx.strokeStyle=T.b;ctx.lineWidth=2.5;ctx.stroke();
-  ctx.setLineDash([4,5]);ctx.strokeStyle=a(T.b,.5);ctx.lineWidth=1.2;ctx.beginPath();
-  for(var y2=-Lh;y2<=Lh;y2+=4){var xx=cx+16+amp*Math.cos(Math.PI*y2/(2*Lh));y2===-Lh?ctx.moveTo(xx,cy+y2):ctx.lineTo(xx,cy+y2);}ctx.stroke();ctx.setLineDash([]);
-  ctx.strokeStyle=T.fg;ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx,cy-Lh);ctx.lineTo(cx,cy-4);ctx.moveTo(cx,cy+4);ctx.lineTo(cx,cy+Lh);ctx.stroke();
-  for(var i=0;i<11;i++){var yi=-Lh+8+i*(2*Lh-16)/10,dy=12*Math.cos(Math.PI*yi/(2*Lh))*Math.sin(om);
-    ctx.fillStyle=T.charge;ctx.strokeStyle=T.fig;ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy+yi+dy,4,0,TAU);ctx.fill();ctx.stroke();}
-  var dx=cx-40;ctx.strokeStyle=T.fg;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(dx,cy-Lh);ctx.lineTo(dx,cy+Lh);
-  ctx.moveTo(dx-6,cy-Lh);ctx.lineTo(dx+6,cy-Lh);ctx.moveTo(dx-6,cy+Lh);ctx.lineTo(dx+6,cy+Lh);ctx.stroke();
-  label(ctx,'λ/2 = '+s.lenText,dx-12,cy+Lh*.5,'right',T.fg);
-  label(ctx,'current is zero at the tips',cx+16,cy-Lh-14,'center',T.muted);
-  label(ctx,'largest at the feed',cx+16,cy+Lh+14,'center',T.muted);
+  var sc=Math.min(w/440,h/360),cx=w*.5,cy=h*.52,Lh=100,om=t*TAU*.5,lam=110,cpx=lam*.45,Rmax=170;
+  function P(x,y,z){var p=proj(x,y,z,.5,s.pitch);return [cx+p[0]*sc,cy+p[1]*sc];}
+  function seg(a,b){ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
+  shells(ctx,P,{mode:'wave',lam:lam,cpx:cpx,t:t,Rmax:Rmax});
+  ctx.lineCap='round';ctx.strokeStyle=a(T.muted,.95);ctx.lineWidth=3;seg(P(-210,0,-3),P(-4,0,-3));seg(P(-210,0,3),P(-4,0,3));
+  var amp=45,ci=Math.cos(om);ctx.beginPath();var q=P(14,-Lh,0);ctx.moveTo(q[0],q[1]);
+  for(var y=-Lh;y<=Lh;y+=4){q=P(14+amp*Math.cos(Math.PI*y/(2*Lh))*ci,y,0);ctx.lineTo(q[0],q[1]);}
+  q=P(14,Lh,0);ctx.lineTo(q[0],q[1]);ctx.closePath();ctx.fillStyle=a(T.b,.3);ctx.fill();ctx.strokeStyle=T.b;ctx.lineWidth=2.5;ctx.stroke();
+  ctx.strokeStyle=T.fg;ctx.lineWidth=6;seg(P(0,-Lh,0),P(0,-4,0));seg(P(0,4,0),P(0,Lh,0));
+  for(var i=0;i<11;i++){var yi=-Lh+8+i*(2*Lh-16)/10,dy=9*Math.cos(Math.PI*yi/(2*Lh))*Math.sin(om),e=P(0,yi+dy,0);
+    ctx.fillStyle=T.charge;ctx.strokeStyle=T.fig;ctx.lineWidth=2;ctx.beginPath();ctx.arc(e[0],e[1],4,0,TAU);ctx.fill();ctx.stroke();}
+  ctx.strokeStyle=T.fg;ctx.lineWidth=1.5;seg(P(-40,-Lh,0),P(-40,Lh,0));seg(P(-46,-Lh,0),P(-34,-Lh,0));seg(P(-46,Lh,0),P(-34,Lh,0));
+  var lp=P(-40,Lh,0);label(ctx,'λ/2 = '+s.lenText,lp[0],lp[1]-18,'center',T.fg);
+  var cp=P(-210,0,0);label(ctx,'cable from the radio',Math.max(10,cp[0]),Math.min(h-14,cp[1]+26),'left',T.muted);
+  label(ctx,'current: 0 at the tips, max at the feed',12,22,'left',T.muted);
 }});
+bindPitch($('s6'),$('o6'),f6);
 var slF=$('freq'),presets=[['FM radio',100e6],['Cellular',1.8e9],['Wi-Fi 2.4 GHz',2.44e9],['Wi-Fi 5 GHz',5.5e9],['Microwave link',18e9]];
 function toVal(f){return Math.round(1000*Math.log(f/FMIN)/Math.log(FMAX/FMIN));}
 function update(){var f=FMIN*Math.pow(FMAX/FMIN,slF.value/1000),lam=C/f,half=lam/2;
