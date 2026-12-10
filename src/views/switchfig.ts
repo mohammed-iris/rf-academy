@@ -22,7 +22,7 @@ export function viewFolder(pane: Pane, sc: ReturnType<typeof world>, start: Lens
     cells: (x: number, y: number) => { const l = LENSES[y * 2 + x]; return { title: l ? l.label : "", value: l ? l.id : start }; } }) as RadioGridApi<Lens>)
     .on("change", (ev) => { sc.setLens(ev.value); Object.assign(show, sc.layers); pane.refresh(); });
   const show: Layers = { ...sc.layers };
-  const names: Record<keyof Layers, string> = { e: "electric field E", h: "magnetic field H", s: "power flow S", glow: "average power", charge: "charge + −", electrons: "electrons", cable: "cable", space: "fields in space" };
+  const names: Record<keyof Layers, string> = { e: "electric field E", h: "magnetic field H", s: "power flow S", glow: "average power", charge: "charge + −", electrons: "electrons", cable: "cable", space: "fields in space", pattern: "radiation pattern" };
   (Object.keys(names) as (keyof Layers)[]).forEach((k) => view.addBinding(show, k, { label: names[k] }).on("change", (ev) => sc.setLayer(k, ev.value)));
   return view;
 }
@@ -38,8 +38,8 @@ export function switchFigure(steps: string[]) {
     <div class="rc-fighead"><span class="rc-k hot">Watch it happen</span><b>Switching on</b><span>From the first wave leaving the radio to a steady standing wave on the antenna. The simulation pauses at each step; press Continue.</span></div>
     <div class="rc-labbody"><div class="rc-stage rc-3d"><div class="rc-gl" aria-label="3D view of the radio, the cable and the antenna as the transmitter switches on. Drag to turn, scroll to zoom."></div>
       ${legendStrip()}
-      <canvas class="rc-ray rc-scope" aria-hidden="true"></canvas><canvas class="rc-ray rc-armplot" aria-hidden="true"></canvas></div>
-      <div class="rc-side"><div class="rc-now" aria-live="polite"><p data-now>${marked.parseInline(steps[0] ?? "", { async: false }) as string}</p><button class="rc-btn hot sm" data-go>Switch on</button></div><div class="rc-pane"></div></div></div>
+      <canvas class="rc-ray rc-scope" aria-hidden="true"></canvas><canvas class="rc-ray rc-armplot" aria-hidden="true"></canvas><div class="rc-stagenav"><button class="rc-btn hot sm" data-go>Switch on</button></div></div>
+      <div class="rc-side"><div class="rc-now" aria-live="polite"><p data-now>${marked.parseInline(steps[0] ?? "", { async: false }) as string}</p></div><div class="rc-pane"></div></div></div>
     <div class="rc-steps"><span class="rc-k">All steps</span><ol>${steps.map((s, i) => `<li data-step="${i}">${marked.parseInline(s, { async: false }) as string}</li>`).join("")}</ol></div>
     <div class="rc-try"><p class="rc-real">A time-domain simulation of the cable and the antenna (the telegrapher's equations). The antenna is drawn as its two arms opened into a line λ/4 long, with the radiation spread along it so it looks like 73 Ω at the feed; Za ≈ 450 Ω is Schelkunoff's average for a thin 2.4 GHz dipole. The radio absorbs any wave that comes back. Electric field lines, magnetic loops and power flow around the antenna are computed from its simulated current with the light-speed delay included (src/fieldlines.ts); more lines means a stronger field. One cycle takes 3 s here; at 2.4 GHz it takes 0.42 ns. Electron motion is magnified.</p></div></figure>`;
 }
@@ -145,7 +145,7 @@ export function mountSwitch(fig: HTMLElement): () => void {
   Object.keys(R).forEach((k) => out.addBinding(R, k, { readonly: true, interval: 0 }));
   viewFolder(pane, sc, "line");
 
-  function restart() { sc.reset(); sim = new SwitchOn(cfg); prev = { V: new Float64Array(sim.V.length), I: new Float64Array(sim.I.length), Q: new Float64Array(sim.Q.length) }; acc = 0; tArr = -1; stepNow = -1; held = -1; go.hidden = true; playing = !still.matches; trace.length = 0; ref(); showStep(0); }
+  function restart() { sc.reset(); sim = new SwitchOn(cfg); prev = { V: new Float64Array(sim.V.length), I: new Float64Array(sim.I.length), Q: new Float64Array(sim.Q.length) }; acc = 0; tArr = -1; stepNow = -1; held = -1; playing = !still.matches; go.hidden = playing; go.textContent = "Switch on"; trace.length = 0; ref(); showStep(0); }
   // the scope keeps the last few cycles of the waves at the feed
   const trace: { t: number; b: number; l: number; s: number; f: number }[] = [];
   function advance(cycles: number) {
@@ -209,7 +209,7 @@ export function mountSwitch(fig: HTMLElement): () => void {
   ref(); showStep(0);
   const onResize = () => sc.resize(); addEventListener("resize", onResize);
   const end = () => { pane.dispose(); sc.destroy(); removeEventListener("resize", onResize); };
-  if (still.matches) { pauseAtSteps = false; go.hidden = true; advance(12); draw(); return end; }
+  // reduced motion: nothing moves until Switch on is pressed (playing starts false); it still pauses at each step
   const stop = loop((dt) => { const r = fig.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; if (playing) advance((Math.min(dt, 0.1) * speed) / PERIOD); draw(); });
   return () => { stop(); end(); };
 }

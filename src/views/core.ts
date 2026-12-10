@@ -22,7 +22,7 @@ export function coreView(main: HTMLElement): () => void {
     .on("change", (ev) => { w.setLens(ev.value); Object.assign(ui, w.layers); pane.refresh(); });
   const ui: Layers & { speed: number } = { ...w.layers, speed: 0.33 };
   const lay = pane.addFolder({ title: "Show" });
-  const names: Record<keyof Layers, string> = { e: "electric field E", h: "magnetic field H", s: "power flow S", glow: "average power", charge: "charge + −", electrons: "electrons", cable: "cable", space: "fields in space" };
+  const names: Record<keyof Layers, string> = { e: "electric field E", h: "magnetic field H", s: "power flow S", glow: "average power", charge: "charge + −", electrons: "electrons", cable: "cable", space: "fields in space", pattern: "radiation pattern" };
   (Object.keys(names) as (keyof Layers)[]).forEach((k) => lay.addBinding(ui, k, { label: names[k] }).on("change", (ev) => w.setLayer(k, ev.value)));
   lay.addBinding(ui, "speed", { label: "speed", min: 0.05, max: 1, step: 0.01 });
   const onResize = () => w.resize(); addEventListener("resize", onResize);

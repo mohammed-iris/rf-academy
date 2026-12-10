@@ -14,6 +14,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { FieldLines } from "../fieldlines";
+import { dipolePattern } from "../chain";
 
 export const COLOURS = { e: "#ff9a3c", h: "#38c8f0", s: "#b77dff", charge: "#e8edf2", electron: "#d9dee4", metal: "#b87d4b" } as const;
 export type Lens = "electron" | "antenna" | "space" | "cable" | "chain" | "line";
@@ -51,7 +52,7 @@ export const LENSES: { id: Lens; label: string; where: string }[] = [
   { id: "cable", label: "The cable", where: "Chapter 4" },
   { id: "chain", label: "Whole chain", where: "Bench" },
 ];
-export interface Layers { e: boolean; h: boolean; s: boolean; glow: boolean; charge: boolean; electrons: boolean; cable: boolean; space: boolean }
+export interface Layers { e: boolean; h: boolean; s: boolean; glow: boolean; charge: boolean; electrons: boolean; cable: boolean; space: boolean; pattern: boolean }
 
 const TAU = Math.PI * 2, K = TAU, CABLE = { r1: 0.012, r2: 0.04 };
 
@@ -131,8 +132,16 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
   cable.add(cS, cSh);
   const cRings = new THREE.InstancedMesh(new THREE.TorusGeometry((CABLE.r1 + CABLE.r2) / 2, 0.0018, 6, 40).rotateY(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff }), ST); cable.add(cRings);
 
+  // ---- radiation pattern: far-field |E(θ)| of the wire (src/chain.ts dipolePattern), as a surface of revolution ----
+  const patMat = new THREE.MeshBasicMaterial({ color: C.s, wireframe: true, transparent: true, opacity: 0.35, depthWrite: false });
+  const pattern = new THREE.Mesh(new THREE.BufferGeometry(), patMat); pattern.visible = false; scene.add(pattern);
+  // ---- ground: a monopole over a conducting plane has the field of a dipole twice as tall, above the plane only ----
+  const groundDisc = new THREE.Mesh(new THREE.CircleGeometry(GRID.rhoMax * 1.1, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x8d9aa5, metalness: 0.5, roughness: 0.6, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
+  groundDisc.visible = false; scene.add(groundDisc);
+  const above = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)];
+  let ground = false;
   // ---- state ----
-  let t = 0, tPushed = -1e9, layers: Layers = { e: true, h: true, s: true, glow: true, charge: true, electrons: true, cable: true, space: true };
+  let t = 0, tPushed = -1e9, layers: Layers = { e: true, h: true, s: true, glow: true, charge: true, electrons: true, cable: true, space: true, pattern: false };
   let goal: { p: THREE.Vector3; at: THREE.Vector3 } | null = null, lens: Lens = "antenna";
   const levels: number[] = []; const NL = 8;
   let cellsI = new Float32Array(Math.round(0.25 / DT)), cellsQ = new Float32Array(cellsI.length);
@@ -192,12 +201,13 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
     eLines.visible = eHeads.visible = layers.e && layers.space;
     if (layers.e && layers.space) {
       const seg = fl.contours(levels), ns = seg.length / 5, pos = new Float32Array(ns * 12);
-      for (let i = 0; i < ns; i++) { const [r0, y0, r1, y1] = [seg[i * 5], seg[i * 5 + 1], seg[i * 5 + 2], seg[i * 5 + 3]]; pos.set([r0, y0, 0, r1, y1, 0, -r0, y0, 0, -r1, y1, 0], i * 12); }
-      eLines.geometry.setAttribute("position", new THREE.BufferAttribute(pos, 3)); eLines.geometry.setDrawRange(0, ns * 4);
+      let o = 0;
+      for (let i = 0; i < ns; i++) { const [r0, y0, r1, y1] = [seg[i * 5], seg[i * 5 + 1], seg[i * 5 + 2], seg[i * 5 + 3]]; if (ground && (y0 < 0 || y1 < 0)) continue; pos.set([r0, y0, 0, r1, y1, 0, -r0, y0, 0, -r1, y1, 0], o); o += 12; }
+      eLines.geometry.setAttribute("position", new THREE.BufferAttribute(pos, 3)); eLines.geometry.setDrawRange(0, o / 3);
       let k = 0; const every = Math.max(1, Math.floor(ns / 36)); // about 70 arrowheads in all
       for (let i = 0; i < ns && k < NA - 1; i += every) {
         const rm = (seg[i * 5] + seg[i * 5 + 2]) / 2, ym = (seg[i * 5 + 1] + seg[i * 5 + 3]) / 2;
-        if (rm < 0.05) continue;
+        if (rm < 0.05 || (ground && ym < 0)) continue;
         const f = fl.field(Math.round(rm / GRID.step), Math.round((ym + GRID.yMax) / GRID.step));
         place(eHeads, k++, v3.set(rm, ym, 0), new THREE.Vector3(f.er, f.ey, 0), hs);
         place(eHeads, k++, v3.set(-rm, ym, 0), new THREE.Vector3(-f.er, f.ey, 0), hs);
@@ -207,7 +217,7 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
     // H loops: brightness ∝ |B|, arrowhead on the front of each loop along φ̂ (right-hand rule about +y)
     const hOn = layers.h && layers.space; hHeads.visible = hOn;
     RINGS.forEach(([r, y], k) => {
-      hRings[k].visible = hOn; if (!hOn) return;
+      hRings[k].visible = hOn && !(ground && y < 0); if (!hRings[k].visible) { place(hHeads, k, v3.set(0, -50, 0), up, 0.001); return; }
       const b = fl.field(Math.round(r / GRID.step), Math.round((y + GRID.yMax) / GRID.step)).h, a = Math.min(1, Math.abs(b) / hRef);
       (hRings[k].material as THREE.MeshBasicMaterial).opacity = 0.9 * a;
       place(hHeads, k, v3.set(0, y, r), new THREE.Vector3(Math.sign(b) || 1, 0, 0), a > 0.08 ? 0.8 * hs : 0.001, fade(C.h, a));
@@ -220,7 +230,7 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
       const rho = i * GRID.step, y = -GRID.yMax + j * GRID.step;
       for (const side of [1, -1]) {
         const d = new THREE.Vector3(side * sr, sy, 0);
-        if (L < 0.01 || d.lengthSq() === 0) { place(sShafts, k, v3.set(0, -50, 0), up, 0.001); place(sHeads, k++, v3.set(0, -50, 0), up, 0.001); continue; }
+        if (L < 0.01 || d.lengthSq() === 0 || (ground && y < 0)) { place(sShafts, k, v3.set(0, -50, 0), up, 0.001); place(sHeads, k++, v3.set(0, -50, 0), up, 0.001); continue; }
         q4.setFromUnitVectors(up, d.clone().normalize()); m4.compose(v3.set(side * rho, y, 0.002), q4, s3.set(hs, L, hs)); sShafts.setMatrixAt(k, m4);
         place(sHeads, k++, v3.set(side * rho, y, 0.002).add(d.clone().normalize().multiplyScalar(L)), d, 0.9 * hs);
       }
@@ -237,16 +247,17 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
       }
       glowTex.needsUpdate = true;
     }
+    pattern.visible = layers.pattern;
     // charges and electrons
     for (const sp of signs) {
       const u = sp.userData.u * arm, du = 0.01, lam = sp.userData.s * -(driver.ant(Math.min(arm - 0.001, u + du), t).q - driver.ant(Math.max(0.001, u - du), t).q) / (2 * du); // λ = −∂Q/∂y
-      (sp.material as THREE.SpriteMaterial).map = lam >= 0 ? plusTex : minusTex; (sp.material as THREE.SpriteMaterial).opacity = Math.min(1, Math.abs(lam) * 1.3); sp.visible = layers.charge;
+      (sp.material as THREE.SpriteMaterial).map = lam >= 0 ? plusTex : minusTex; (sp.material as THREE.SpriteMaterial).opacity = Math.min(1, Math.abs(lam) * 1.3); sp.visible = layers.charge && !(ground && sp.userData.s < 0);
       sp.position.set(0.016 * armK, sp.userData.s * u, 0);
     }
     for (let i = 0; i < NE; i++) {
       const x = ebase[i * 3], y = ebase[i * 3 + 1], z = ebase[i * 3 + 2];
-      if (ekind[i]) epos.set([x - 0.02 * TAU * driver.cable(x, t).q, y * thick, z * thick], i * 3); // moved by the charge passed
-      else { const y0 = Math.sign(y) * (0.006 + Math.abs(y) * (arm - 0.012)), d = -0.02 * TAU * driver.ant(Math.abs(y0), t).q; epos.set([x * armK, Math.max(-arm, Math.min(arm, y0 + d)), z * armK], i * 3); }
+      if (ekind[i]) { const cx = x - 0.02 * TAU * driver.cable(x, t).q; epos.set(ground ? [-y * thick, cx, z * thick] : [cx, y * thick, z * thick], i * 3); } // moved by the charge passed (cable turned down over ground)
+      else { const y0 = Math.sign(y) * (0.006 + Math.abs(y) * (arm - 0.012)), d = -0.02 * TAU * driver.ant(Math.abs(y0), t).q; epos.set(ground && y < 0 ? [0, -50, 0] : [x * armK, Math.max(-arm, Math.min(arm, y0 + d)), z * armK], i * 3); }
     }
     egeo.attributes.position.needsUpdate = true; electrons.visible = layers.electrons;
     // cable: matched, so a pure travelling wave; E radial, H around the core, in phase
@@ -276,7 +287,7 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
   }
   function resize() { const w = host.clientWidth || 300, h = host.clientHeight || 200; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   resize();
-  return {
+  const api = {
     step, render, resize, setLens,
     /** Swap what drives the scene (same time step). Analytic drivers refill the history as if long settled. */
     setDriver(d: Driver) { driver = d; fl.reset(); tPushed = -1e9; },
@@ -293,11 +304,30 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
       fl = makeFl(d.cells); cellsI = new Float32Array(d.cells); cellsQ = new Float32Array(d.cells); tPushed = -1e9; avg.fill(0);
       if (lens === "antenna" || lens === "space") { const [p, at] = FOCUS[lens]; goal = { p: new THREE.Vector3(...p).multiplyScalar(Math.max(1, arm * 3.4)), at: new THREE.Vector3(...at) }; } // camera only; the layers stay as chosen
     },
+    /** Show the far-field pattern of a straight wire of total length lWl (wavelengths), scaled to radius rMax. */
+    setPattern(lWl: number, rMax = GRID.rhoMax * 0.9) {
+      let fm = 0; for (let i = 1; i < 180; i++) fm = Math.max(fm, Math.abs(dipolePattern((i * Math.PI) / 180, lWl)));
+      const pts: THREE.Vector2[] = [];
+      for (let i = 0; i <= 180; i++) { const th = (i * Math.PI) / 180, r = (Math.abs(dipolePattern(th, lWl)) / (fm || 1)) * rMax; pts.push(new THREE.Vector2(r * Math.sin(th), r * Math.cos(th))); }
+      pattern.geometry.dispose(); pattern.geometry = new THREE.LatheGeometry(pts, 48);
+    },
+    /** Monopole over a ground plane: draw only what is above the plane, and bring the cable up from below. */
+    setGround(on: boolean) {
+      ground = on; groundDisc.visible = on; grid.visible = !on; arms[1].visible = !on;
+      cable.rotation.z = on ? Math.PI / 2 : 0; // the cable's x axis turns to point down
+      patMat.clippingPlanes = on ? above : []; (glow.children as THREE.Mesh[]).forEach((m) => { (m.material as THREE.Material).clippingPlanes = on ? above : []; });
+      renderer.localClippingEnabled = on;
+    },
+    /** Move the camera closer (f > 1) or further (f < 1) along its line of sight. */
+    zoomBy(f: number) { const d = camera.position.clone().sub(controls.target).divideScalar(f); goal = { p: controls.target.clone().add(d), at: controls.target.clone() }; },
+    get distance() { return camera.position.distanceTo(controls.target); },
     get camera() { return camera; }, get host() { return host; },
     get lens() { return lens; }, get layers() { return layers; },
     setLayer(k: keyof Layers, v: boolean) { layers[k] = v; },
     destroy() { controls.dispose(); renderer.dispose(); renderer.domElement.remove(); tagBox.remove(); },
   };
+  api.setPattern(2 * arm);
+  return api;
 }
 
 /** The one legend, used by every figure that shows the core scene. */

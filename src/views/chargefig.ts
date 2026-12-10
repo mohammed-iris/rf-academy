@@ -6,7 +6,7 @@ import { marked } from "marked";
 import { Pane } from "tweakpane";
 import * as Essentials from "@tweakpane/plugin-essentials";
 import type { ButtonGridApi } from "@tweakpane/plugin-essentials";
-import { contours, chargeLevels, fluxGrid, ion, jolt, shaker, type FluxGrid, type Mover } from "../core/charges";
+import { contours, chargeLevels, fluxGrid, ion, isRest, jolt, shaker, type FluxGrid, type Mover } from "../core/charges";
 import { COLOURS, legendStrip } from "../core/world";
 import { loop, still } from "./format";
 
@@ -16,8 +16,8 @@ const GRID = { rho: 1.5, y: 1.5, step: 0.025 };
 export function chargeFigure(steps: string[]) {
   return `<figure class="rc-fig rc-labfig rc-switch rc-charges">
     <div class="rc-fighead"><span class="rc-k hot">Watch it happen</span><b>From one electron to many</b><span>Five steps from a still electron to an antenna. Every line is computed from where the charges were when the news left them.</span></div>
-    <div class="rc-labbody"><div class="rc-stage rc-3d"><div class="rc-gl" aria-label="3D view of the electric field lines of an electron, then an electron and its ion, then many electrons in a wire. Drag to turn, scroll to zoom."></div>${legendStrip()}</div>
-      <div class="rc-side"><div class="rc-now" aria-live="polite"><p data-now>${marked.parseInline(steps[0] ?? "", { async: false }) as string}</p><div class="rc-stepnav"><button class="rc-btn sm" data-back>Back</button><button class="rc-btn hot sm" data-next>Next step</button></div></div><div class="rc-pane"></div></div></div>
+    <div class="rc-labbody"><div class="rc-stage rc-3d"><div class="rc-gl" aria-label="3D view of the electric field lines of an electron, then an electron and its ion, then many electrons in a wire. Drag to turn, scroll to zoom."></div>${legendStrip()}<div class="rc-stagenav"><button class="rc-btn sm" data-back>Back</button><button class="rc-btn sm" data-play>Pause</button><button class="rc-btn hot sm" data-next>Next step</button></div></div>
+      <div class="rc-side"><div class="rc-now" aria-live="polite"><p data-now>${marked.parseInline(steps[0] ?? "", { async: false }) as string}</p></div><div class="rc-pane"></div></div></div>
     <div class="rc-steps"><span class="rc-k">All steps</span><ol>${steps.map((s, i) => `<li data-step="${i}"><a href="#" data-go="${i}">${marked.parseInline(s, { async: false }) as string}</a></li>`).join("")}</ol></div>
     <div class="rc-try"><p class="rc-real">The fields are the Liénard–Wiechert fields of each charge, computed from where it was when the news now arriving left it (src/core/charges.ts, tested: Coulomb's law at rest, Purcell's straight lines when gliding, a 1/r ripple that is zero along the shaking, and cancellation for an electron with its ion). Field lines are drawn in three planes through the line of motion and spaced so each carries the same flux. Time is slowed: one shake takes 3 s; at 2.4 GHz it takes 0.42 ns. The electron's swing is magnified to 0.05 wavelengths (top speed 0.3 c) so the ripples show.</p></div></figure>`;
 }
@@ -78,15 +78,30 @@ export function mountCharges(fig: HTMLElement): () => void {
   function calibrate() {
     let hm = 1e-9, sm = 1e-9; const phis: number[] = [];
     for (const tt of [3.1, 3.35, 3.6, 3.85]) {
-      const g = fluxGrid(st.movers, tt, GRID.rho, GRID.y, GRID.step);
-      for (let p = 0; p < g.phi.length; p += 7) { const i = p % g.nr; if (i * GRID.step < 0.4) continue; hm = Math.max(hm, Math.abs(g.bz[p])); sm = Math.max(sm, Math.abs(g.bz[p]) * Math.hypot(g.er[p], g.ey[p])); phis.push(Math.abs(g.phi[p])); }
+      const g = fieldsAt(tt);
+      for (let p = 0; p < g.phi.length; p += 7) { const i = p % g.nr; if (i * g.step < 0.4) continue; hm = Math.max(hm, Math.abs(g.bz[p])); sm = Math.max(sm, Math.abs(g.bz[p]) * Math.hypot(g.er[p], g.ey[p])); phis.push(Math.abs(g.phi[p])); }
     }
     hRef = hm * 0.6; sRef = sm * 0.6;
     if (st.levels === "auto") { phis.sort((a, b) => a - b); const L0 = phis[Math.floor(phis.length * 0.97)] || 1; levels = []; for (let k = 1; k <= 9; k++) levels.push((L0 * k) / 9, (-L0 * k) / 9); }
     else levels = st.levels;
   }
+  // Fields add, so charges at rest (the ions) are computed once per step and only the moving ones each frame.
+  // The wire step has 16 moving electrons, so its grid is coarser (lines stay smooth; the cost drops by half).
+  const T0 = still.matches ? 1.2 : 0; // reduced motion: start paused on a moment with ripples already out
+  let base: FluxGrid | null = null, moving: Mover[] = [], step = GRID.step;
+  function prep() {
+    step = st.wire ? 0.035 : GRID.step;
+    const rest = st.movers.filter((m) => isRest(m)); moving = st.movers.filter((m) => !isRest(m));
+    base = rest.length && moving.length ? fluxGrid(rest, 0, GRID.rho, GRID.y, step) : null;
+    if (!moving.length) moving = rest;
+  }
+  function fieldsAt(tt: number, into?: FluxGrid): FluxGrid {
+    const g = fluxGrid(moving, tt, GRID.rho, GRID.y, step, into);
+    if (base) for (let p = 0; p < g.phi.length; p++) { g.phi[p] += base.phi[p]; g.er[p] += base.er[p]; g.ey[p] += base.ey[p]; }
+    return g;
+  }
   function show(k: number) {
-    n = Math.max(0, Math.min(items.length - 1, k)); st = stage(n); t = 0; lastT = -1; calibrate();
+    n = Math.max(0, Math.min(items.length - 1, k)); st = stage(n); prep(); t = T0; lastT = -1; calibrate();
     now.innerHTML = items[n].querySelector("a")!.innerHTML;
     items.forEach((li, i) => { li.classList.toggle("now", i === n); li.classList.toggle("done", i < n); });
     fig.querySelector<HTMLButtonElement>("[data-next]")!.textContent = n === items.length - 1 ? "Start again" : "Next step";
@@ -101,15 +116,20 @@ export function mountCharges(fig: HTMLElement): () => void {
   const pane = new Pane({ container: fig.querySelector<HTMLElement>(".rc-pane")! }); pane.registerPlugin(Essentials);
   const ui = { speed: 0.5, e: true, h: true, s: true, planes: true };
   const run = pane.addFolder({ title: "Play" });
-  (run.addBlade({ view: "buttongrid", size: [2, 1], cells: (x: number) => ({ title: ["Again", "Pause / play"][x] }) }) as ButtonGridApi).on("click", (ev) => { if (ev.index[0] === 0) { t = 0; lastT = -1; } else playing = !playing; });
+  (run.addBlade({ view: "buttongrid", size: [2, 1], cells: (x: number) => ({ title: ["Again", "Pause / play"][x] }) }) as ButtonGridApi).on("click", (ev) => { if (ev.index[0] === 0) { t = T0; lastT = -1; } else setPlaying(!playing); });
   run.addBinding(ui, "speed", { label: "speed", min: 0.05, max: 1.5, step: 0.05, format: (v) => `${v.toFixed(2)}×` });
   const view = pane.addFolder({ title: "Show" });
   view.addBinding(ui, "e", { label: "electric field E" }); view.addBinding(ui, "h", { label: "magnetic field H" }); view.addBinding(ui, "s", { label: "power flow S" }); view.addBinding(ui, "planes", { label: "three planes" });
-  let playing = !still.matches;
+  // reduced motion: start paused rather than frozen; Play, Next and Back still work
+  const playBtn = fig.querySelector<HTMLButtonElement>("[data-play]")!;
+  let playing = false;
+  const setPlaying = (on: boolean) => { playing = on; playBtn.textContent = on ? "Pause" : "Play"; playBtn.classList.toggle("hot", !on); };
+  setPlaying(!still.matches);
+  playBtn.addEventListener("click", () => setPlaying(!playing));
 
   function draw() {
     if (t !== lastT) {
-      lastT = t; G = fluxGrid(st.movers, t, GRID.rho, GRID.y, GRID.step, G);
+      lastT = t; G = fieldsAt(t, G);
       const seg = contours(G, levels), ns = seg.length / 5, planes = ui.planes && !st.wire ? ePlanes : [0], pos = new Float32Array(ns * planes.length * 12);
       let o = 0;
       for (let i = 0; i < ns; i++) {
@@ -121,13 +141,13 @@ export function mountCharges(fig: HTMLElement): () => void {
       let k = 0; const every = Math.max(1, Math.floor(ns / 44)), cam = camera.position.distanceTo(controls.target), hs = Math.max(0.3, Math.min(1.4, cam / 2.6));
       for (let i = 0; i < ns && k < NA - 1; i += every) {
         const rm = (seg[i * 5] + seg[i * 5 + 2]) / 2, ym = (seg[i * 5 + 1] + seg[i * 5 + 3]) / 2; if (rm < 0.06) continue;
-        const p = Math.round((ym + GRID.y) / GRID.step) * G.nr + Math.round(rm / GRID.step), er = G.er[p], ey = G.ey[p];
+        const p = Math.round((ym + GRID.y) / G.step) * G.nr + Math.round(rm / G.step), er = G.er[p], ey = G.ey[p];
         place(eHeads, k++, v3.set(rm, ym, 0), new THREE.Vector3(er, ey, 0), hs); place(eHeads, k++, v3.set(-rm, ym, 0), new THREE.Vector3(-er, ey, 0), hs);
       }
       eHeads.count = k; eHeads.instanceMatrix.needsUpdate = true;
       // magnetic loops round the line of motion: brightness ∝ |B|, arrow on the right-hand side along ±z
       RINGS.forEach(([r, y], q) => {
-        const p = Math.round((y + GRID.y) / GRID.step) * G!.nr + Math.round(r / GRID.step), b = G!.bz[p], a = Math.min(1, Math.abs(b) / hRef);
+        const p = Math.round((y + GRID.y) / G!.step) * G!.nr + Math.round(r / G!.step), b = G!.bz[p], a = Math.min(1, Math.abs(b) / hRef);
         (hRings[q].material as THREE.MeshBasicMaterial).opacity = 0.9 * a; hRings[q].visible = ui.h;
         place(hHeads, q, v3.set(r, y, 0), new THREE.Vector3(0, 0, Math.sign(b) || 1), a > 0.1 && ui.h ? 0.9 * hs : 0.0001);
       });
@@ -135,7 +155,7 @@ export function mountCharges(fig: HTMLElement): () => void {
       // power S = E × B in the front plane: (E_y B_z, −E_ρ B_z)
       SP.forEach(([i, j], q) => {
         const p = j * G!.nr + i, sx = G!.ey[p] * G!.bz[p], sy = -G!.er[p] * G!.bz[p], mag = Math.hypot(sx, sy), L = Math.min(0.16, (0.12 * mag) / sRef);
-        const at = v3.set(i * GRID.step, -GRID.y + j * GRID.step, 0.002), d = new THREE.Vector3(sx, sy, 0);
+        const at = v3.set(i * G!.step, -GRID.y + j * G!.step, 0.002), d = new THREE.Vector3(sx, sy, 0);
         if (!ui.s || L < 0.012 || mag === 0) { m4.compose(at, q4.identity(), s3.setScalar(0.0001)); sShafts.setMatrixAt(q, m4); sHeads.setMatrixAt(q, m4); return; }
         q4.setFromUnitVectors(up, d.clone().normalize()); m4.compose(at, q4, s3.set(hs, L, hs)); sShafts.setMatrixAt(q, m4);
         place(sHeads, q, at.clone().add(d.clone().normalize().multiplyScalar(L)), d, 0.9 * hs);
@@ -155,7 +175,7 @@ export function mountCharges(fig: HTMLElement): () => void {
   resize(); show(0);
   addEventListener("resize", resize);
   const end = () => { pane.dispose(); controls.dispose(); renderer.dispose(); renderer.domElement.remove(); removeEventListener("resize", resize); };
-  if (still.matches) { t = 2.5; draw(); return end; }
-  const stop = loop((dt) => { const r = fig.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; if (playing) t += (Math.min(dt, 0.1) * ui.speed) / PERIOD; draw(); });
+  // dt is capped at 0.25 s, not 0.1, so a slow device still sees the ripples move at the right pace
+  const stop = loop((dt) => { const r = fig.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; if (playing) t += (Math.min(dt, 0.25) * ui.speed) / PERIOD; draw(); });
   return () => { stop(); end(); };
 }

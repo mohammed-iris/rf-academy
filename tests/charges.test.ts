@@ -30,4 +30,11 @@ describe("point charges with the light-speed delay (Liénard–Wiechert)", () =>
     const one = Math.abs(lw(e, 3, 0, 0).er), both = Math.abs(lw(e, 3, 0, 0).er + lw(p, 3, 0, 0).er);
     expect(both / one).toBeLessThan(0.01);
   });
+  it("grids add: ions computed once plus moving charges equals the whole", async () => {
+    const { fluxGrid, ion, shaker, isRest } = await import("../src/core/charges");
+    const ms = [ion(1, 0.1), shaker(-1, 0.1, 0.05), ion(1, -0.1), shaker(-1, -0.1, 0.03)];
+    const all = fluxGrid(ms, 1.3, 1, 1, 0.05), a = fluxGrid(ms.filter(isRest), 0, 1, 1, 0.05), b = fluxGrid(ms.filter((m) => !isRest(m)), 1.3, 1, 1, 0.05);
+    let worst = 0; for (let p = 0; p < all.phi.length; p++) worst = Math.max(worst, Math.abs(all.phi[p] - a.phi[p] - b.phi[p]), Math.abs(all.ey[p] - a.ey[p] - b.ey[p]));
+    expect(worst).toBeLessThan(1e-3);
+  });
 });

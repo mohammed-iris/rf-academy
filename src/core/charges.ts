@@ -83,6 +83,8 @@ export function fluxGrid(movers: Mover[], t: number, rhoMax: number, yMax: numbe
   return G;
 }
 const ZERO_V = fixed(0, 0).v, ZERO_A = fixed(0, 0).a;
+/** True for a charge made with ion(): at rest for all time, so its field is plain Coulomb. */
+export const isRest = (m: Mover) => m.v === ZERO_V && m.a === ZERO_A;
 /** A fixed charge that the grid can treat as static (no retarded-time solve). */
 export const ion = (q: number, y0: number): Mover => ({ q, y: () => y0, v: ZERO_V, a: ZERO_A });
 
