@@ -11,6 +11,7 @@ import { SwitchOn, steady } from "../switchon";
 import { loop, still } from "./format";
 
 const PERIOD = 3; // seconds per cycle at speed 1, as in the other figures
+const CABLE_LEN = 0.8; // wavelengths: 10 cm at 2.4 GHz, short so the antenna fills more of the picture
 
 /** The numbered items of the chapter's "Switching on" section. */
 export function switchSteps(text: string): string[] {
@@ -32,16 +33,16 @@ export function mountSwitch(fig: HTMLElement): () => void {
   const host = fig.querySelector<HTMLElement>(".rc-gl")!, col = colour(host);
   const hex = (n: string) => { const m = col(n).match(/[\d.]+/g)!.map(Number); return `#${m.slice(0, 3).map((x) => Math.round(x).toString(16).padStart(2, "0")).join("")}`; };
   let sc: ReturnType<typeof dipole3d>;
-  try { sc = dipole3d(host, { e: hex("--b-ctl"), h: hex("--b-obs"), ink: hex("--ink"), bg: hex("--bg"), mut: hex("--mut") }); }
+  try { sc = dipole3d(host, { e: hex("--b-ctl"), h: hex("--b-obs"), ink: hex("--ink"), bg: hex("--bg"), mut: hex("--mut") }, { cableLen: CABLE_LEN }); }
   catch { host.innerHTML = '<p class="rc-real" style="padding:20px">This view needs WebGL, which this browser has turned off.</p>'; return () => {}; }
   let pal: Palette = "ember"; try { const v = localStorage.getItem("rc-palette"); if (v && v in PALETTES) pal = v as Palette; } catch { /* fine */ }
   sc.setPalette(pal);
   sc.focus("line");
 
   // ---- simulation and what the scene reads from it ----
-  const cfg = { z0: 50, radiating: true };
+  const cfg = { z0: 50, radiating: true, cableLen: CABLE_LEN };
   const refs = new Map<number, ReturnType<typeof steady>>();
-  const ref = () => { let r = refs.get(cfg.z0); if (!r) { r = steady({ z0: cfg.z0 }); refs.set(cfg.z0, r); } return r; }; // the radiating antenna's steady values set the scale
+  const ref = () => { let r = refs.get(cfg.z0); if (!r) { r = steady({ z0: cfg.z0, cableLen: CABLE_LEN }); refs.set(cfg.z0, r); } return r; }; // the radiating antenna's steady values set the scale
   let sim = new SwitchOn(cfg), tArr = -1, stepNow = -1, held = -1, playing = false, speed = 0.5, pauseAtSteps = true;
   const at = (k: number) => Math.max(0, Math.min(sim.V.length - 1, k));
   const drive: Drive = {

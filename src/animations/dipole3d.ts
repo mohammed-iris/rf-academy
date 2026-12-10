@@ -41,9 +41,10 @@ export interface Drive {
   phase: number;
 }
 const TAU = Math.PI * 2, K = TAU, PERIOD = 3, VF = 0.66, WIRE_R = 0.006, BETA = K / VF;
-const CABLE = { r1: 0.012, r2: 0.04, x0: -1.6 }; // core and shield radii (enlarged to be seen), cable start
+const CABLE = { r1: 0.012, r2: 0.04 }; // core and shield radii (enlarged to be seen)
 
-export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: string; bg: string; mut: string }) {
+export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: string; bg: string; mut: string }, opts: { cableLen?: number } = {}) {
+  const X0 = -(opts.cableLen ?? 1.6); // where the cable starts (the radio end)
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
   renderer.localClippingEnabled = true;
@@ -88,7 +89,7 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
   const N = 1400, base = new Float32Array(N * 3), where = new Uint8Array(N); // 0 antenna, 1 cable core
   for (let i = 0; i < N; i++) {
     const inCable = i % 3 === 0, a = Math.random() * TAU, rr = Math.sqrt(Math.random());
-    if (inCable) { where[i] = 1; base.set([CABLE.x0 + Math.random() * (-CABLE.x0 - 0.02), rr * CABLE.r1 * 0.9 * Math.cos(a), rr * CABLE.r1 * 0.9 * Math.sin(a)], i * 3); }
+    if (inCable) { where[i] = 1; base.set([X0 + Math.random() * (-X0 - 0.02), rr * CABLE.r1 * 0.9 * Math.cos(a), rr * CABLE.r1 * 0.9 * Math.sin(a)], i * 3); }
     else { const u = (Math.random() < 0.5 ? 1 : -1) * Math.random(); base.set([rr * WIRE_R * 0.85 * Math.cos(a), u, rr * WIRE_R * 0.85 * Math.sin(a)], i * 3); } // u: signed fraction along an arm
   }
   const epos = new Float32Array(N * 3);
@@ -97,11 +98,11 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
   scene.add(electrons);
 
   // ---- coax cable: copper core, cut-away shield, field in the gap ----
-  const len = -CABLE.x0, coax = new THREE.Group(); scene.add(coax);
+  const len = -X0, coax = new THREE.Group(); scene.add(coax);
   const core = new THREE.Mesh(new THREE.CylinderGeometry(CABLE.r1, CABLE.r1, len, 20, 1, true), new THREE.MeshStandardMaterial({ color: 0xc8843f, metalness: 0.8, roughness: 0.35, transparent: true, opacity: 0.3 }));
-  core.rotation.z = Math.PI / 2; core.position.x = CABLE.x0 / 2; coax.add(core);
+  core.rotation.z = Math.PI / 2; core.position.x = X0 / 2; coax.add(core);
   const shield = new THREE.Mesh(new THREE.CylinderGeometry(CABLE.r2, CABLE.r2, len, 40, 1, true, 0, Math.PI * 1.35), new THREE.MeshStandardMaterial({ color: 0x8d9aa5, metalness: 0.6, roughness: 0.5, side: THREE.DoubleSide, transparent: true, opacity: 0.45 }));
-  shield.rotation.z = Math.PI / 2; shield.position.x = CABLE.x0 / 2; coax.add(shield);
+  shield.rotation.z = Math.PI / 2; shield.position.x = X0 / 2; coax.add(shield);
   // radial E spokes and H rings in the gap, at stations along the cable
   const ST = 44, SP = 8, spokePos = new Float32Array(ST * SP * 6), spokeCol = new Float32Array(ST * SP * 6);
   const spokes = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95 }));
@@ -110,11 +111,11 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
   const rings: THREE.Mesh[] = [];
   for (let i = 0; i < ST; i += 2) {
     const ring = new THREE.Mesh(new THREE.TorusGeometry((CABLE.r1 + CABLE.r2) / 2, 0.0016, 6, 40), new THREE.MeshBasicMaterial({ color: H, transparent: true, opacity: 0.5 }));
-    ring.rotation.y = Math.PI / 2; ring.position.x = CABLE.x0 + ((i + 0.5) / ST) * len; ring.userData.x = ring.position.x; coax.add(ring); rings.push(ring);
+    ring.rotation.y = Math.PI / 2; ring.position.x = X0 + ((i + 0.5) / ST) * len; ring.userData.x = ring.position.x; coax.add(ring); rings.push(ring);
   }
   // the radio at the far end of the cable, shown when a simulation drives the scene
   const radio = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.09, 0.12), new THREE.MeshStandardMaterial({ color: 0x3a4650, metalness: 0.3, roughness: 0.6 }));
-  radio.position.set(CABLE.x0 - 0.06, 0, 0); radio.visible = false; scene.add(radio);
+  radio.position.set(X0 - 0.06, 0, 0); radio.visible = false; scene.add(radio);
   let drive: Drive | null = null, thick = 1, armK = 1;
   // standing-wave envelope over the cable: the largest voltage each point ever reaches, |1 + Γe^{−j2βd}|
   let gam = 0, gph = 0, feed = 1; // |Γ|, its phase, and √(1 − |Γ|²): the share of field that reaches the antenna
@@ -124,7 +125,7 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
   const envAt = (d: number) => Math.hypot(1 + gam * Math.cos(gph - 2 * BETA * d), gam * Math.sin(gph - 2 * BETA * d));
   function buildEnvelope() {
     for (let i = 0; i < EN; i++) {
-      const x = CABLE.x0 + (i / (EN - 1)) * len, y = CABLE.r2 + 0.008 + (0.03 * envAt(-x)) / (1 + gam);
+      const x = X0 + (i / (EN - 1)) * len, y = CABLE.r2 + 0.008 + (0.03 * envAt(-x)) / (1 + gam);
       // two line pieces per point: the curve on top, and a short tick down to the shield every few points
       envPos.set([x, y, 0, x, i % 6 === 0 ? CABLE.r2 + 0.004 : y, 0], i * 6);
     }
@@ -182,7 +183,7 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
     cable: [[-0.55, 0.12, 0.22], [-0.45, 0, 0]],
     antenna: [[0.35, 0.18, 0.55], [0, 0, 0]],
     space: [[2.6, 1.5, 3.4], [0, 0, 0]],
-    line: [[-0.68, 0.24, 2.0], [-0.68, 0, 0]], // the whole cable, radio to antenna, from the side
+    line: [[X0 / 2 + 0.06, 0.12, 0.3 - X0 * 1.1], [X0 / 2 + 0.06, -0.08, 0]], // the whole cable, radio to antenna, from the side
   };
   let view: Focus = "antenna";
   function focus(f: Focus) { view = f; const [p, at] = FOCUS[f], k = f === "antenna" ? Math.max(1, L * 2.2) : f === "space" ? Math.max(1, L * 0.9) : 1; goal = { p: new THREE.Vector3(...p).multiplyScalar(k), at: new THREE.Vector3(...at) }; }
@@ -221,7 +222,7 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
     // cable: radial E spokes, length and sign follow V(x,t); H rings brighten with the current in phase
     let o = 0;
     for (let i = 0; i < ST; i++) {
-      const x = CABLE.x0 + ((i + 0.5) / ST) * len, v = D ? Math.max(-1, Math.min(1, D.cable(x).v)) : vAt(x, wt), col = v >= 0 ? E : INK;
+      const x = X0 + ((i + 0.5) / ST) * len, v = D ? Math.max(-1, Math.min(1, D.cable(x).v)) : vAt(x, wt), col = v >= 0 ? E : INK;
       for (let j = 0; j < SP; j++) {
         const a = (j / SP) * TAU, cy = Math.cos(a), cz = Math.sin(a), r0 = CABLE.r1 + 0.002, r1 = r0 + (CABLE.r2 - CABLE.r1 - 0.004) * Math.abs(v);
         spokePos.set([x, r0 * cy, r0 * cz, x, r1 * cy, r1 * cz], o * 6); spokeCol.set([col.r, col.g, col.b, col.r, col.g, col.b], o * 6); o++;
@@ -268,14 +269,14 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
   const arrowAt = new THREE.Vector3(1.2, 0, 0); let arrowSign = 1;
   const aShow = () => aE.visible;
   const vec = (x: number, y: number, z: number) => () => new THREE.Vector3(x, y, z);
-  tag("Electric field E (between core and shield)", "e", vec(-0.5, CABLE.r2 + 0.01, 0), () => show.cable && view === "cable");
-  tag("Magnetic field H (rings round the core)", "h", vec(-0.3, -CABLE.r2 - 0.012, 0), () => show.cable && view === "cable");
-  tag("Electrons in the core", "", vec(-0.75, 0, CABLE.r1), () => show.electrons && view === "cable");
-  tag("Shield (cut away)", "", vec(-1.0, CABLE.r2 * 0.7, -CABLE.r2 * 0.7), () => show.cable && view === "cable");
+  tag("Electric field E (between core and shield)", "e", vec(X0 * 0.31, CABLE.r2 + 0.01, 0), () => show.cable && view === "cable");
+  tag("Magnetic field H (rings round the core)", "h", vec(X0 * 0.19, -CABLE.r2 - 0.012, 0), () => show.cable && view === "cable");
+  tag("Electrons in the core", "", vec(X0 * 0.47, 0, CABLE.r1), () => show.electrons && view === "cable");
+  tag("Shield (cut away)", "", vec(X0 * 0.62, CABLE.r2 * 0.7, -CABLE.r2 * 0.7), () => show.cable && view === "cable");
   tag("Antenna: electrons slosh along it", "", () => new THREE.Vector3(0, arm + 0.02, 0), () => view !== "space");
-  tag("Standing-wave envelope: quiet spots every half wavelength", "", vec(-0.9, CABLE.r2 + 0.05, 0), () => show.cable && view === "cable" && gam > 0.004);
+  tag("Standing-wave envelope: quiet spots every half wavelength", "", vec(X0 * 0.56, CABLE.r2 + 0.05, 0), () => show.cable && view === "cable" && gam > 0.004);
   tag("Feed point", "", vec(0, -0.03, 0), () => view === "antenna" || (!!drive && view === "cable"));
-  tag("Radio", "", vec(CABLE.x0 - 0.06, 0.07, 0), () => !!drive && show.cable);
+  tag("Radio", "", vec(X0 - 0.06, 0.07, 0), () => !!drive && show.cable);
   tag("E", "e", () => arrowAt.clone().add(new THREE.Vector3(0, 0.2 * arrowSign, 0)), aShow);
   tag("H", "h", () => arrowAt.clone().add(new THREE.Vector3(0, 0, 0.2 * arrowSign)), aShow);
   tag("travel", "", () => arrowAt.clone().add(new THREE.Vector3(0.22, 0, 0)), aShow);
