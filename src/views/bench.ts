@@ -2,7 +2,7 @@
 // Layout and behaviour: docs/DESIGN.md, "Transmit Chain Bench". All numbers come from src/chain.ts.
 import { CABLES, CARRIERS, SCHEMES, bitsPerSymbol, cableLossDb, dipole, lineMatch, link, placeFrequency, suits, type AntennaKind, type Scheme } from "../chain";
 import { colour } from "../animations/common";
-import { bench3d, type View3DState } from "../animations/bench3d";
+import { world, steadyDriver, legendStrip, type Lens } from "../core/world";
 import { drawConstellation, drawLine, drawPath, drawPolar, drawSpectrum, drawWave } from "../bench-draw";
 import { el, esc, fmtHz, loop, still } from "./format";
 import { BENCH_TOUR, markSeen, mode, runTour, seen } from "../tour";
@@ -31,7 +31,7 @@ interface S {
   cable: string; z0: number; lenM: number; vf: number; db100: number; linked: boolean; r: number; x: number; lineMode: "travel" | "stand" | "both";
   antenna: string; kind: AntennaKind; lWl: number;
   env: string; metres: number; walls: number; wallDb: number; rxGain: number; sens: number;
-  layers: View3DState["layers"]; cutH: number; cutV: number; explain: boolean;
+  layers: { e: boolean; h: boolean; s: boolean; glow: boolean; pattern: boolean; charge: boolean }; explain: boolean;
 }
 
 const ANTENNAS: { id: string; label: string; kind: AntennaKind; lWl: number; note: string }[] = [
@@ -64,7 +64,7 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
     cable: "lmr400", z0: 50, lenM: 1.2, vf: 0.85, db100: 22, linked: true, r: 73, x: 0, lineMode: "both",
     antenna: "dip2", kind: "dipole", lWl: 0.5,
     env: "office", metres: 50, walls: 1, wallDb: 4, rxGain: 2.15, sens: wifi.mod.sensDbm,
-    layers: { waves: true, hrings: true, pattern: true, regions: false, planes: false }, cutH: 0, cutV: 0.25, explain: false,
+    layers: { e: true, h: true, s: true, glow: true, pattern: false, charge: true }, explain: false,
   };
   let snapA: { label: string; vals: Record<string, string> } | null = null, compare = false;
   let phase = 0, playing = !still.matches, speed = 1, follow = true;
@@ -78,14 +78,11 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
   </div>
   <div class="bx-body">
     <div class="bx-view">
-      <canvas aria-label="3D view: radiation pattern, wavefront ripples, magnetic field rings and the feed line. Drag to turn, scroll to zoom, click a dot to probe the field."></canvas>
+      <div class="bx-gl" aria-label="3D view of the radio, the cable and the antenna with its electric field E, magnetic field H and power flow S. Drag to turn, scroll to zoom."></div>${legendStrip()}
       <details class="bx-float bx-layers"><summary>Layers</summary>
-        ${([["waves", "Wavefronts (top cut)"], ["hrings", "H-field rings"], ["pattern", "Radiation pattern"], ["planes", "Side cut plane"], ["regions", "Near / far field"]] as const).map(([k, t]) => `<label><input type="checkbox" data-layer="${k}"> ${t}</label>`).join("")}
+        ${([["e", "Electric field E"], ["h", "Magnetic field H"], ["s", "Power flow S"], ["glow", "Average power"], ["pattern", "Radiation pattern"], ["charge", "Charge and electrons"]] as const).map(([k, t]) => `<label><input type="checkbox" data-layer="${k}"> ${t}</label>`).join("")}
       </details>
       <div class="bx-float bx-tools"><button class="btn sm" data-a="zout" aria-label="Zoom out">−</button><span data-o="zoom">1.0×</span><button class="btn sm" data-a="zin" aria-label="Zoom in">+</button><button class="btn sm" data-a="tour">Tour</button><button class="btn sm" data-a="follow" aria-pressed="true" title="Move the camera to the stage you are editing">Follow stage</button><button class="btn sm" data-a="saveA" title="Remember this setup as A">Save A</button><button class="btn sm" data-a="compare" aria-pressed="false" title="Compare A with the current setup">A vs now</button></div>
-      <div class="bx-rail-v"><span>+1.5 λ</span><input type="range" min="-1.5" max="1.5" step="0.01" data-in="cutH" aria-label="Top cut height"><span>−1.5 λ</span><b data-o="cutH"></b></div>
-      <div class="bx-rail-h"><span class="bx-k">Side cut</span><input type="range" min="0" max="1.5" step="0.01" data-in="cutV" aria-label="Side cut distance from the wire"><b data-o="cutV"></b>
-        ${[["Wire", 0], ["λ/4", 0.25], ["λ/2", 0.5], ["1 λ", 1]].map(([t, v]) => `<button class="chip" data-cutv="${v}">${t}</button>`).join("")}</div>
       <div class="bx-float bx-compare" data-o="compare" hidden></div>
       <div class="bx-float bx-hello" hidden><b>New here?</b> A 2-minute tour shows what to click first.<div><button class="rc-btn hot" data-a="tour">Take the tour</button><button class="btn sm" data-a="hello-no">No thanks</button></div></div>
       <div class="bx-clock" title="One clock drives the signal graphs, the feed-line ripple and the 3D view. Everything is slowed down so you can see it."><button class="btn sm" data-a="play">Pause</button>
@@ -98,7 +95,9 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
   main.replaceChildren(root);
   const q = <T extends HTMLElement = HTMLElement>(sel: string, r: ParentNode = root) => r.querySelector<T>(sel)!;
   const qa = <T extends HTMLElement = HTMLElement>(sel: string, r: ParentNode = root) => [...r.querySelectorAll<T>(sel)];
-  const cv = q<HTMLCanvasElement>(".bx-view canvas"), col = colour(cv), view = bench3d(cv, col), side = q(".bx-side");
+  const side = q(".bx-side"), col = colour(side);
+  // the core scene (src/core/world.ts): same radio, cable, antenna and fields as the story chapters
+  const DT = 1 / 100, view = world(q(".bx-gl"), { cableLen: 0.9, vf: 0.85, maxArm: 1 });
 
   // ---------- derived numbers ----------
   function calc() {
@@ -264,7 +263,8 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
     });
   }
   qa<HTMLInputElement>(".bx-view input[data-in]").forEach(bindInput);
-  qa<HTMLInputElement>("input[data-layer]").forEach((inp) => inp.addEventListener("change", () => { s.layers[inp.dataset.layer as keyof S["layers"]] = inp.checked; }));
+  qa<HTMLInputElement>("input[data-layer]").forEach((inp) => inp.addEventListener("change", () => { s.layers[inp.dataset.layer as keyof S["layers"]] = inp.checked; applyLayers(); }));
+  function applyLayers() { const L = s.layers; view.setLayer("e", L.e); view.setLayer("h", L.h); view.setLayer("s", L.s); view.setLayer("glow", L.glow); view.setLayer("pattern", L.pattern); view.setLayer("charge", L.charge); view.setLayer("electrons", L.charge); view.setLayer("space", true); view.setLayer("cable", true); }
 
   function onClick(ev: Event) {
     const b = (ev.target as HTMLElement).closest<HTMLElement>("button");
@@ -273,7 +273,6 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
     if (d.stage) { s.stage = d.stage as Stage; buildSide(); history.replaceState(null, "", `#bench/${s.stage}`); }
     else if (d.lineMode) s.lineMode = d.lineMode as S["lineMode"];
     else if (d.ant) { const a = ANTENNAS.find((x) => x.id === d.ant)!; if (b.hasAttribute("aria-disabled")) return; const kindChanged = isMono(a.kind) !== isMono(s.kind); Object.assign(s, { antenna: a.id, kind: a.kind, lWl: a.lWl, linked: true }); if (kindChanged) buildPanes(); }
-    else if (d.cutv) s.cutV = Number(d.cutv);
     else if (d.a === "zin") { follow = false; view.zoomBy(1.25); }
     else if (d.a === "zout") { follow = false; view.zoomBy(0.8); }
     else if (d.a === "play") { playing = !playing; b.textContent = playing ? "Pause" : "Play"; }
@@ -302,7 +301,7 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
     qa<HTMLInputElement>("input[data-layer]").forEach((i) => (i.checked = s.layers[i.dataset.layer as keyof S["layers"]]));
     const sel = (attr: string, v: string) => qa(`[data-${attr}]`).forEach((e) => e.setAttribute("aria-pressed", String(e.dataset[attr.replace(/-./g, (m) => m[1].toUpperCase())] === v)));
     sel("stage", s.stage); sel("carrier", s.carrier); sel("mod", s.mod ? "1" : "0"); sel("scheme", s.scheme); sel("cable", s.cable); sel("line-mode", s.lineMode);
-    sel("kind", mono ? "monopole" : "dipole"); sel("env", s.env); sel("cutv", String(s.cutV));
+    sel("kind", mono ? "monopole" : "dipole"); sel("env", s.env);
     qa("[data-stage]").forEach((e) => e.setAttribute("aria-selected", String(e.dataset.stage === s.stage)));
     qa("[data-mod-only]").forEach((e) => (e.hidden = !s.mod));
     if (schemeGrid) schemeGrid.hidden = !s.mod;
@@ -333,7 +332,6 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
       const now = snapshot(k);
       cmp.innerHTML = snapA ? `<span class="bx-k">A vs now</span><table><tr><th></th><th>A</th><th>Now</th></tr>${Object.keys(now.vals).map((n) => `<tr><th>${n}</th><td>${snapA!.vals[n]}</td><td>${now.vals[n]}</td></tr>`).join("")}</table><p class="cap">A: ${esc(snapA.label)}</p>` : '<p class="cap">Save a setup as A first, then change something.</p>';
     }
-    setO("cutH", `${fmtDb(s.cutH, 2)} λ`); setO("cutV", `${s.cutV.toFixed(2)} λ`);
     setO("status", `Editing ${["Signal: carrier and modulation", "Feed Line: cable, load and standing wave", "Antenna: type, length and pattern", "Path & Receiver: distance, environment and link margin"][["signal", "feed", "antenna", "path"].indexOf(s.stage)]}`);
 
     // stage values
@@ -376,18 +374,23 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
   let last: K = calc();
 
   // ---------- animation ----------
-  let lod = -1, focused = "";
+  // stage → lens of the core scene; the driver follows the bench's numbers (Γ at the antenna, length, velocity factor)
+  const LENS: Record<Stage, Lens> = { signal: "chain", feed: "cable", antenna: "antenna", path: "space" };
+  let focused = "", driverKey = "", cyc = 3, d0 = 0;
   const stop = loop((dt) => {
-    if (playing) phase = (phase + (dt * Math.PI * 2 * speed) / 2.6) % (Math.PI * 2);
-    if (playing && !still.matches && !(follow && (s.stage === "feed" || s.stage === "signal"))) view.spin(dt * 0.12);
-    const fk = `${follow}${s.stage}${last.mono}`;
-    if (fk !== focused) { focused = fk; if (follow) view.focus(s.stage, last.mono); }
-    q(".bx-rail-v").hidden = !s.layers.waves; q(".bx-rail-h").hidden = !s.layers.planes;
-    const k = last, mono = k.mono;
-    const st: View3DState = { lWl: s.lWl, monopole: mono, label: `${k.A?.label ?? (mono ? "Monopole" : "Dipole")} · ${fmtLen(k.physM)} · ${s.lWl.toFixed(2)} λ`, layers: s.layers, cutH: mono ? Math.max(0.02, s.cutH) : s.cutH, cutV: s.cutV, stage: follow ? s.stage : undefined };
-    const nl = view.draw(st, phase + (s.phaseDeg * Math.PI) / 180);
-    if (nl !== lod) lod = nl;
-    const z = q("[data-o=zoom]"); z.textContent = `${view.zoom.toFixed(1)}×`;
+    const dc = playing ? (dt * speed) / 2.6 : 0; // one cycle every 2.6 s at 1×, the same clock as the graphs
+    const np = phase + dc * Math.PI * 2; if (np >= Math.PI * 2) cyc++; phase = np % (Math.PI * 2); // the clock slider sets phase; cyc counts whole cycles
+    const k = last, mono = k.mono, armWl = mono ? s.lWl : s.lWl / 2;
+    const dk = `${k.m.gamma.toFixed(3)}${k.m.phase.toFixed(3)}${armWl.toFixed(3)}${s.vf}${mono}`;
+    if (dk !== driverKey) {
+      const armChanged = driverKey === "" || !driverKey.endsWith(`${armWl.toFixed(3)}${s.vf}${mono}`); driverKey = dk;
+      const d = steadyDriver(k.m.gamma, k.m.phase, DT, s.vf, Math.max(DT * 3, armWl));
+      if (armChanged) { view.setArm(d); view.setGround(mono); view.setPattern(mono ? 2 * s.lWl : s.lWl); } else view.setDriver(d);
+    }
+    const fk = `${follow}${s.stage}${mono}`;
+    if (fk !== focused) { focused = fk; if (follow) view.setLens(LENS[s.stage]); applyLayers(); d0 = d0 || view.distance; }
+    view.render(cyc + phase / (Math.PI * 2) + s.phaseDeg / 360);
+    const z = q("[data-o=zoom]"); z.textContent = `${(d0 / view.distance).toFixed(1)}×`;
     const t0 = phase / (Math.PI * 2) / 3;
     if (s.stage === "signal") {
       const w = q<HTMLCanvasElement>('[data-c="wave"]', side), c2 = q<HTMLCanvasElement>('[data-c="const"]', side);
@@ -409,7 +412,7 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
   addEventListener("rc-mode", onMode);
   if (!playing) q('[data-a="play"]').textContent = "Play";
   update();
-  const onResize = () => update();
+  const onResize = () => { view.resize(); update(); };
   addEventListener("resize", onResize);
   return () => { stop(); panes.forEach((p) => p.dispose()); view.destroy(); endTour(); removeEventListener("resize", onResize); removeEventListener("rc-mode", onMode); };
 }
