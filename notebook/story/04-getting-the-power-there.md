@@ -8,6 +8,7 @@ animation: dipole3d
 camera: cable
 lab: load
 switchon: true
+core: true
 see: "#standing-waves"
 next: story-5
 ---

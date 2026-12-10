@@ -5,14 +5,27 @@ import { marked } from "marked";
 import { Pane } from "tweakpane";
 import * as Essentials from "@tweakpane/plugin-essentials";
 import type { ButtonGridApi, RadioGridApi } from "@tweakpane/plugin-essentials";
-import { dipole3d, PALETTES, type Drive, type Focus, type Palette } from "../animations/dipole3d";
+import { world, legendStrip, LENSES, type Driver, type Lens, type Layers } from "../core/world";
 import { colour } from "../animations/common";
 import { SwitchOn, steady } from "../switchon";
-import { FieldLines } from "../fieldlines";
 import { loop, still } from "./format";
 import * as THREE from "three";
 
 const PERIOD = 3; // seconds per cycle at speed 1, as in the other figures
+// 2D graph colours: kept apart from the field colours (E, H, power), which mean one thing only
+export const GRAPH = { a: "#ff6f91", b: "#7bd88f" };
+
+/** The View folder every core-scene figure shares: lens, then what to show. */
+export function viewFolder(pane: Pane, sc: ReturnType<typeof world>, start: Lens) {
+  const view = pane.addFolder({ title: "View", expanded: false });
+  (view.addBlade({ view: "radiogrid", groupName: `look-${Math.random().toString(36).slice(2, 6)}`, size: [2, Math.ceil(LENSES.length / 2)], label: "look", value: start,
+    cells: (x: number, y: number) => { const l = LENSES[y * 2 + x]; return { title: l ? l.label : "", value: l ? l.id : start }; } }) as RadioGridApi<Lens>)
+    .on("change", (ev) => { sc.setLens(ev.value); Object.assign(show, sc.layers); pane.refresh(); });
+  const show: Layers = { ...sc.layers };
+  const names: Record<keyof Layers, string> = { e: "electric field E", h: "magnetic field H", s: "power flow S", glow: "average power", charge: "charge + −", electrons: "electrons", cable: "cable", space: "fields in space" };
+  (Object.keys(names) as (keyof Layers)[]).forEach((k) => view.addBinding(show, k, { label: names[k] }).on("change", (ev) => sc.setLayer(k, ev.value)));
+  return view;
+}
 const CABLE_LEN = 0.8; // wavelengths: 10 cm at 2.4 GHz, short so the antenna fills more of the picture
 
 /** The numbered items of the chapter's "Switching on" section. */
@@ -24,43 +37,21 @@ export function switchFigure(steps: string[]) {
   return `<figure class="rc-fig rc-labfig rc-switch">
     <div class="rc-fighead"><span class="rc-k hot">Watch it happen</span><b>Switching on</b><span>From the first wave leaving the radio to a steady standing wave on the antenna. The simulation pauses at each step; press Continue.</span></div>
     <div class="rc-labbody"><div class="rc-stage rc-3d"><div class="rc-gl" aria-label="3D view of the radio, the cable and the antenna as the transmitter switches on. Drag to turn, scroll to zoom."></div>
-      <div class="rc-cap"><span class="d3e">■ electric field</span> (and positive charge) · <span class="d3h">■ magnetic field</span> (and crowded electrons) · dots: electrons</div>
+      ${legendStrip()}
       <canvas class="rc-ray rc-scope" aria-hidden="true"></canvas><canvas class="rc-ray rc-armplot" aria-hidden="true"></canvas></div>
       <div class="rc-side"><div class="rc-now" aria-live="polite"><p data-now>${marked.parseInline(steps[0] ?? "", { async: false }) as string}</p><button class="rc-btn hot sm" data-go>Switch on</button></div><div class="rc-pane"></div></div></div>
     <div class="rc-steps"><span class="rc-k">All steps</span><ol>${steps.map((s, i) => `<li data-step="${i}">${marked.parseInline(s, { async: false }) as string}</li>`).join("")}</ol></div>
-    <div class="rc-try"><p class="rc-real">A time-domain simulation of the cable and the antenna (the telegrapher's equations). The antenna is drawn as its two arms opened into a line λ/4 long, with the radiation spread along it so it looks like 73 Ω at the feed; Za ≈ 450 Ω is Schelkunoff's average for a thin 2.4 GHz dipole. The radio absorbs any wave that comes back. The orange lines are electric field lines in the plane through the antenna, computed from its simulated current with the light-speed delay included; more lines means a stronger field. One cycle takes 3 s here; at 2.4 GHz it takes 0.42 ns. Electron motion is magnified.</p></div></figure>`;
+    <div class="rc-try"><p class="rc-real">A time-domain simulation of the cable and the antenna (the telegrapher's equations). The antenna is drawn as its two arms opened into a line λ/4 long, with the radiation spread along it so it looks like 73 Ω at the feed; Za ≈ 450 Ω is Schelkunoff's average for a thin 2.4 GHz dipole. The radio absorbs any wave that comes back. Electric field lines, magnetic loops and power flow around the antenna are computed from its simulated current with the light-speed delay included (src/fieldlines.ts); more lines means a stronger field. One cycle takes 3 s here; at 2.4 GHz it takes 0.42 ns. Electron motion is magnified.</p></div></figure>`;
 }
 
 export function mountSwitch(fig: HTMLElement): () => void {
   const host = fig.querySelector<HTMLElement>(".rc-gl")!, col = colour(host);
-  const hex = (n: string) => { const m = col(n).match(/[\d.]+/g)!.map(Number); return `#${m.slice(0, 3).map((x) => Math.round(x).toString(16).padStart(2, "0")).join("")}`; };
-  let sc: ReturnType<typeof dipole3d>;
-  try { sc = dipole3d(host, { e: hex("--b-ctl"), h: hex("--b-obs"), ink: hex("--ink"), bg: hex("--bg"), mut: hex("--mut") }, { cableLen: CABLE_LEN }); }
-  catch { host.innerHTML = '<p class="rc-real" style="padding:20px">This view needs WebGL, which this browser has turned off.</p>'; return () => {}; }
-  let pal: Palette = "ember"; try { const v = localStorage.getItem("rc-palette"); if (v && v in PALETTES) pal = v as Palette; } catch { /* fine */ }
-  sc.setPalette(pal);
-  sc.focus("line");
-
-  // ---- simulation and what the scene reads from it ----
+  // ---- simulation, and the driver that lets the core scene read it ----
   const cfg = { z0: 50, radiating: true, cableLen: CABLE_LEN };
-  // ---- electric field lines, computed from the antenna's simulated current with the time delay included ----
-  const GRID = { rhoMax: 1.2, yMax: 1.0, step: 0.025 }, NL = 9;
-  const newLines = (s: SwitchOn) => new FieldLines(Array.from({ length: s.nA }, (_, j) => (j + 0.5) * s.dt), s.dt, s.dt, GRID, 0.006);
-  const feedLines = (f: FieldLines, s: SwitchOn) => f.push(s.I.subarray(s.nC, s.nC + s.nA), s.Qx.subarray(s.nC, s.nC + s.nA), s.t);
-  // one fixed set of levels per cable, from the settled field, so the number of lines shows how strong the field is
-  const scales = new Map<number, number>();
-  function levelScale() {
-    let v = scales.get(cfg.z0); if (v) return v;
-    const s = new SwitchOn({ z0: cfg.z0, cableLen: CABLE_LEN }), f = newLines(s), vals: number[] = [];
-    const n = Math.round(10 / s.dt);
-    for (let k = 0; k < n; k++) { s.step(); feedLines(f, s); if (k > n - 1 / s.dt && k % 25 === 0) { f.compute(s.t); for (let p = 0; p < f.psi.length; p += 3) vals.push(Math.abs(f.psi[p])); } }
-    vals.sort((a, b) => a - b); v = vals[Math.floor(vals.length * 0.97)] || 1; scales.set(cfg.z0, v); return v;
-  }
   const refs = new Map<number, ReturnType<typeof steady>>();
-  const ref = () => { let r = refs.get(cfg.z0); if (!r) { r = steady({ z0: cfg.z0, cableLen: CABLE_LEN }); refs.set(cfg.z0, r); } return r; }; // the radiating antenna's steady values set the scale
+  const ref = () => { let r = refs.get(cfg.z0); if (!r) { r = steady({ z0: cfg.z0, cableLen: CABLE_LEN }); refs.set(cfg.z0, r); } return r; }; // the radiating antenna's settled values set the scale
   let sim = new SwitchOn(cfg), tArr = -1, stepNow = -1, held = -1, playing = false, speed = 0.5, pauseAtSteps = true;
-  const at = (k: number) => Math.max(0, Math.min(sim.V.length - 1, k));
-  // smooth motion: the picture is drawn between the last two simulation steps (frac of the way) and between
+  // smooth motion: the picture is drawn between the last two simulation steps (acc of the way) and between
   // neighbouring cells, so the wave glides instead of jumping a cell at a time
   let prev = { V: new Float64Array(sim.V.length), I: new Float64Array(sim.I.length), Q: new Float64Array(sim.Q.length) }, acc = 0;
   const pick = (cur: Float64Array, old: Float64Array, f: number) => {
@@ -68,14 +59,18 @@ export function mountSwitch(fig: HTMLElement): () => void {
     const a = old[k] + (cur[k] - old[k]) * acc, b = old[k + 1] + (cur[k + 1] - old[k + 1]) * acc;
     return a + (b - a) * w;
   };
-  const drive: Drive = {
-    time: () => sim.t - (1 - acc) * sim.dt,
-    cable(x) { const f = sim.nC + x / (sim.vf * sim.dt), z = sim.z0; return { v: pick(sim.V, prev.V, f) / 2, i: (pick(sim.I, prev.I, f - 0.5) * z) / 2, q: pick(sim.Q, prev.Q, f - 0.5) * z * Math.PI }; },
-    ant(u) { const r = ref(), f = sim.nC + u / sim.dt; return { v: pick(sim.V, prev.V, f) / r.vAntMax, i: pick(sim.I, prev.I, f - 0.5) / r.iAntMax, q: (pick(sim.Q, prev.Q, f - 0.5) * 2 * Math.PI) / r.iAntMax }; },
-    shell: (r) => (sim.radiating ? Math.min(1, sim.envAt(sim.t - r) / ref().iFeed) : 0),
-    get phase() { return ref().phi; },
+  // normalised as the core scene expects: the radio's wave has amplitude 1, the settled feed current amplitude 1
+  const driver: Driver = {
+    dt: sim.dt, cells: sim.nA,
+    cable(x) { const f = sim.nC + x / (sim.vf * sim.dt), z = sim.z0; return { v: pick(sim.V, prev.V, f), i: pick(sim.I, prev.I, f - 0.5) * z, q: pick(sim.Q, prev.Q, f - 0.5) * z }; },
+    ant(u) { const r = ref(), f = sim.nC + u / sim.dt; return { i: pick(sim.I, prev.I, f - 0.5) / r.iFeed, q: pick(sim.Q, prev.Q, f - 0.5) / r.iFeed }; },
   };
-  sc.setDrive(drive);
+  let sc: ReturnType<typeof world>;
+  try { sc = world(host, { driver, cableLen: CABLE_LEN }); }
+  catch { host.innerHTML = '<p class="rc-real" style="padding:20px">This view needs WebGL, which this browser has turned off.</p>'; return () => {}; }
+  sc.setLens("line");
+  const nI = new Float32Array(sim.nA), nQ = new Float32Array(sim.nA);
+  const feedWorld = () => { const r = ref().iFeed; for (let j = 0; j < sim.nA; j++) { nI[j] = sim.I[sim.nC + j] / r; nQ[j] = sim.Qx[sim.nC + j] / r; } sc.feed(nI, nQ, sim.t); };
 
   // ---- which step the simulation has reached ----
   const items = [...fig.querySelectorAll<HTMLElement>(".rc-steps li")], go = fig.querySelector<HTMLButtonElement>("[data-go]")!;
@@ -116,7 +111,7 @@ export function mountSwitch(fig: HTMLElement): () => void {
     if (!follow) return;
     userMoved = false;
     const c = PLACES[n]?.cam;
-    if (c) sc.goTo(c[0], c[1]); else if (n >= 6) sc.focus("line");
+    if (c) sc.goTo(c[0], c[1]); else if (n >= 6) sc.setLens("line");
   }
   const now = fig.querySelector<HTMLElement>("[data-now]")!;
   function showStep(n: number) {
@@ -148,17 +143,9 @@ export function mountSwitch(fig: HTMLElement): () => void {
     cells: (x: number) => ({ title: ["radiates", "no radiation"][x], value: [1, 0][x] }) }) as RadioGridApi<number>).on("change", (ev) => { cfg.radiating = ev.value === 1; restart(); });
   const out = pane.addFolder({ title: "Readouts" });
   Object.keys(R).forEach((k) => out.addBinding(R, k, { readonly: true, interval: 0 }));
-  const view = pane.addFolder({ title: "View", expanded: false });
-  const looks: [Focus, string][] = [["line", "Whole line"], ["cable", "Cable"], ["antenna", "Antenna"], ["space", "Space"]];
-  (view.addBlade({ view: "radiogrid", groupName: `sw-look-${Math.random().toString(36).slice(2, 6)}`, size: [2, 2], label: "look", value: "line",
-    cells: (x: number, y: number) => ({ title: looks[y * 2 + x][1], value: looks[y * 2 + x][0] }) }) as RadioGridApi<Focus>).on("change", (ev) => sc.focus(ev.value));
-  const show = { electrons: true, cable: true, shells: true, cut: true };
-  (Object.keys(show) as (keyof typeof show)[]).forEach((k) => view.addBinding(show, k, { label: { electrons: "electrons", cable: "E and H fields", shells: "wave", cut: "cut away" }[k] }).on("change", (ev) => sc.set(k, ev.value)));
-  const colours = { pal };
-  view.addBinding(colours, "pal", { label: "colours", options: Object.fromEntries(Object.entries(PALETTES).map(([k, p]) => [p.label, k])) })
-    .on("change", (ev) => { pal = ev.value as Palette; sc.setPalette(pal); try { localStorage.setItem("rc-palette", pal); } catch { /* fine */ } });
+  viewFolder(pane, sc, "line");
 
-  function restart() { lines.reset(); lastLines = -1; sim = new SwitchOn(cfg); prev = { V: new Float64Array(sim.V.length), I: new Float64Array(sim.I.length), Q: new Float64Array(sim.Q.length) }; acc = 0; tArr = -1; stepNow = -1; held = -1; go.hidden = true; playing = !still.matches; trace.length = 0; ref(); showStep(0); }
+  function restart() { sc.reset(); sim = new SwitchOn(cfg); prev = { V: new Float64Array(sim.V.length), I: new Float64Array(sim.I.length), Q: new Float64Array(sim.Q.length) }; acc = 0; tArr = -1; stepNow = -1; held = -1; go.hidden = true; playing = !still.matches; trace.length = 0; ref(); showStep(0); }
   // the scope keeps the last few cycles of the waves at the feed
   const trace: { t: number; b: number; l: number; s: number; f: number }[] = [];
   function advance(cycles: number) {
@@ -166,7 +153,7 @@ export function mountSwitch(fig: HTMLElement): () => void {
     for (let k = 0; acc >= 1; k++) {
       acc -= 1;
       prev.V.set(sim.V); prev.I.set(sim.I); prev.Q.set(sim.Q);
-      sim.step(); feedLines(lines, sim);
+      sim.step(); feedWorld();
       if (tArr < 0 && Math.abs(sim.V[sim.nC]) > 0.02) tArr = sim.t;
       if (k % 2 === 0) { const f = sim.feed; trace.push({ t: sim.t, b: f.bounce, l: f.leak, s: f.back, f: f.fwd }); }
       const st = stepOf();
@@ -181,13 +168,13 @@ export function mountSwitch(fig: HTMLElement): () => void {
     if (scope.width !== Math.round(W * dpr)) { scope.width = Math.round(W * dpr); scope.height = Math.round(H * dpr); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     g.fillStyle = col("--panel", 0.9); g.fillRect(0, 0, W, H); g.strokeStyle = col("--line"); g.strokeRect(0.5, 0.5, W - 1, H - 1);
-    const P = PALETTES[pal], top = 30, mid = top + (H - top - 8) / 2, A = (H - top - 12) / 2 / 1.9, X = (t: number) => 8 + ((t - (sim.t - 3)) / 3) * (W - 16);
+    const P = GRAPH, top = 30, mid = top + (H - top - 8) / 2, A = (H - top - 12) / 2 / 1.9, X = (t: number) => 8 + ((t - (sim.t - 3)) / 3) * (W - 16);
     g.font = "11px system-ui"; g.fillStyle = col("--mut"); g.fillText("At the feed, waves heading back to the radio · last 3 cycles", 8, 13);
-    const key: [string, string][] = [[P.e, "bounce off the feed"], [P.h, "leak from the antenna"], [col("--ink"), "sum: goes back"]];
+    const key: [string, string][] = [[P.a, "bounce off the feed"], [P.b, "leak from the antenna"], [col("--ink"), "sum: goes back"]];
     let kx = 8; key.forEach(([c, t]) => { g.fillStyle = c; g.fillRect(kx, 19, 10, 3); g.fillStyle = col("--mut"); g.fillText(t, kx + 13, 24); kx += g.measureText(t).width + 26; });
     g.strokeStyle = col("--line"); g.beginPath(); g.moveTo(8, mid); g.lineTo(W - 8, mid); g.stroke();
     const line = (fn: (p: (typeof trace)[0]) => number, c: string, w: number) => { g.beginPath(); trace.forEach((p, i) => { const y = mid - fn(p) * A; i ? g.lineTo(X(p.t), y) : g.moveTo(X(p.t), y); }); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
-    line((p) => p.b, P.e, 1.4); line((p) => p.l, P.h, 1.4); line((p) => p.s, col("--ink"), 2.2); g.lineWidth = 1;
+    line((p) => p.b, P.a, 1.4); line((p) => p.l, P.b, 1.4); line((p) => p.s, col("--ink"), 2.2); g.lineWidth = 1;
   }
   function readouts() {
     const back = sim.amp("back"), fwd = Math.max(1e-6, sim.amp("fwd")), iA = sim.amp("I"), r = ref();
@@ -211,32 +198,18 @@ export function mountSwitch(fig: HTMLElement): () => void {
     const path = (f: (j: number) => number, c: string, w: number, dash: number[] = []) => { ga.beginPath(); for (let j = 0; j < n; j++) { const y = mid - Math.max(-1.2, Math.min(1.2, f(j))) * A; j ? ga.lineTo(X(j), y) : ga.moveTo(X(j), y); } ga.setLineDash(dash); ga.strokeStyle = c; ga.lineWidth = w; ga.stroke(); ga.setLineDash([]); ga.lineWidth = 1; };
     if (sim.radiating) { path((j) => r.ienv[j] / r.iAntMax, col("--mut", 0.6), 1, [2, 3]); path((j) => -r.ienv[j] / r.iAntMax, col("--mut", 0.6), 1, [2, 3]); }
     path((j) => sim.Ienv[sim.nC + j] / r.iAntMax, col("--ink", 0.7), 1, [5, 3]); path((j) => -sim.Ienv[sim.nC + j] / r.iAntMax, col("--ink", 0.7), 1, [5, 3]);
-    path((j) => sim.I[sim.nC + j] / r.iAntMax, PALETTES[pal].h, 2);
-  }
-  let lines = newLines(sim), lastLines = -1;
-  function drawLines() {
-    const td = sim.t - (1 - acc) * sim.dt;
-    if (td === lastLines) return; lastLines = td;
-    lines.compute(Math.max(0, td));
-    const L0 = levelScale(), levels = [...Array.from({ length: NL }, (_, k) => (L0 * (k + 1)) / NL), ...Array.from({ length: NL }, (_, k) => (-L0 * (k + 1)) / NL)];
-    const seg = lines.contours(levels), ns = seg.length / 5, out = new Float32Array(ns * 12), sg = new Int8Array(ns * 2);
-    for (let i = 0; i < ns; i++) {
-      const r0 = seg[i * 5], y0 = seg[i * 5 + 1], r1 = seg[i * 5 + 2], y1 = seg[i * 5 + 3], sign = seg[i * 5 + 4] < NL ? 1 : -1;
-      out.set([r0, y0, 0, r1, y1, 0, -r0, y0, 0, -r1, y1, 0], i * 12); // the plane through the wire facing the camera, both sides
-      sg[i * 2] = sign; sg[i * 2 + 1] = sign;
-    }
-    sc.setOverlay(out, sg);
+    path((j) => sim.I[sim.nC + j] / r.iAntMax, col("--ink"), 2);
   }
   function draw() {
     // step 1: the camera rides along with the wave front, unless the reader has taken the camera
     if (follow && !userMoved && stepNow <= 0 && sim.t > 0) { const x = frontX(); sc.goTo([x + 0.06, 0.1, 0.5], [x - 0.05, 0, 0]); }
-    drawLines(); sc.step(0); drawScope(); drawArm(); readouts();
+    sc.render(Math.max(0, sim.t - (1 - acc) * sim.dt)); drawScope(); drawArm(); readouts();
   }
 
   ref(); showStep(0);
   const onResize = () => sc.resize(); addEventListener("resize", onResize);
   const end = () => { pane.dispose(); sc.destroy(); removeEventListener("resize", onResize); };
   if (still.matches) { pauseAtSteps = false; go.hidden = true; advance(12); draw(); return end; }
-  const stop = loop((dt) => { if (playing) advance((Math.min(dt, 0.1) * speed) / PERIOD); draw(); });
+  const stop = loop((dt) => { const r = fig.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; if (playing) advance((Math.min(dt, 0.1) * speed) / PERIOD); draw(); });
   return () => { stop(); end(); };
 }
