@@ -30,6 +30,8 @@ CI runs typecheck, tests and build on every push and PR. `.github/workflows/page
 - `src/views/`: spectrum home, entry page, the first-version lessons. `src/animations/`: one module per animation,
   named by an entry's `animation:` front matter.
 - `src/lessons.ts`, `src/draw.ts`: first-version lessons, shown under the shell until they become entries.
+- Control panels (bench side column, story "Try it" figures) use Tweakpane with `@tweakpane/plugin-essentials`, themed
+  through the `--tp-*` variables in `src/style.css`. Build new controls with it rather than hand-made sliders.
 - `notebook/`: the entries, one Markdown file each (Obsidian-compatible). `notebook/story/` holds the story chapters
   (`level: story`, sections Question, Opening, After, Takeaway, The number, References); `src/views/story.ts` lays them out.
 
