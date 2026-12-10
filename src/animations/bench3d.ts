@@ -17,7 +17,7 @@ const TAU = Math.PI * 2, NRH = 80, NZ = 96, RHMAX = 2.2;
 export function bench3d(cv: HTMLCanvasElement, col: Col) {
   const g = cv.getContext("2d")!;
   let az = 0.7, el = 0.42, zoom = 1, cph = 1, sph = 0, key = "", W = 300, H = 300;
-  let cam: [number, number, number] = [0, 0, 0], goal: { zoom: number; at: [number, number, number] } | null = null;
+  let cam: [number, number, number] = [0, 0, 0], goal: { zoom: number; at: [number, number, number]; az?: number } | null = null;
   let probe: [number, number, number] | null = null, pts: { x: number; y: number; c: [number, number, number] }[] = [];
   const T = { C: new Float32Array(NRH * NZ), S: new Float32Array(NRH * NZ), zlo: -1.7, zhi: 1.7, scale: 1 };
   let Fm = 1, P = 1;
@@ -68,6 +68,7 @@ export function bench3d(cv: HTMLCanvasElement, col: Col) {
     g.clearRect(0, 0, W, H);
     if (goal) { // ease the camera toward the stage being edited
       const k = 0.08; zoom += (goal.zoom - zoom) * k; for (let i = 0; i < 3; i++) cam[i] += (goal.at[i] - cam[i]) * k;
+      if (goal.az !== undefined) { let d = ((goal.az - az + Math.PI) % TAU + TAU) % TAU - Math.PI; az += d * k; if (Math.abs(d) < 0.002) goal.az = undefined; }
       if (Math.abs(goal.zoom - zoom) < 0.003) zoom = goal.zoom;
     }
     const L = s.lWl, mono = s.monopole, lod = zoom >= 2.8 ? 2 : zoom >= 1.5 ? 1 : 0;
@@ -245,7 +246,7 @@ export function bench3d(cv: HTMLCanvasElement, col: Col) {
     zoomBy(f: number) { goal = null; zoom = Math.min(6, Math.max(0.6, zoom * f)); },
     /** Move the camera to a stage: the feed point (signal), the cable (feed), the antenna, or wide (path). */
     focus(stage: string, mono: boolean) {
-      goal = stage === "feed" ? { zoom: 2.2, at: mono ? [0, 0, -0.45] : [0.4, 0, -0.55] }
+      goal = stage === "feed" ? { zoom: 2.2, at: mono ? [0, 0, -0.45] : [0.4, 0, -0.55], az: 0.35 }
         : stage === "signal" ? { zoom: 1.6, at: mono ? [0, 0, -0.3] : [0.2, 0, -0.2] }
         : stage === "path" ? { zoom: 0.72, at: [0, 0, 0] } : { zoom: 1, at: [0, 0, 0] };
     },

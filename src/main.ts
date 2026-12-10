@@ -7,6 +7,7 @@ import { esc } from "./views/format";
 import { antennaPage } from "./antennaPage";
 import { benchView } from "./views/bench";
 import { chapterView, chapters, homeView, storyIndex } from "./views/story";
+import { mode, setMode } from "./tour";
 import { entryView } from "./views/entry";
 import { lessonView } from "./views/lesson";
 import { spectrumView } from "./views/spectrum";
@@ -19,7 +20,7 @@ const LEVEL: Record<string, string> = { band: "Bands", use: "Uses", channel: "Ch
 
 app.className = "app";
 app.innerHTML = `<header class="top"><button class="tg btn" aria-label="Menu" aria-expanded="false">☰</button><a class="brand" href="#home">Resonant Curiosity <span>· Radio</span></a><span class="crumb"></span>
-  <input type="search" list="entries" placeholder="Search entries" aria-label="Search entries"><datalist id="entries">${vault.entries.map((e) => `<option value="${esc(e.title)}">`).join("")}</datalist></header>
+  <div class="modesw" role="group" aria-label="Level of detail"><button data-mode="beginner" title="Plain names first, advanced settings folded away">Beginner</button><button data-mode="engineer" title="Every setting and technical name">Engineer</button></div><input type="search" list="entries" placeholder="Search entries" aria-label="Search entries"><datalist id="entries">${vault.entries.map((e) => `<option value="${esc(e.title)}">`).join("")}</datalist></header>
   <nav class="rail" aria-label="Sections"><a href="#home" title="Radio home" data-r="home">${icon('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>')}</a><a href="#story" title="Story" data-r="story">${icon('<path d="M5 4h10a4 4 0 014 4v12H9a4 4 0 01-4-4zM9 8h6M9 12h6"/>')}</a><a href="#spectrum" title="Atlas: the spectrum" data-r="spectrum">${icon('<path d="M2 12h3l2-7 4 14 3-10 2 3h6"/>')}</a><a href="#bench" title="Transmit Chain Bench" data-r="bench">${icon('<path d="M3 12h4l2-5 3 10 2-5h7M18 6v12"/>')}</a><a href="#wifi" title="Lessons" data-r="lesson">${icon('<path d="M4 6h16M4 12h10M4 18h6"/>')}</a></nav>
   <aside class="side" aria-label="Navigation"><h3>Explore</h3><div class="nav"><a href="#home">Radio home</a><a href="#story">Story</a><a href="#spectrum">Atlas: spectrum</a></div>
   <h3>Story</h3><div class="nav">${chapters().map((e) => `<a href="#story/${e.meta.chapter}">${e.meta.chapter}. ${esc(e.title)}</a>`).join("")}</div>
@@ -31,6 +32,10 @@ app.innerHTML = `<header class="top"><button class="tg btn" aria-label="Menu" ar
 const main = app.querySelector<HTMLElement>(".main")!, insp = app.querySelector<HTMLElement>(".insp")!, crumb = app.querySelector<HTMLElement>(".crumb")!;
 const tg = app.querySelector<HTMLButtonElement>(".tg")!;
 tg.onclick = () => tg.setAttribute("aria-expanded", String(app.classList.toggle("menu")));
+const modeBtns = app.querySelectorAll<HTMLButtonElement>("[data-mode]");
+const showMode = () => modeBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode())));
+modeBtns.forEach((b) => b.addEventListener("click", () => { setMode(b.dataset.mode as "beginner" | "engineer"); showMode(); }));
+setMode(mode()); showMode();
 const search = app.querySelector<HTMLInputElement>("input[type=search]")!;
 search.addEventListener("change", () => { const e = vault.resolve(search.value); if (e) { location.hash = e.id; search.value = ""; } });
 
