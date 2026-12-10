@@ -15,6 +15,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { FieldLines } from "../fieldlines";
 import { dipolePattern } from "../chain";
+import { eShells } from "./shells";
 
 export const COLOURS = { e: "#ff9a3c", h: "#38c8f0", s: "#b77dff", charge: "#e8edf2", electron: "#d9dee4", metal: "#b87d4b" } as const;
 export type Lens = "electron" | "antenna" | "space" | "cable" | "chain" | "line";
@@ -107,22 +108,8 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
   let fl = makeFl(Math.round(0.25 / DT)); // first the half-wave reference, for the scales below
   const eLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: C.e, transparent: true, opacity: 0.9 }));
   eLines.frustumCulled = false; scene.add(eLines);
-  // E shells: the field is the same all round the wire, so each E line lies on a surface of revolution (constant flux ψ).
-  // Sweeping each line half a turn behind the slice shows those surfaces; brighter orange where E is stronger.
-  const SH = 12; // steps in the half turn
-  const shellMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false });
-  const shell = new THREE.Mesh(new THREE.BufferGeometry(), shellMat); shell.frustumCulled = false; shell.visible = false; scene.add(shell);
-  let shellCap = 0, shPos = new Float32Array(0), shNor = new Float32Array(0), shCol = new Float32Array(0);
-  function shellAlloc(n: number) {
-    if (n <= shellCap) return; shellCap = Math.ceil(n * 1.5); const nv = shellCap * 2 * (SH + 1);
-    shPos = new Float32Array(nv * 3); shNor = new Float32Array(nv * 3); shCol = new Float32Array(nv * 3);
-    const idx = new Uint32Array(shellCap * SH * 6);
-    for (let g = 0, w = 0; g < shellCap; g++) { const b = g * 2 * (SH + 1); for (let m = 0; m < SH; m++) { const a0 = b + m * 2, a1 = a0 + 2; idx.set([a0, a0 + 1, a1, a1, a0 + 1, a1 + 1], w); w += 6; } }
-    const geo = new THREE.BufferGeometry(); geo.setIndex(new THREE.BufferAttribute(idx, 1));
-    geo.setAttribute("position", new THREE.BufferAttribute(shPos, 3)); geo.setAttribute("normal", new THREE.BufferAttribute(shNor, 3)); geo.setAttribute("color", new THREE.BufferAttribute(shCol, 3));
-    shell.geometry.dispose(); shell.geometry = geo;
-  }
-  const eCol = new THREE.Color(C.e), eDim = new THREE.Color(C.e).multiplyScalar(0.25);
+  // E shells (src/core/shells.ts): each E line swept half a turn behind the slice; every third line, so they don't stack into a wall
+  const shells = eShells(C.e), shell = shells.mesh; scene.add(shell);
   const cone = new THREE.ConeGeometry(0.011, 0.03, 10); cone.translate(0, 0.015, 0);
   // anchor points for E arrowheads, as fractions of the grid width and of the height around the antenna
   const ANCH: [number, number][] = []; for (const r of [0.2, 0.5, 0.82]) for (const y of [-0.75, 0, 0.75]) ANCH.push([r, y]);
@@ -224,24 +211,10 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
     eLines.visible = eHeads.visible = layers.e && layers.space; shell.visible = layers.eShell && layers.space;
     const segAll = (layers.e || layers.eShell) && layers.space ? fl.contours(levels) : [];
     if (shell.visible) {
-      const seg = segAll, ns = seg.length / 5; shellAlloc(ns); let g = 0; const c = new THREE.Color();
-      for (let i = 0; i < ns; i++) {
-        const r0 = seg[i * 5], y0 = seg[i * 5 + 1], r1 = seg[i * 5 + 2], y1 = seg[i * 5 + 3];
-        if ((ground && (y0 < 0 || y1 < 0)) || Math.floor(seg[i * 5 + 4] / 2) % 3) continue; // every third E line gets a shell, so they don't stack into a wall
-        const f = fl.field(Math.round((r0 + r1) / 2 / GRID.step), Math.round(((y0 + y1) / 2 + GRID.yMax) / GRID.step));
-        c.copy(eDim).lerp(eCol, cl(Math.sqrt(Math.hypot(f.er, f.ey) / (eRef || 1)), 0, 1));
-        const dr = r1 - r0, dy = y1 - y0, b = g * 2 * (SH + 1);
-        for (let m = 0; m <= SH; m++) {
-          const ph = Math.PI + (m / SH) * Math.PI, cp = Math.cos(ph), sp = Math.sin(ph), v = (b + m * 2) * 3; // φ from π to 2π: the half behind the slice (z < 0)
-          // normal = tangent along the line × direction round the axis
-          const nx = -dy * cp, ny = dr, nz = -dy * sp, nl = Math.hypot(nx, ny, nz) || 1;
-          shPos.set([r0 * cp, y0, r0 * sp, r1 * cp, y1, r1 * sp], v);
-          shNor.set([nx / nl, ny / nl, nz / nl, nx / nl, ny / nl, nz / nl], v);
-          shCol.set([c.r, c.g, c.b, c.r, c.g, c.b], v);
-        }
-        g++;
-      }
-      const geo = shell.geometry; (["position", "normal", "color"] as const).forEach((k) => (geo.getAttribute(k).needsUpdate = true)); geo.setDrawRange(0, g * SH * 6);
+      const seg = segAll;
+      const mid = (i: number) => fl.field(Math.round((seg[i * 5] + seg[i * 5 + 2]) / 2 / GRID.step), Math.round(((seg[i * 5 + 1] + seg[i * 5 + 3]) / 2 + GRID.yMax) / GRID.step));
+      shells.update(seg, (i) => !(ground && (seg[i * 5 + 1] < 0 || seg[i * 5 + 3] < 0)) && Math.floor(seg[i * 5 + 4] / 2) % 3 === 0,
+        (i) => { const f = mid(i); return Math.sqrt(Math.hypot(f.er, f.ey) / (eRef || 1)); });
     }
     if (layers.e && layers.space) {
       const seg = segAll, ns = seg.length / 5, pos = new Float32Array(ns * 12);
