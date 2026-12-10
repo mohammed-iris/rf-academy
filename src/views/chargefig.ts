@@ -68,7 +68,9 @@ export function mountCharges(fig: HTMLElement): () => void {
     if (n === 0) return { movers: [ion(e, 0)], levels: lv, shown: 1, wire: false, cam: [1.4, 0.5, 2.4] };
     if (n === 1) return { movers: [jolt(e, -0.05, 0.1, 0.6, 0.3)], levels: lv, shown: 1, wire: false, cam: [1.6, 0.6, 2.8] }; // top speed 0.26 c
     if (n === 2) return { movers: [shaker(e, 0, 0.05)], levels: lv, shown: 1, wire: false, cam: [1.6, 0.6, 2.8] };
-    if (n === 3) return { movers: [ion(1, 0), shaker(e, 0, 0.05)], levels: chargeLevels(1, 24), shown: 1, wire: false, cam: [1.6, 0.6, 2.8] };
+    // never alone: a positive ion slides in along the axis and stops just above the still electron (top speed 0.45 c)
+    if (n === 3) return { movers: [ion(e, 0), jolt(1, 1.25, -1.15, 4, 0.5)], levels: chargeLevels(1, 24), shown: 1, wire: false, cam: [1.8, 0.7, 3.2] };
+    if (n === 4) return { movers: [ion(1, 0), shaker(e, 0, 0.05)], levels: chargeLevels(1, 24), shown: 1, wire: false, cam: [1.6, 0.6, 2.8] };
     // many electrons along a half-wave wire, each with its ion; the swing follows the current, cos(ky) (chapter 2)
     const ms: Mover[] = [];
     pairsY.forEach((y) => { ms.push(ion(1 / N_PAIRS, y), shaker(-1 / N_PAIRS, y, 0.05 * Math.cos(TAU * y))); });
