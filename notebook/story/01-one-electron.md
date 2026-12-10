@@ -3,7 +3,7 @@ id: story-1
 title: One electron
 level: story
 chapter: 1
-animation: electron
+animation: charges
 next: story-2
 links: ["[[Electric field]]", "[[Electromagnetic wave]]", "[[Speed of light]]"]
 ---
@@ -20,12 +20,31 @@ space and fades with the square of distance. One metre away it pulls with 1.4 bi
 kilometre away, a million times less. Nothing ever switches it off.
 
 This field does not travel anywhere. It simply sits around the electron. While the electron stays still, the field
-points straight out on every side.
+lines run straight out from it on every side. For an electron they point inward, toward it.
 
 Now move the electron. The field cannot change everywhere at once, because nothing in physics travels faster than
 light. Close to the electron, the field already points from the new position. Far away, it still points from the
 old one. In between lies a thin shell where the field lines are forced sideways to join the two patterns. That
 sideways field is radiation, and the shell races outward at 299 792 458 metres per second.
+
+## From one electron to many
+
+1. **One electron, still.** Its field lines run straight out on every side, like the spines of a sea urchin, and
+   point in toward it. They are spaced so each carries the same share of the field: where they crowd, the field is
+   strong. One metre away it is 1.4 billionths of a volt per metre, and it fades as 1/r².
+2. **One jolt.** The electron moves a little and stops. Near it, the lines already point from the new place; far
+   away, they still point from the old one. A shell of sideways field joins the two and races outward at the speed
+   of light. That shell is radiation. Its magnetic field circles the line of motion.
+3. **Shaking.** Shake the electron back and forth and the shells follow one another out as ripples along every
+   line, one wavelength apart. At 2.4 GHz that is 2.4 billion shakes a second and 12.5 cm between ripples. The
+   ripple is strongest square to the shaking and zero along it, and power flows outward with it. Here the swing is
+   magnified: a real electron in a Wi-Fi antenna moves less than an atom's width.
+4. **With its ion.** A wire is neutral: every electron that moves leaves a positive ion behind. Far away the
+   straight lines of the pair cancel, so most lines simply run from the ion to the electron. Only the ripples get
+   away, and they close into loops that pinch off and travel outward.
+5. **Many electrons in a wire.** In an antenna, billions of electrons shake together, most at the middle, least at
+   the ends, as in a half-wave dipole. Their loops add into one large pattern: strongest to the side, nothing along
+   the wire. This is the antenna of chapter 2, built from single charges.
 
 ## After
 

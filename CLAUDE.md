@@ -29,6 +29,8 @@ CI runs typecheck, tests and build on every push and PR. `.github/workflows/page
 - `src/core/world.ts`: the core scene (radio, cable, half-wave dipole, fields) every animation is moving onto, with
   lenses, one legend (`legendHTML`, `legendStrip`) and drivers (`steadyDriver`, or a simulation feeding history).
   Colours: E orange, H cyan, power violet; 2D graphs use other colours. Chapter 4 uses it (`core: true` front matter).
+- `src/core/charges.ts`: exact fields of moving point charges (Liénard–Wiechert) and their field lines; drives the
+  chapter 1 figure "From one electron to many" (`src/views/chargefig.ts`, steps in that chapter's section).
 - `src/vault.ts`: parses entries (front matter, `## ` sections, `[[wikilinks]]`, backlinks). Pure and tested.
   `src/notebook.ts` loads `notebook/**/*.md` at build time.
 - `src/main.ts`: app shell and hash routes: `#home` (default, Radio home), `#story`, `#story/<n>`, `#spectrum` (Atlas), `#band-vhf`, `#<entry id>`, `#wifi|microwave|satellite`,

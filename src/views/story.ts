@@ -11,6 +11,7 @@ import { dipole as dipoleCalc, lineMatch } from "../chain";
 import { drawLine, drawPolar } from "../bench-draw";
 import { Pane } from "tweakpane";
 import { mountSwitch, switchFigure, switchSteps, viewFolder, GRAPH } from "./switchfig";
+import { chargeFigure, mountCharges } from "./chargefig";
 import { world, steadyDriver, legendHTML, legendStrip, type Lens } from "../core/world";
 import * as Essentials from "@tweakpane/plugin-essentials";
 import type { ButtonGridApi, RadioGridApi } from "@tweakpane/plugin-essentials";
@@ -67,7 +68,7 @@ export function chapterView(main: HTMLElement, n: number): () => void {
     <h1 class="rc-q">${esc(plain(S.Question))}</h1>
     ${planned ? `<p class="rc-lede">This chapter is still being written. Until then, explore it here:</p><p><a class="rc-btn hot" href="${esc(String(e.meta.see ?? "#bench"))}">Explore now</a></p>` : `
     <div class="rc-grid"><div class="rc-nar">${md(S.Opening)}</div>${notes(e, "The number")}</div>
-    ${e.meta.animation === "electron" ? electronFigure() : e.meta.core ? coreFigure(String(e.meta.camera ?? "antenna") as Lens) : e.meta.animation === "dipole3d" ? dipoleFigure(String(e.meta.camera ?? "antenna")) : `<a class="rc-soon" href="${esc(String(e.meta.see ?? "#bench"))}"><span class="rc-k">Animation in progress</span><b>See it now in the bench →</b></a>`}
+    ${e.meta.animation === "charges" ? chargeFigure(switchSteps(S["From one electron to many"])) : e.meta.animation === "electron" ? electronFigure() : e.meta.core ? coreFigure(String(e.meta.camera ?? "antenna") as Lens) : e.meta.animation === "dipole3d" ? dipoleFigure(String(e.meta.camera ?? "antenna")) : `<a class="rc-soon" href="${esc(String(e.meta.see ?? "#bench"))}"><span class="rc-k">Animation in progress</span><b>See it now in the bench →</b></a>`}
     ${S["Turning point"] ? `<section class="rc-turn"><span class="rc-k hot">Turning point</span>${md(S["Turning point"])}</section>` : ""}
     ${e.meta.core && e.meta.lab === "load" ? coreFigure("cable", "load") : e.meta.core && e.meta.lab === "length" ? coreFigure("antenna", "length") : e.meta.lab === "length" || e.meta.lab === "load" ? dipoleFigure(e.meta.lab === "length" ? "antenna" : "cable", e.meta.lab) : ""}
     ${e.meta.switchon && S["Switching on"] ? switchFigure(switchSteps(S["Switching on"])) : ""}
@@ -82,6 +83,7 @@ export function chapterView(main: HTMLElement, n: number): () => void {
   main.addEventListener("scroll", onScroll, { passive: true }); onScroll();
   const unScroll = () => main.removeEventListener("scroll", onScroll);
   if (planned) return unScroll;
+  if (e.meta.animation === "charges") { const stop = mountCharges(page.querySelector<HTMLElement>(".rc-charges")!); return () => { unScroll(); stop(); }; }
   if (e.meta.animation === "electron") { const stop = mountElectron(page); return () => { unScroll(); stop(); }; }
   const coreStops = [...page.querySelectorAll<HTMLElement>(".rc-fig[data-core]")].map((f) => mountCore(f, f.dataset.core as Lens, f.dataset.lab as CoreLab | undefined));
   const unCore = () => coreStops.forEach((x) => x());
