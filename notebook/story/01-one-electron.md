@@ -15,7 +15,9 @@ What happens if you take a single electron and shake it?
 ## Opening
 
 Every electron carries an electric field that reaches outward without end, thinning with distance but never quite
-vanishing. Hold the electron still and its field lines point straight out, calm as the spokes of a wheel.
+vanishing. Hold the electron still and its field lines point straight out in every direction at once, like the
+spines of a sea urchin: a sphere of lines with no favourite plane. The animation can show all of them, or one flat
+slice through the sphere, which is easier to read.
 
 Now give it one sharp shake. The distant parts of the field cannot know about the shake yet. The news travels
 outward at the speed of light, so the field lines bend, and the bend races away as a growing shell.

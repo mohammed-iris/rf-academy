@@ -80,7 +80,7 @@ function electronFigure() {
     <div class="rc-try"><span class="rc-k hot">Try this</span>
       <button class="rc-btn" data-m="shake" aria-pressed="true">One sharp shake</button><button class="rc-btn" data-m="glide">Steady glide</button><button class="rc-btn" data-m="wiggle">Keep shaking</button>
       <label class="rc-rate">Shake rate <input type="range" min="0.2" max="1.5" step="0.05" value="0.6"><output>0.60 per second</output></label>
-      <button class="rc-btn" data-v="mag" aria-pressed="true">Magnetic field</button><button class="rc-btn" data-v="plane" aria-pressed="true">One plane only</button><button class="rc-btn" data-v="side" aria-pressed="false">Side view</button>
+      <button class="rc-btn" data-v="mag" aria-pressed="true">Magnetic field</button><button class="rc-btn" data-v="plane" aria-pressed="true">One slice only</button><button class="rc-btn" data-v="side" aria-pressed="false">Side view</button>
       <p class="rc-real">Slowed down. Your 2.4 GHz Wi-Fi antenna does this 2.4 billion times a second; an FM station at 100 MHz, 100 million times.</p></div></figure>`;
 }
 
