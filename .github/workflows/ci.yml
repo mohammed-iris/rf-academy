@@ -9,3 +9,12 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci
       - run: npm run typecheck && npm test && npm run build
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t rf-academy .
+      - run: |
+          docker run -d --name app -p 9810:9810 rf-academy
+          sleep 3
+          curl -fsS http://localhost:9810/ | grep "RF Academy"
