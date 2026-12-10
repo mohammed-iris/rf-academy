@@ -67,8 +67,9 @@ export class SwitchOn {
     this.ring = { I: new Float64Array(spp), back: new Float64Array(spp), fwd: new Float64Array(spp) };
   }
 
-  /** Radio voltage behind its source resistance: 2 V open circuit, so the wave sent into a matched cable is 1 V. */
-  source(t: number) { const ramp = t >= 1 ? 1 : t <= 0 ? 0 : (1 - Math.cos(Math.PI * t)) / 2; return 2 * ramp * Math.sin(2 * Math.PI * t); }
+  /** Radio voltage behind its source resistance: 2 V open circuit, so the wave sent into a matched cable is 1 V.
+   *  It rises over the first quarter cycle: soft enough to avoid a jolt, sharp enough to show a clear wave front. */
+  source(t: number) { const ramp = t >= 0.25 ? 1 : t <= 0 ? 0 : (1 - Math.cos(4 * Math.PI * t)) / 2; return 2 * ramp * Math.sin(2 * Math.PI * t); }
 
   step() {
     const { V, I, L, Rc, C, dt, nC } = this, n = V.length;

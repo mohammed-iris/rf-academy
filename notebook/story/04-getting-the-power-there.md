@@ -45,20 +45,25 @@ protect their amplifier.
 1. **Switch on.** The radio starts its wave. It runs along the cable at two-thirds of the speed of light. At 2.4 GHz
    this 10 cm cable takes about half a nanosecond to cross, 1.2 cycles of the wave.
 2. **The first bounce.** At the feed the 50 Ω cable meets the antenna's arms. To a wave arriving for the first time
-   the arms look like about 450 Ω, so the step is large: 64% of the first wave's power bounces straight back toward
-   the radio.
-3. **Into the arms.** The other 36% runs out along both arms at nearly the speed of light and reaches the tips a
-   quarter of a cycle later.
-4. **Reflection at the tips.** At the open tips the current has nowhere to go. It turns back toward the feed and adds
-   to the next wave coming out. A standing wave starts to build on the antenna.
-5. **The leak cancels the bounce.** Some of the antenna's wave leaks back out through the feed into the cable. It is
-   opposite in sign to the bounce, so the two start to cancel. Each cycle the antenna's wave grows, the leak grows,
-   and less goes back to the radio.
-6. **Steady state.** About 4 cycles after the first wave arrives, under 2 ns at 2.4 GHz, the radiation takes out each cycle as much as the
-   radio puts in. The cable carries a travelling wave and the antenna a standing wave. On 73 Ω cable the bounce and
-   the leak cancel completely. On 50 Ω cable they cancel only in part: 19% of the wave, 3.5% of its power, still
-   returns.
-7. **Without the leak.** An antenna that could not radiate would have nothing to carry the energy away. Its standing
+   the arms look like about 450 Ω, so the step is large: 64% of the wave's power bounces straight back toward the
+   radio.
+3. **Into the arms.** The other 36% runs out along both arms at nearly the speed of light. At 2.4 GHz each arm is
+   3.1 cm long, and the wave takes a quarter of a cycle to reach the tip.
+4. **Reflection at the tips.** The tips are open ends: the current cannot flow on, so it stops and reverses. Charge
+   piles up there, and the voltage between the tips doubles. The wave runs back toward the feed.
+5. **Back at the feed.** Half a cycle after it entered, the returning wave reaches the feed from the antenna side.
+   The same step works in reverse: 64% of its power reflects back up the arms, and 36% passes into the cable. That
+   part is the leak. It left half a cycle ago, so it is opposite in sign to the bounce happening now.
+6. **In step with the next push.** The reflection at the feed flips the returning wave's sign. Over the same half
+   cycle the radio's push has flipped too. So the two set off up the arms together and add: the standing wave
+   grows. This timing is resonance, and it only works for an antenna half a wavelength long.
+7. **The leak cancels the bounce.** Each round trip the standing wave grows, so the leak grows. It eats into the
+   bounce, and less goes back to the radio each cycle.
+8. **Steady state.** About 4 cycles after the first wave arrives, under 2 ns at 2.4 GHz, the radiation takes out each
+   cycle as much as the radio puts in. The cable carries a travelling wave and the antenna a standing wave. On 73 Ω
+   cable the bounce and the leak cancel completely. On 50 Ω cable they cancel only in part: 19% of the wave, 3.5% of
+   its power, still returns.
+9. **Without the leak.** An antenna that could not radiate would have nothing to carry the energy away. Its standing
    wave grows until the leak and the bounce together send the whole wave back, and the cable fills with a standing
    wave of its own.
 

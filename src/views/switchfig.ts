@@ -9,6 +9,7 @@ import { dipole3d, PALETTES, type Drive, type Focus, type Palette } from "../ani
 import { colour } from "../animations/common";
 import { SwitchOn, steady } from "../switchon";
 import { loop, still } from "./format";
+import * as THREE from "three";
 
 const PERIOD = 3; // seconds per cycle at speed 1, as in the other figures
 const CABLE_LEN = 0.8; // wavelengths: 10 cm at 2.4 GHz, short so the antenna fills more of the picture
@@ -23,8 +24,8 @@ export function switchFigure(steps: string[]) {
     <div class="rc-fighead"><span class="rc-k hot">Watch it happen</span><b>Switching on</b><span>From the first wave leaving the radio to a steady standing wave on the antenna. The simulation pauses at each step; press Continue.</span></div>
     <div class="rc-labbody"><div class="rc-stage rc-3d"><div class="rc-gl" aria-label="3D view of the radio, the cable and the antenna as the transmitter switches on. Drag to turn, scroll to zoom."></div>
       <div class="rc-cap"><span class="d3e">■ electric field</span> (and positive charge) · <span class="d3h">■ magnetic field</span> (and crowded electrons) · dots: electrons</div>
-      <div class="rc-now" aria-live="polite"><p data-now>${marked.parseInline(steps[0] ?? "", { async: false }) as string}</p><button class="rc-btn hot sm" data-go>Switch on</button></div>
-      <canvas class="rc-ray rc-scope" aria-hidden="true"></canvas><canvas class="rc-ray rc-armplot" aria-hidden="true"></canvas></div><div class="rc-pane"></div></div>
+      <canvas class="rc-ray rc-scope" aria-hidden="true"></canvas><canvas class="rc-ray rc-armplot" aria-hidden="true"></canvas></div>
+      <div class="rc-side"><div class="rc-now" aria-live="polite"><p data-now>${marked.parseInline(steps[0] ?? "", { async: false }) as string}</p><button class="rc-btn hot sm" data-go>Switch on</button></div><div class="rc-pane"></div></div></div>
     <div class="rc-steps"><span class="rc-k">All steps</span><ol>${steps.map((s, i) => `<li data-step="${i}">${marked.parseInline(s, { async: false }) as string}</li>`).join("")}</ol></div>
     <div class="rc-try"><p class="rc-real">A time-domain simulation of the cable and the antenna (the telegrapher's equations). The antenna is drawn as its two arms opened into a line λ/4 long, with the radiation spread along it so it looks like 73 Ω at the feed; Za ≈ 450 Ω is Schelkunoff's average for a thin 2.4 GHz dipole. The radio absorbs any wave that comes back. One cycle takes 3 s here; at 2.4 GHz it takes 0.42 ns. Electron motion is magnified.</p></div></figure>`;
 }
@@ -58,17 +59,49 @@ export function mountSwitch(fig: HTMLElement): () => void {
   const items = [...fig.querySelectorAll<HTMLElement>(".rc-steps li")], go = fig.querySelector<HTMLButtonElement>("[data-go]")!;
   function stepOf(): number {
     if (tArr < 0) return 0;
+    // times after the first wave reaches the feed (cycles): the arm takes 0.25 to cross, a round trip 0.5
     const dt = sim.t - tArr;
-    // the soft start smears the arrival over about a third of a cycle; pause once each part can be seen
-    if (dt < 0.35) return 0; if (dt < 0.6) return 1; if (dt < 0.95) return 2; if (dt < 1.7) return 3;
+    if (dt < 0.12) return 0;   // still arriving
+    if (dt < 0.17) return 1;   // the first bounce is on its way back
+    if (dt < 0.32) return 2;   // the front is running up the arms
+    if (dt < 0.55) return 3;   // it has turned at the tips
+    if (dt < 1.05) return 4;   // the return has reached the feed
+    if (dt < 1.8) return 5;    // a second round trip has added in step
     const g = sim.amp("back") / Math.max(1e-6, sim.amp("fwd")), gEnd = sim.radiating ? ref().gamma : 1;
-    return Math.abs(g - gEnd) < 0.03 && dt > 2 ? (sim.radiating ? 5 : 6) : 4;
+    return Math.abs(g - gEnd) < 0.03 && dt > 2.5 ? (sim.radiating ? 7 : 8) : 6;
+  }
+  // where the story is happening: the camera goes there and a pointer marks it
+  const V3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+  const frontX = () => { const k = sc.scales; return Math.min(-0.02, k.x0 + sim.vf * sim.t); };
+  const armFront = () => Math.min(sc.scales.arm0, Math.max(0.02, sim.t - tArr));
+  const PLACES: { at: () => THREE.Vector3; cam?: [[number, number, number], [number, number, number]] }[] = [
+    { at: () => V3(frontX(), 0.04 * sc.scales.cable, 0) },                                                // 0 front in the cable (camera tracks it)
+    { at: () => V3(-0.05, 0.04 * sc.scales.cable, 0), cam: [[-0.3, 0.06, 0.45], [-0.08, -0.06, 0]] },        // 1 feed
+    { at: () => V3(0, armFront(), 0), cam: [[0.32, 0.2, 0.5], [0, 0.12, 0]] },                           // 2 front on the arm
+    { at: () => V3(0, sc.scales.arm0, 0), cam: [[0.32, 0.22, 0.5], [0, 0.13, 0]] },                      // 3 tip
+    { at: () => V3(0, 0.01, 0), cam: [[-0.22, 0.1, 0.55], [-0.02, -0.08, 0]] },                         // 4 feed, both sides
+    { at: () => V3(0, sc.scales.arm0 * 0.5, 0), cam: [[0.36, 0.1, 0.62], [0, -0.04, 0]] },                  // 5 the arm, growing
+    { at: () => V3(-0.05, 0.04 * sc.scales.cable, 0) },                                                  // 6 feed, from the whole line
+    { at: () => V3(0, sc.scales.arm0 * 0.3, 0) },                                                        // 7 steady
+    { at: () => V3(-0.05, 0.04 * sc.scales.cable, 0) },                                                  // 8 no radiation
+  ];
+  let follow = true, userMoved = false;
+  host.addEventListener("pointerdown", () => { userMoved = true; });
+  host.addEventListener("wheel", () => { userMoved = true; }, { passive: true });
+  function aim(n: number) {
+    const title = items[n]?.querySelector("strong")?.textContent?.replace(/\.$/, "") ?? null;
+    sc.setCallout(title, PLACES[n]?.at);
+    if (!follow) return;
+    userMoved = false;
+    const c = PLACES[n]?.cam;
+    if (c) sc.goTo(c[0], c[1]); else if (n >= 6) sc.focus("line");
   }
   const now = fig.querySelector<HTMLElement>("[data-now]")!;
   function showStep(n: number) {
     if (items[n]) now.innerHTML = items[n].innerHTML;
     if (n > 0 || sim.t > 0) go.textContent = "Continue";
-    items.forEach((li, i) => { li.classList.toggle("now", i === n); li.classList.toggle("done", i < n && !(i === 5 && n === 6)); li.hidden = (i === 6 && sim.radiating) || (i === 5 && !sim.radiating); });
+    items.forEach((li, i) => { li.classList.toggle("now", i === n); li.classList.toggle("done", i < n && !(i === 7 && n === 8)); li.hidden = (i === 8 && sim.radiating) || (i === 7 && !sim.radiating); });
+    aim(n);
   }
   go.addEventListener("click", () => { held = -1; go.hidden = true; go.textContent = "Continue"; playing = true; });
 
@@ -85,6 +118,8 @@ export function mountSwitch(fig: HTMLElement): () => void {
   const ui = { speed, pauseAtSteps };
   run.addBinding(ui, "speed", { label: "speed", min: 0.1, max: 1.5, step: 0.05, format: (v) => `${v.toFixed(2)}×` }).on("change", (ev) => { speed = ev.value; });
   run.addBinding(ui, "pauseAtSteps", { label: "pause at steps" }).on("change", (ev) => { pauseAtSteps = ev.value; });
+  const fol = { follow };
+  run.addBinding(fol, "follow", { label: "camera follows" }).on("change", (ev) => { follow = ev.value; if (follow) aim(stepNow < 0 ? 0 : stepNow); });
   (run.addBlade({ view: "radiogrid", groupName: `sw-cable-${Math.random().toString(36).slice(2, 6)}`, size: [2, 1], label: "cable", value: 50,
     cells: (x: number) => ({ title: ["50 Ω", "73 Ω"][x], value: [50, 73][x] }) }) as RadioGridApi<number>).on("change", (ev) => { cfg.z0 = ev.value; restart(); });
   (run.addBlade({ view: "radiogrid", groupName: `sw-rad-${Math.random().toString(36).slice(2, 6)}`, size: [2, 1], label: "antenna", value: 1,
@@ -96,7 +131,7 @@ export function mountSwitch(fig: HTMLElement): () => void {
   (view.addBlade({ view: "radiogrid", groupName: `sw-look-${Math.random().toString(36).slice(2, 6)}`, size: [2, 2], label: "look", value: "line",
     cells: (x: number, y: number) => ({ title: looks[y * 2 + x][1], value: looks[y * 2 + x][0] }) }) as RadioGridApi<Focus>).on("change", (ev) => sc.focus(ev.value));
   const show = { electrons: true, cable: true, shells: true, cut: true };
-  (Object.keys(show) as (keyof typeof show)[]).forEach((k) => view.addBinding(show, k, { label: { electrons: "electrons", cable: "cable fields", shells: "wave", cut: "cut away" }[k] }).on("change", (ev) => sc.set(k, ev.value)));
+  (Object.keys(show) as (keyof typeof show)[]).forEach((k) => view.addBinding(show, k, { label: { electrons: "electrons", cable: "E and H fields", shells: "wave", cut: "cut away" }[k] }).on("change", (ev) => sc.set(k, ev.value)));
   const colours = { pal };
   view.addBinding(colours, "pal", { label: "colours", options: Object.fromEntries(Object.entries(PALETTES).map(([k, p]) => [p.label, k])) })
     .on("change", (ev) => { pal = ev.value as Palette; sc.setPalette(pal); try { localStorage.setItem("rc-palette", pal); } catch { /* fine */ } });
@@ -154,7 +189,11 @@ export function mountSwitch(fig: HTMLElement): () => void {
     path((j) => sim.Ienv[sim.nC + j] / r.iAntMax, col("--ink", 0.7), 1, [5, 3]); path((j) => -sim.Ienv[sim.nC + j] / r.iAntMax, col("--ink", 0.7), 1, [5, 3]);
     path((j) => sim.I[sim.nC + j] / r.iAntMax, PALETTES[pal].h, 2);
   }
-  function draw() { sc.step(0); drawScope(); drawArm(); readouts(); }
+  function draw() {
+    // step 1: the camera rides along with the wave front, unless the reader has taken the camera
+    if (follow && !userMoved && stepNow <= 0 && sim.t > 0) { const x = frontX(); sc.goTo([x + 0.06, 0.1, 0.5], [x - 0.05, 0, 0]); }
+    sc.step(0); drawScope(); drawArm(); readouts();
+  }
 
   ref(); showStep(0);
   const onResize = () => sc.resize(); addEventListener("resize", onResize);

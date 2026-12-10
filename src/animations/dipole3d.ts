@@ -78,6 +78,27 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
     const m = new THREE.Mesh(armGeo(s), copper.clone()); (m.material as THREE.MeshStandardMaterial).vertexColors = true;
     m.userData.s = s; arms.push(m); scene.add(m);
   }
+  // electric field between the arms, shown when a simulation drives the scene: arcs from each point on one arm to the
+  // matching point on the other (the near field of the charges), coloured by which arm is positive, brighter with the
+  // voltage between them. Four planes around the wire.
+  const INK2 = new THREE.Color();
+  const BG = new THREE.Color(cols.bg), ARC_U = [0.12, 0.26, 0.4, 0.55, 0.7, 0.85], ARC_PH = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2], ARC_N = 20;
+  const arcPos = new Float32Array(ARC_U.length * ARC_PH.length * (ARC_N - 1) * 6), arcCol = new Float32Array(arcPos.length);
+  const eArcs = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95 }));
+  eArcs.geometry.setAttribute("position", new THREE.BufferAttribute(arcPos, 3)); eArcs.geometry.setAttribute("color", new THREE.BufferAttribute(arcCol, 3));
+  eArcs.visible = false; scene.add(eArcs);
+  let arcArm = -1;
+  function buildArcs() {
+    let o = 0;
+    for (const uf of ARC_U) for (const ph of ARC_PH) {
+      const u = uf * arm, wd = 0.45 * u + 0.012;
+      for (let k = 0; k < ARC_N - 1; k++) for (const kk of [k, k + 1]) {
+        const s = 1 - (2 * kk) / (ARC_N - 1), rr = wd * Math.sqrt(Math.max(0, 1 - s * s));
+        arcPos.set([rr * Math.cos(ph), u * s, rr * Math.sin(ph)], o); o += 3;
+      }
+    }
+    eArcs.geometry.attributes.position.needsUpdate = true; eArcs.geometry.computeBoundingSphere(); arcArm = arm;
+  }
   // magnetic rings around the arms, shown when a simulation drives the scene: brightness follows the current there
   const armRings: THREE.Mesh[] = [];
   for (const s of [1, -1]) for (let k = 0; k < 10; k++) {
@@ -194,13 +215,27 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
     t += dt;
     const D = drive, wt = D ? TAU * D.time() : (TAU * t) / PERIOD, cw = Math.cos(wt), sw = Math.sin(wt);
     // seen whole, the cable is a thin thread: draw it thicker (radius only) in that view
-    thick += ((view === "line" ? 2.5 : 1) - thick) * 0.08; coax.scale.set(1, thick, thick); radio.scale.setScalar(Math.max(1, thick * 0.8));
+    // drawn thicker the further the camera is (driven scenes only), so the fields stay visible from afar
+    const camD = camera.position.distanceTo(controls.target), clampN = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
+    thick += ((D ? clampN(camD * 2.1, 1, 2.5) : 1) - thick) * 0.08; coax.scale.set(1, thick, thick); radio.scale.setScalar(Math.max(1, thick * 0.8));
     // the antenna wire drawn thicker too when a simulation drives it, so the current can be watched along it
-    armK += ((D ? (view === "line" ? 4 : 2.5) : 1) - armK) * 0.08; for (const m of arms) m.scale.set(armK, 1, armK);
+    armK += ((D ? clampN(camD * 3.3, 1.5, 4) : 1) - armK) * 0.08;
+    INK2.copy(INK).lerp(H, 0.35); // the negative half of the near field, a little cooler so it reads against the dark for (const m of arms) m.scale.set(armK, 1, armK);
     for (const r of armRings) {
       r.visible = !!D && show.cable; if (!D) continue;
       const u = r.userData.u * arm; r.position.set(0, r.userData.s * u, 0); r.scale.setScalar(armK);
       (r.material as THREE.MeshBasicMaterial).opacity = 0.08 + 0.85 * Math.min(1, Math.abs(D.ant(u).i));
+    }
+    eArcs.visible = !!D && show.cable;
+    if (D && show.cable) {
+      if (arcArm !== arm) buildArcs();
+      let o = 0;
+      for (const uf of ARC_U) {
+        const v = D.ant(uf * arm).v, a = Math.min(1, Math.abs(v)) * 0.7, c = v >= 0 ? E : INK2;
+        const r = BG.r + (c.r - BG.r) * a, g = BG.g + (c.g - BG.g) * a, b = BG.b + (c.b - BG.b) * a;
+        for (let k = 0; k < ARC_PH.length * (ARC_N - 1) * 2; k++) { arcCol.set([r, g, b], o); o += 3; }
+      }
+      eArcs.geometry.attributes.color.needsUpdate = true;
     }
     // antenna charge tint: orange where electrons are missing (+), blue where they crowd (−)
     for (const m of arms) {
@@ -263,9 +298,18 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
       t.el.style.display = vis ? "" : "none";
       if (vis) t.el.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px)`;
     }
+    if (callAt) {
+      v.copy(callAt()).project(camera);
+      const vis = v.z < 1 && Math.abs(v.x) < 1.02 && Math.abs(v.y) < 1.02;
+      call.style.display = vis ? "" : "none";
+      if (vis) { const px = ((v.x + 1) / 2) * w, py = ((1 - v.y) / 2) * h; call.style.transform = `translate(${px}px, ${py}px)`; call.classList.toggle("left", px > w * 0.62); }
+    } else call.style.display = "none";
     return { wt, cw };
   }
   controls.addEventListener("start", () => { goal = null; });
+  // a pointer bubble pinned to one point in the scene
+  const call = document.createElement("div"); call.className = "d3-call"; call.innerHTML = "<i></i><b></b>"; call.style.display = "none"; tagBox.append(call);
+  let callAt: (() => THREE.Vector3) | null = null;
   const arrowAt = new THREE.Vector3(1.2, 0, 0); let arrowSign = 1;
   const aShow = () => aE.visible;
   const vec = (x: number, y: number, z: number) => () => new THREE.Vector3(x, y, z);
@@ -273,7 +317,7 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
   tag("Magnetic field H (rings round the core)", "h", vec(X0 * 0.19, -CABLE.r2 - 0.012, 0), () => show.cable && view === "cable");
   tag("Electrons in the core", "", vec(X0 * 0.47, 0, CABLE.r1), () => show.electrons && view === "cable");
   tag("Shield (cut away)", "", vec(X0 * 0.62, CABLE.r2 * 0.7, -CABLE.r2 * 0.7), () => show.cable && view === "cable");
-  tag("Antenna: electrons slosh along it", "", () => new THREE.Vector3(0, arm + 0.02, 0), () => view !== "space");
+  tag("Antenna: electrons slosh along it", "", () => new THREE.Vector3(0, arm + 0.02, 0), () => view !== "space" && !drive);
   tag("Standing-wave envelope: quiet spots every half wavelength", "", vec(X0 * 0.56, CABLE.r2 + 0.05, 0), () => show.cable && view === "cable" && gam > 0.004);
   tag("Feed point", "", vec(0, -0.03, 0), () => view === "antenna" || (!!drive && view === "cable"));
   tag("Radio", "", vec(X0 - 0.06, 0.07, 0), () => !!drive && show.cable);
@@ -288,6 +332,12 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
     /** E along the +x ray at distance r (far-field shape, for the graph overlay). */
     /** Let a simulation drive the scene, or null to go back to the steady-state formulas. */
     setDrive(d: Drive | null) { drive = d; },
+    /** Point at something in the scene with a bubble, or null to remove it. */
+    setCallout(text: string | null, at?: () => THREE.Vector3) { callAt = text && at ? at : null; call.querySelector("b")!.textContent = text ?? ""; },
+    /** Glide the camera to a position, looking at a point (scene units). */
+    goTo(p: [number, number, number], at: [number, number, number]) { goal = { p: new THREE.Vector3(...p), at: new THREE.Vector3(...at) }; },
+    /** Thickness factors in use (cable, antenna), so pointers can sit on the surface. */
+    get scales() { return { cable: thick, arm: armK, x0: X0, arm0: arm }; },
     eAlongRay: (r: number) => feed * f90 * Math.cos(K * r - (TAU * t) / PERIOD) * Math.min(1, 0.35 / Math.max(r, 0.05)),
     /** Total antenna length in wavelengths (0.05 to 2.5): rebuilds the wire and the pattern. */
     setLength(lWl: number) {

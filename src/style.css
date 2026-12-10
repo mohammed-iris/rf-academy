@@ -254,6 +254,7 @@ h2{font-size:22px;line-height:1.2;margin:32px 0 12px;font-weight:600}
 @media(min-width:821px){.rc-chapter{padding-right:max(4vw,64px)}} /* room for the chapter rail */
 /* lab figure: stage and control panel side by side (Tweakpane), stacked on phones */
 .rc-labbody{display:grid;grid-template-columns:minmax(0,1fr) 300px}
+.rc-switch .rc-labbody{grid-template-columns:minmax(0,1fr) 320px}
 .rc-labbody .rc-stage{min-width:0}
 .rc-pane{border-left:1px solid var(--line);padding:10px;overflow:auto;max-height:clamp(340px,62vh,600px);background:var(--panel)}
 .rc-pane,.bx-tp,.bx-tpr{--tp-base-background-color:var(--panel);--tp-base-shadow-color:transparent;--tp-base-font-family:"IBM Plex Sans",system-ui,sans-serif;--tp-base-border-radius:8px;
@@ -279,8 +280,18 @@ h2{font-size:22px;line-height:1.2;margin:32px 0 12px;font-weight:600}
 .rc-steps li strong{color:var(--ink)}.rc-steps [data-go]{align-self:flex-start}
 .rc-btn.hot.sm{min-height:36px;padding:0 16px}
 @media (prefers-reduced-motion:reduce){.rc-steps li{transition:none}}
-.rc-now{position:absolute;left:14px;top:46px;max-width:min(440px,calc(100% - 28px));background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-left:3px solid var(--b-ctl);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.rc-side{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;max-height:clamp(340px,62vh,600px);overflow:auto}
+.rc-side .rc-pane{border-left:0;max-height:none;overflow:visible}
+.rc-now{margin:10px 10px 0;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--b-ctl);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.5;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .rc-now p{margin:0}.rc-now strong{color:var(--ink)}
-@media(max-width:600px){.rc-now{top:auto;bottom:136px;font-size:13px}}
+@media(max-width:820px){.rc-side{border-left:0;border-top:1px solid var(--line);max-height:none}}
 .rc-stage canvas.rc-ray.rc-armplot{inset:auto auto 14px 14px;width:min(230px,32%);height:140px}
 @media(max-width:600px){.rc-stage canvas.rc-ray.rc-armplot{inset:auto auto 136px 8px;width:160px;height:96px}}
+/* pointer bubble pinned to a point in a 3D scene */
+.d3-call{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
+.d3-call i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;border:2px solid var(--b-ctl);box-shadow:0 0 0 4px color-mix(in srgb,var(--b-ctl) 25%,transparent);animation:d3pulse 1.6s ease-out infinite}
+.d3-call b{position:absolute;left:18px;bottom:16px;white-space:nowrap;padding:5px 10px;border-radius:8px;background:var(--b-ctl);color:var(--bg);font:600 13px "IBM Plex Sans",system-ui,sans-serif;box-shadow:0 4px 14px rgb(0 0 0/.25)}
+.d3-call b::after{content:"";position:absolute;left:-7px;bottom:-9px;width:16px;height:2px;background:var(--b-ctl);transform:rotate(-45deg);transform-origin:right center}
+.d3-call.left b{left:auto;right:18px}.d3-call.left b::after{left:auto;right:-7px;transform:rotate(45deg);transform-origin:left center}
+@keyframes d3pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--b-ctl) 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+@media (prefers-reduced-motion:reduce){.d3-call i{animation:none}}
