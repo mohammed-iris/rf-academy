@@ -108,6 +108,9 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
   const eLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: C.e, transparent: true, opacity: 0.9 }));
   eLines.frustumCulled = false; scene.add(eLines);
   const cone = new THREE.ConeGeometry(0.011, 0.03, 10); cone.translate(0, 0.015, 0);
+  // anchor points for E arrowheads, as fractions of the grid width and of the height around the antenna
+  const ANCH: [number, number][] = []; for (const r of [0.2, 0.5, 0.82]) for (const y of [-0.75, 0, 0.75]) ANCH.push([r, y]);
+  const aState = ANCH.map(() => ({ r: 0, y: 0, vis: 0 }));
   const NA = 160, eHeads = new THREE.InstancedMesh(cone, new THREE.MeshBasicMaterial({ color: C.e }), NA); eHeads.frustumCulled = false; scene.add(eHeads);
   // ---- magnetic loops ----
   const RINGS: [number, number][] = []; for (const y of [-0.45, -0.25, -0.08, 0.08, 0.25, 0.45]) for (const r of [0.07, 0.16, 0.28, 0.44, 0.64]) RINGS.push([r, y]);
@@ -204,14 +207,28 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
       let o = 0;
       for (let i = 0; i < ns; i++) { const [r0, y0, r1, y1] = [seg[i * 5], seg[i * 5 + 1], seg[i * 5 + 2], seg[i * 5 + 3]]; if (ground && (y0 < 0 || y1 < 0)) continue; pos.set([r0, y0, 0, r1, y1, 0, -r0, y0, 0, -r1, y1, 0], o); o += 12; }
       eLines.geometry.setAttribute("position", new THREE.BufferAttribute(pos, 3)); eLines.geometry.setDrawRange(0, o / 3);
-      let k = 0; const every = Math.max(1, Math.floor(ns / 36)); // about 70 arrowheads in all
-      for (let i = 0; i < ns && k < NA - 1; i += every) {
-        const rm = (seg[i * 5] + seg[i * 5 + 2]) / 2, ym = (seg[i * 5 + 1] + seg[i * 5 + 3]) / 2;
-        if (rm < 0.05 || (ground && ym < 0)) continue;
-        const f = fl.field(Math.round(rm / GRID.step), Math.round((ym + GRID.yMax) / GRID.step));
-        place(eHeads, k++, v3.set(rm, ym, 0), new THREE.Vector3(f.er, f.ey, 0), hs);
-        place(eHeads, k++, v3.set(-rm, ym, 0), new THREE.Vector3(-f.er, f.ey, 0), hs);
+      // Arrowheads: a few fixed anchor points, each showing the arrow of the nearest field line. Each one glides to
+      // its new place and fades in or out rather than jumping, so about 18 arrows move smoothly with the lines.
+      const span = Math.max(arm, 0.25);
+      for (let a = 0; a < ANCH.length; a++) {
+        const ar = ANCH[a][0] * GRID.rhoMax, ay = ANCH[a][1] * Math.min(GRID.yMax - 0.1, span + 0.3);
+        let best = -1, bd = 0.15 * 0.15;
+        if (!(ground && ay < 0)) for (let i = 0; i < ns; i++) {
+          const rm = (seg[i * 5] + seg[i * 5 + 2]) / 2, ym = (seg[i * 5 + 1] + seg[i * 5 + 3]) / 2, d = (rm - ar) ** 2 + (ym - ay) ** 2;
+          if (d < bd && rm > 0.05 && !(ground && ym < 0)) { bd = d; best = i; }
+        }
+        const st = aState[a];
+        if (best >= 0) {
+          const rm = (seg[best * 5] + seg[best * 5 + 2]) / 2, ym = (seg[best * 5 + 1] + seg[best * 5 + 3]) / 2;
+          if (st.vis < 0.05 || Math.hypot(rm - st.r, ym - st.y) > 0.12) { st.r = rm; st.y = ym; } // a new line: start there
+          else { st.r += (rm - st.r) * 0.25; st.y += (ym - st.y) * 0.25; }
+          st.vis += (1 - st.vis) * 0.15;
+        } else st.vis *= 0.85;
+        const f = fl.field(Math.round(st.r / GRID.step), Math.round((st.y + GRID.yMax) / GRID.step)), sc = st.vis > 0.03 ? hs * st.vis : 0.0001;
+        place(eHeads, 2 * a, v3.set(st.r, st.y, 0), new THREE.Vector3(f.er, f.ey || 1e-9, 0), sc);
+        place(eHeads, 2 * a + 1, v3.set(-st.r, st.y, 0), new THREE.Vector3(-f.er, f.ey || 1e-9, 0), sc);
       }
+      const k = ANCH.length * 2;
       eHeads.count = k; eHeads.instanceMatrix.needsUpdate = true;
     }
     // H loops: brightness ∝ |B|, arrowhead on the front of each loop along φ̂ (right-hand rule about +y)
