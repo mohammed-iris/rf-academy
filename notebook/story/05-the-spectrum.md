@@ -6,6 +6,7 @@ chapter: 5
 status: draft
 see: "#spectrum"
 next: story-6
+links: ["[[Library]]"]
 ---
 
 ## Question

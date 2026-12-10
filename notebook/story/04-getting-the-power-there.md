@@ -11,6 +11,7 @@ switchon: true
 core: true
 see: "#standing-waves"
 next: story-5
+links: ["[[Library]]"]
 ---
 
 ## Question
