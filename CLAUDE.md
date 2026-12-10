@@ -44,6 +44,11 @@ CI runs typecheck, tests and build on every push and PR. `.github/workflows/page
 - Keep words and numbers in the vault, code in `src/`. Link entries with `[[wikilinks]]`.
 - Real-world values say where they come from, or say "typical". Power limits and band plans vary by country: say so.
 - Animations must be physically right first, cinematic second, and respect `prefers-reduced-motion`.
+- Every animation is computed from the physics and maths behind it (a formula or a simulation in `src/`, with a test),
+  never drawn freehand to look right. The page says what model it uses and what it simplifies.
+- Keep three things visually distinct, in every animation, with one legend:
+  electric field E (direction and intensity), magnetic field H (direction and intensity), and power or wave strength
+  (energy flow, the Poynting vector S = E × H, or its time average). Never reuse their colours for anything else.
 - Perspective (3D) view is the preferred default for every animation; orthogonal views and slicers are extras.
 - Relate every figure to a real case: not "millions to billions per second" but "a 2.4 GHz Wi-Fi antenna: 2.4 billion
   times a second, waves 12.5 cm long". Prefer cases Iris meets (Wi-Fi, FM radio, mobile, radar, satellite).
