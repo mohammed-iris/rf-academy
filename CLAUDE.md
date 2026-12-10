@@ -38,6 +38,8 @@ CI runs typecheck, tests and build on every push and PR. `.github/workflows/page
 - Keep words and numbers in the vault, code in `src/`. Link entries with `[[wikilinks]]`.
 - Real-world values say where they come from, or say "typical". Power limits and band plans vary by country: say so.
 - Animations must be physically right first, cinematic second, and respect `prefers-reduced-motion`.
+- Perspective (3D) view is the preferred default for every animation; orthogonal views and slicers are extras.
+- Never use the word "kink" (in copy, labels or docs). Say the field line bends, or a ripple travels outward.
 - No runtime network requests: the single-file build must work offline. Bundle any library.
 - Keep dependencies few; add one only when it does real work (e.g. KaTeX, three.js).
 - Mock up new page types for Iris's review before writing app code for them.
