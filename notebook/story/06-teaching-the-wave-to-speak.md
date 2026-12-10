@@ -14,43 +14,44 @@ How does a smooth wave carry your voice, or a video?
 
 ## Opening
 
-A pure wave, rising and falling forever at the same rhythm, says nothing. It is a single held note. To carry a
-message, you have to change it, and every way of radio speaking is a way of changing that note.
+A pure carrier, flipping at exactly 2.4 billion times a second forever, carries no information. Information means
+change. Every radio system is a way of changing the carrier in a pattern the receiver can read.
 
-The oldest way is to make it louder and softer, following your voice: amplitude modulation, AM. Change its pitch
-instead, a little higher and lower, and you have frequency modulation, FM, cleaner because noise mostly changes
-loudness, not pitch.
+AM changes its strength, following the sound. FM changes its frequency slightly, which survives noise better because
+most interference changes strength, not frequency. Digital systems change the wave in discrete steps: for a few
+microseconds it takes one exact strength and one exact phase, then switches to another. Each allowed combination is a
+symbol. With 64 combinations, 64-QAM, each symbol carries 6 bits.
 
 ## After
 
-Digital radio changes the wave in steps. For a few millionths of a second the wave takes one exact strength and one
-exact starting point, then jumps to another. Each combination is a symbol. With 64 possible combinations, 64-QAM, each
-symbol carries 6 bits.
+Wi-Fi does not send one carrier. In a 20 MHz channel it sends 52 narrow carriers side by side, spaced 312.5 kHz apart,
+each with its own symbols. This is OFDM. A new symbol starts on every carrier every 4 µs: 3.2 µs of data plus a 0.8 µs
+guard that absorbs echoes from the walls. With 64-QAM and 5 of every 6 bits used for data, that is 52 × 6 × 5/6 bits
+every 4 µs: 65 million bits per second, from one antenna.
 
-Your Wi-Fi goes further. Instead of one wave, it sends 52 slim ones side by side, spaced 312.5 kHz apart inside a
-20 MHz channel, each carrying its own symbols, all at once. This is OFDM. If a wall or a reflection spoils a few of
-the slim waves, the rest still get through, and the lost bits are rebuilt from spare ones sent for exactly that
-purpose. Every 4 millionths of a second, a new set of symbols leaves the antenna.
+There is a ceiling. In 1948 Claude Shannon proved that a channel's capacity depends only on its bandwidth and its
+signal-to-noise ratio: C = B log₂(1 + S/N). No clever scheme can exceed it. Modern Wi-Fi comes close.
 
 ## Turning point
 
-**1906 and 1933 · Fessenden and Armstrong**
+**1906, 1933 and 1948 · Fessenden, Armstrong and Shannon**
 
-On Christmas Eve 1906, Reginald Fessenden is reported to have broadcast speech and violin music from Massachusetts to ships at sea, one of the first voices on radio. In 1933, Edwin Armstrong patented wideband FM, far quieter than AM. In 1948, Claude Shannon showed how much information any channel can carry, the limit every modern scheme, Wi-Fi included, races towards.
+On Christmas Eve 1906, Reginald Fessenden is reported to have broadcast speech and music to ships at sea, among the
+first voices on radio. In 1933 Edwin Armstrong patented wideband FM, far quieter than AM. In 1948 Claude Shannon, at
+Bell Labs, published the limit every modern system is measured against.
 
 ## Takeaway
 
-A wave carries a message by being changed: in loudness (AM), in pitch (FM), or in exact steps of strength and
-timing (QAM). Wi-Fi sends dozens of these waves side by side at once (OFDM).
+A carrier carries information only by changing: in strength (AM), frequency (FM), or exact steps of strength and
+phase (QAM). Wi-Fi sends 52 of these carriers at once, close to Shannon's limit.
 
 ## The number
 
-**4 µs**
+**65 Mbit/s**
 
-How long one Wi-Fi OFDM symbol lasts (3.2 µs plus a 0.8 µs guard). About 250 000 sets of symbols leave your router
-every second.
+One Wi-Fi 4 stream in a 20 MHz channel with 64-QAM, coding rate 5/6: 52 carriers × 6 bits × 5/6 every 4 µs.
 
 ## References
 
-- IEEE 802.11-2020: OFDM parameters (subcarrier spacing 312.5 kHz, 3.2 µs symbol, 0.8 µs guard interval).
-- Haykin, *Communication Systems*: AM, FM and digital modulation.
+- IEEE 802.11-2020: OFDM numerology (312.5 kHz spacing, 3.2 µs symbol, 0.8 µs guard) and data rates.
+- Shannon, C. E., "A Mathematical Theory of Communication", *Bell System Technical Journal*, 1948.

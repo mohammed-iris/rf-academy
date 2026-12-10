@@ -16,46 +16,47 @@ When does a wire become an antenna?
 
 ## Opening
 
-Pick up any copper wire. It looks still, solid, finished. But inside it is a crowd: in every cubic centimetre of
-copper, about 85 thousand billion billion electrons (8.5 × 10²²) are free to wander, a restless sea held in place by the
-metal around it.
+A copper wire is full of electrons that are free to move: about 8.5 × 10²² in every cubic centimetre. Connect a
+radio and they all move together. No single electron runs from the radio to the tip. Each nudges the next, and the
+push travels along the wire at close to the speed of light while the electrons themselves barely move.
 
-Push on that sea from one end, with the radio connected to the wire, and the whole crowd shifts together. Not one
-electron racing from end to end, but all of them nudging their neighbours at once, the way a row of dominoes passes a
-push without any single domino travelling far.
+How little? In a Wi-Fi antenna fed with 100 mW, the current peaks at about 50 mA. Spread over the copper, that means
+each electron swings back and forth over a distance smaller than the nucleus of an atom, 2.4 billion times a second.
 
 ## After
 
-Here is the surprise. At 2.4 GHz, each electron in your router's antenna moves back and forth less than the width
-of an atom. Yet there are so many of them, all shaking in step, that their tiny ripples add into one strong wave.
+One electron's ripple is far too weak to detect. But here there are trillions upon trillions, and they shake in step.
+Out to the side of the wire, their ripples arrive together and add up into one strong wave.
 
-And they add unevenly. Stand out to the side of the wire and every electron's ripple arrives together, so they pile
-up. Stand at the tip, looking straight down the wire, and the shaking is head-on: there is nothing sideways to send.
-So the wave leaves in a ring around the wire, strongest to the side and empty along the axis. Draw how strong it is
-in every direction and you get a doughnut, with the wire through its hole.
+Along the wire it is different. Each electron's radiated field is strongest at right angles to its motion and zero
+straight along it, a fall-off that goes as sin θ. Every electron in the wire moves along the same line, so they all
+leave the same hole in the pattern, pointing along the wire. Map the strength in every direction and you get a
+doughnut, with the wire through the hole. Nobody designs that shape; it comes from the geometry of a shaking charge.
 
-That is why the antenna on your router stands upright: it sends its doughnut out across the floor of your home,
-where the phones and laptops are, not up at the ceiling.
+That is why your router's antennas stand upright: the doughnut lies flat across the floors of your home, where the
+phones and laptops are.
 
 ## Turning point
 
-**1820 and 1831 · Ørsted and Faraday**
+**1831 · Michael Faraday**
 
-In 1820 in Copenhagen, Hans Christian Ørsted saw a compass needle swing when he switched on a current, by most accounts during a lecture: moving electric charge makes magnetism. In 1831, Michael Faraday showed the reverse, that changing magnetism drives current. Faraday, who had almost no training in mathematics, pictured both as lines of force filling space. Those lines are the field lines in these animations.
+In London, Faraday moved a magnet through a coil of wire and watched a needle twitch: a changing magnetic field
+drives a current. With almost no training in mathematics, he pictured electric and magnetic forces as lines filling
+space. Maxwell later turned those lines into equations. The field lines in these animations are Faraday's picture.
 
 ## Takeaway
 
-A wire becomes an antenna when a whole crowd of electrons shakes in step. Each moves less than an atom's width, but
-together their ripples add into a wave that leaves sideways, in a doughnut around the wire.
+A wire becomes an antenna when its free electrons are pushed back and forth in step. Each moves less than a
+nucleus's width, but their ripples add up, strongest to the side and zero along the wire: the doughnut.
 
 ## The number
 
-**less than an atom's width**
+**smaller than a nucleus**
 
-How far each electron in a Wi-Fi antenna travels back and forth at 2.4 GHz. The wave they make crosses your house in
-a few billionths of a second.
+How far each electron swings in a 100 mW Wi-Fi antenna at 2.4 GHz, roughly 10⁻¹⁶ m. The wave they make crosses a room
+in a few nanoseconds.
 
 ## References
 
-- Purcell and Morin, *Electricity and Magnetism*, ch. 4: the free electrons of a conductor.
-- Balanis, *Antenna Theory*, ch. 4: the radiation pattern of a wire antenna.
+- Purcell and Morin, *Electricity and Magnetism*, ch. 4: conduction electrons and current.
+- Balanis, *Antenna Theory*, ch. 4: radiation from a wire, the sin θ pattern.

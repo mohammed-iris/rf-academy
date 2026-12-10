@@ -16,44 +16,48 @@ Why is a Wi-Fi antenna about 6 cm long, and an AM radio mast taller than a build
 
 ## Opening
 
-Push a child on a swing. Push at random and you fight the swing; push in time with its own rhythm and a small
-push sends it soaring. Every swing has a natural rhythm, set by the length of its ropes.
+The radio pushes the electrons from the middle of the antenna. That push runs out along each half at nearly the speed
+of light. At the tips there is nowhere to go, so the current stops and the push turns back.
 
-A wire has one too. The radio pushes the electrons from the middle, and the push runs out along the wire at nearly
-the speed of light, reaches the tips and turns back, so the electrons slosh from one tip to the other and back. If one
-full slosh, tip to tip and back again, takes exactly one cycle of the wave, every new push from the radio arrives in
-time with the slosh, and the electrons swing hardest. That happens when the wire is half a wavelength long.
+Now timing matters. If the push returns to the middle just as the radio pushes again in the same direction, the
+pushes add, and the current grows large. That happens when one round trip, tip to tip and back, takes exactly one
+cycle of the wave. A wave travels one wavelength per cycle, so the antenna must be half a wavelength long. This is
+resonance.
 
 ## After
 
-So the wave decides the size of the antenna. Your Wi-Fi at 2.4 GHz has waves 12.5 cm long, so its antenna is about
-6 cm, a little under half. An FM station at 100 MHz has 3 m waves, so its antenna is about 1.5 m. A medium-wave AM
-station at 1 MHz has waves 300 m long: half a wave would be 150 m, so engineers stand a 75 m mast on the ground and
-let the earth act as a mirror for the missing half.
+So the frequency sets the size. Wi-Fi at 2.4 GHz has a 12.5 cm wavelength, so its dipole is about 6 cm. In practice
+about 5% shorter, 5.8 cm, because the field spills a little past the tips. FM at 100 MHz has a 3 m wavelength, so a
+1.5 m dipole. AM at 1 MHz has a 300 m wavelength: a half-wave antenna would be 150 m. Engineers build a 75 m mast
+instead and let the ground act as a mirror, supplying the reflected other half.
 
-Make the antenna the wrong size and it still works, but badly: the pushes fight the returning echoes, and much of the
-radio's power is refused at the door. Make it longer than a wave and something new appears: parts of the wire start
-shaking in opposite directions, and the doughnut splits into several lobes pointing at an angle.
+At resonance the antenna looks to the radio like a plain resistance of about 73 Ω: power goes in and leaves as
+radiation. Off resonance, the current and voltage fall out of step, the antenna adds reactance, and part of the power
+is turned back. Make it longer than a wavelength and sections of the wire carry current in opposite directions, and
+the single doughnut splits into tilted lobes.
 
 ## Turning point
 
-**1901 · Guglielmo Marconi**
+**1897 and 1901 · Lodge and Marconi**
 
-On 12 December 1901, in Newfoundland, Marconi reported hearing three faint clicks, the letter S in Morse code, sent from Cornwall across the Atlantic. His antennas were huge wires sized to long waves. Getting transmitter and receiver to the same rhythm, tuning, made it possible to share the air between stations; Oliver Lodge had patented a way to do it in 1897.
+In 1897 Oliver Lodge patented "syntonic" tuning: transmitter and receiver set to the same resonant frequency, so
+stations could share the air. On 12 December 1901 in Newfoundland, Guglielmo Marconi reported hearing three faint
+clicks, the letter S in Morse code, sent from Cornwall across the Atlantic by huge wire antennas sized for long
+waves.
 
 ## Takeaway
 
-An antenna works best when it is about half a wavelength long, because then its electrons swing in time with the
-wave. That is why antennas grow from centimetres for Wi-Fi to tall masts for AM radio.
+An antenna resonates when a push from the middle returns in step with the next one: a half-wave long. Then it
+takes power as a plain 73 Ω resistance. Frequency sets the size, from 6 cm for Wi-Fi to a 75 m mast for AM.
 
 ## The number
 
 **73 Ω**
 
-The resistance a half-wave dipole shows to the radio at its centre. It is why radio cables are made at 50 or 75 Ω:
-close enough for most of the power to get in.
+The resistance a thin half-wave dipole presents at its centre at resonance. It is why radio cable is made at 50 or
+75 Ω.
 
 ## References
 
 - Balanis, *Antenna Theory*, ch. 4: the half-wave dipole and its 73 Ω radiation resistance.
-- ARRL, *The ARRL Antenna Book*: practical dipole and vertical lengths.
+- *The ARRL Antenna Book*: practical lengths of dipoles and verticals.

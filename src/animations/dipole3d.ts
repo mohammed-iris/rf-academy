@@ -14,6 +14,14 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 export type Focus = "cable" | "antenna" | "space";
+/** Colour palettes: e = electric field (and positive charge), h = magnetic field (and crowded electrons),
+ *  n = the opposite half of each electric crest. Each pair differs in lightness too, for colour-blind readers. */
+export const PALETTES = {
+  ember: { label: "Ember and ice", e: "#ffa24a", h: "#4cc2e8", n: "#7a5a3a" },
+  crimson: { label: "Crimson and cyan", e: "#ff4d6d", h: "#38e0ff", n: "#7a3442" },
+  gold: { label: "Gold and violet", e: "#ffd166", h: "#a78bfa", n: "#7a6a3a" },
+} as const;
+export type Palette = keyof typeof PALETTES;
 const TAU = Math.PI * 2, K = TAU, PERIOD = 3, VF = 0.66, ARM = 0.25, WIRE_R = 0.006;
 const CABLE = { r1: 0.012, r2: 0.04, x0: -1.6 }; // core and shield radii (enlarged to be seen), cable start
 
@@ -30,7 +38,7 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
   controls.enableDamping = true; controls.minDistance = 0.08; controls.maxDistance = 12;
   scene.add(new THREE.AmbientLight(0xffffff, 0.55));
   const sun = new THREE.DirectionalLight(0xffffff, 1.1); sun.position.set(2, 3, 2); scene.add(sun);
-  const E = new THREE.Color(cols.e), H = new THREE.Color(cols.h), INK = new THREE.Color(cols.ink), MUT = new THREE.Color(cols.mut);
+  const E = new THREE.Color(cols.e), H = new THREE.Color(cols.h), INK = new THREE.Color(PALETTES.ember.n), MUT = new THREE.Color(cols.mut), WHITE = new THREE.Color(cols.ink);
 
   // floor grid for depth
   const grid = new THREE.PolarGridHelper(4, 16, 8, 64, MUT, MUT);
@@ -83,27 +91,39 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
     transparent: true, depthWrite: false, side: THREE.DoubleSide, clipping: true, clippingPlanes: [clipA, clipB], clipIntersection: true,
     uniforms: { col: { value: sign > 0 ? E : INK }, rad: { value: 1 }, amp: { value: 1 } },
     vertexShader: `#include <clipping_planes_pars_vertex>
-      varying vec3 vP; varying vec3 vN; varying vec3 vV;
-      void main(){ vP = position; vec4 mvPosition = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mvPosition.xyz);
+      varying vec3 vP; varying vec3 vN; varying vec3 vV; varying float vD;
+      void main(){ vP = position; vec4 mvPosition = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mvPosition.xyz); vD = length(mvPosition.xyz);
       gl_Position = projectionMatrix * mvPosition;
       #include <clipping_planes_vertex>
       }`,
     fragmentShader: `#include <clipping_planes_pars_fragment>
-      uniform vec3 col; uniform float rad; uniform float amp; varying vec3 vP; varying vec3 vN; varying vec3 vV;
+      uniform vec3 col; uniform float rad; uniform float amp; varying vec3 vP; varying vec3 vN; varying vec3 vV; varying float vD;
       void main(){
         #include <clipping_planes_fragment>
         float s = length(vP.xz) / max(length(vP), 1e-4);          // sin(theta), theta from the wire (y axis)
         float a = amp * s * min(1.0, 0.7 / rad) * smoothstep(0.12, 0.35, rad);   // field strength: sin(theta) / r
         float rim = 0.35 + 0.65 * pow(1.0 - abs(dot(vN, vV)), 2.0);              // edges read as a surface
-        gl_FragColor = vec4(col, clamp(a * rim, 0.0, 1.0) * 0.8);
+        float near = smoothstep(0.08, 0.7, vD);                                    // surfaces right by the camera step aside
+        gl_FragColor = vec4(col, clamp(a * rim, 0.0, 1.0) * 0.8 * near);
       }`,
   });
   const SH = 10, shells: THREE.Mesh[] = [];
   const sphere = new THREE.SphereGeometry(1, 64, 40);
   for (let m = 0; m < SH; m++) { const s = new THREE.Mesh(sphere, shellMat(m % 2 ? -1 : 1)); s.renderOrder = 2; shells.push(s); scene.add(s); }
   // E, H and travel arrows riding the first bright crest along +x
-  const arrow = (c: THREE.Color) => { const a = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 0.16, c, 0.04, 0.025); scene.add(a); return a; };
-  const aE = arrow(E), aH = arrow(H), aT = arrow(INK);
+  const arrow = (c: THREE.Color) => {
+    const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: c });
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.14, 10), m); shaft.position.y = 0.07;
+    const head = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.045, 14), m); head.position.y = 0.16;
+    g.add(shaft, head); g.userData.mat = m; scene.add(g); return g;
+  };
+  const aim = (g: THREE.Group, at: THREE.Vector3, dir: THREE.Vector3) => { g.position.copy(at); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize()); };
+  const aE = arrow(E), aH = arrow(H), aT = arrow(WHITE);
+
+  // labels: HTML tags pinned to points in the scene
+  const tagBox = document.createElement("div"); tagBox.className = "d3-tags"; host.append(tagBox);
+  const tags: { el: HTMLElement; at: () => THREE.Vector3; on: () => boolean }[] = [];
+  const tag = (text: string, cls: string, at: () => THREE.Vector3, on: () => boolean) => { const el = document.createElement("span"); el.className = `d3-tag ${cls}`; el.textContent = text; tagBox.append(el); tags.push({ el, at, on }); };
 
   // ---- state, camera moves, render loop ----
   let t = 0, show = { electrons: true, cable: true, shells: true, cut: true }, goal: { p: THREE.Vector3; at: THREE.Vector3 } | null = null;
@@ -151,26 +171,54 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
       const mat = s.material as THREE.ShaderMaterial; mat.uniforms.rad.value = r;
       const pos = m % 2 === 0; // cos(kr − ωt) = (−1)^m
       mat.uniforms.col.value = pos ? E : INK;
-      mat.uniforms.amp.value = view === "cable" ? 0.18 : 1; // inside the cable view the shells step back
+      mat.uniforms.amp.value = view === "cable" ? 0.18 : view === "antenna" ? 0.4 : 1; // close views: the shells step back
       s.visible = show.shells && r > 0.12 && r < 5;
       mat.clipIntersection = true; mat.clippingPlanes = show.cut ? [clipA, clipB] : [];
     });
     // arrows on the crest nearest 1.2 λ along +x: E along θ (vertical there), H along φ, travel along r
     const mA = Math.round(2 * 1.2 - shift), rA = (mA + shift) / 2, pos = new THREE.Vector3(rA, 0, 0), sgn = mA % 2 === 0 ? -1 : 1; // E = E_θ θ̂, θ̂ = −ŷ on the equator
-    aE.position.copy(pos); aE.setDirection(new THREE.Vector3(0, sgn, 0)); aH.position.copy(pos); aH.setDirection(new THREE.Vector3(0, 0, sgn)); // E × H points outward aT.position.copy(pos); aT.setDirection(new THREE.Vector3(1, 0, 0));
-    [aE, aH, aT].forEach((a) => (a.visible = show.shells));
+    // E × H points outward, along the direction of travel
+    aim(aE, pos, new THREE.Vector3(0, sgn, 0)); aim(aH, pos, new THREE.Vector3(0, 0, sgn)); aim(aT, pos, new THREE.Vector3(1, 0, 0));
+    arrowAt.copy(pos); arrowSign = sgn;
+    [aE, aH, aT].forEach((a) => (a.visible = show.shells && view !== "cable"));
     if (goal) { camera.position.lerp(goal.p, 0.06); controls.target.lerp(goal.at, 0.06); if (camera.position.distanceTo(goal.p) < 0.003) goal = null; }
     controls.update();
     renderer.render(scene, camera);
+    // place the labels
+    const w = host.clientWidth, h = host.clientHeight, v = new THREE.Vector3();
+    for (const t of tags) {
+      const on = t.on(); v.copy(t.at()).project(camera);
+      const vis = on && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
+      t.el.style.display = vis ? "" : "none";
+      if (vis) t.el.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px)`;
+    }
     return { wt, cw };
   }
   controls.addEventListener("start", () => { goal = null; });
+  const arrowAt = new THREE.Vector3(1.2, 0, 0); let arrowSign = 1;
+  const vec = (x: number, y: number, z: number) => () => new THREE.Vector3(x, y, z);
+  tag("Electric field E (between core and shield)", "e", vec(-0.5, CABLE.r2 + 0.01, 0), () => show.cable && view === "cable");
+  tag("Magnetic field H (rings round the core)", "h", vec(-0.3, -CABLE.r2 - 0.012, 0), () => show.cable && view === "cable");
+  tag("Electrons in the core", "", vec(-0.75, 0, CABLE.r1), () => show.electrons && view === "cable");
+  tag("Shield (cut away)", "", vec(-1.0, CABLE.r2 * 0.7, -CABLE.r2 * 0.7), () => show.cable && view === "cable");
+  tag("Antenna: electrons slosh along it", "", vec(0, ARM + 0.02, 0), () => view !== "space");
+  tag("Feed point", "", vec(0, -0.03, 0), () => view === "antenna");
+  tag("E", "e", () => arrowAt.clone().add(new THREE.Vector3(0, 0.2 * arrowSign, 0)), () => show.shells && view !== "cable");
+  tag("H", "h", () => arrowAt.clone().add(new THREE.Vector3(0, 0, 0.2 * arrowSign)), () => show.shells && view !== "cable");
+  tag("travel", "", () => arrowAt.clone().add(new THREE.Vector3(0.22, 0, 0)), () => show.shells && view !== "cable");
+  tag("Wave crest", "e", () => new THREE.Vector3(0, 1.0, 0.9), () => show.shells && view === "space");
   resize();
   return {
     step, resize, focus,
     set(k: keyof typeof show, v: boolean) { show[k] = v; },
     /** E along the +x ray at distance r (far-field shape, for the graph overlay). */
     eAlongRay: (r: number) => Math.cos(K * r - (TAU * t) / PERIOD) * Math.min(1, 0.35 / Math.max(r, 0.05)),
-    destroy() { controls.dispose(); renderer.dispose(); renderer.domElement.remove(); },
+    setPalette(pl: Palette) {
+      const P = PALETTES[pl]; E.set(P.e); H.set(P.h); INK.set(P.n);
+      for (const r2 of rings) (r2.material as THREE.MeshBasicMaterial).color.copy(H);
+      (aE.userData.mat as THREE.MeshBasicMaterial).color.copy(E); (aH.userData.mat as THREE.MeshBasicMaterial).color.copy(H);
+      const box = host.parentElement ?? host; box.style.setProperty("--d3e", P.e); box.style.setProperty("--d3h", P.h);
+    },
+    destroy() { controls.dispose(); renderer.dispose(); renderer.domElement.remove(); tagBox.remove(); },
   };
 }
