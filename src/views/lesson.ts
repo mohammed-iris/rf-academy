@@ -51,6 +51,13 @@ export function lessonView(main: HTMLElement, insp: HTMLElement, kind: string): 
   for (const term of L.terms) { const r = table.insertRow(); for (const cell of term) r.insertCell().textContent = cell; }
   const wrap = t("div", "tbl"); wrap.append(table);
   const list = el("ul"); list.append(...L.practices.map((p) => t("li", "", p)));
+  if (L.changes) {
+    const ct = el("table"), ch = ct.insertRow();
+    for (const h of ["Change", "Spectrum analyser", "Scope and constellation"]) ch.append(t("th", "", h));
+    for (const c of L.changes) { const r = ct.insertRow(); for (const cell of c) r.insertCell().textContent = cell; }
+    const box = t("div", "tbl"); box.append(ct);
+    app.append(t("h2", "", "What changes when you change a value"), box);
+  }
   app.append(t("h2", "", "Definitions"), wrap, t("h2", "", "Best practices"), list, t("p", "cap", "Simplified teaching model with typical values. Use vendor data, local regulations and planning tools for real designs."));
   update();
   insp.innerHTML = `<h3>Lesson</h3><div class="card2"><p>${L.sub}</p></div><h3>Scenarios</h3><div class="card2 l">${L.scenarios.map(([n]) => `<span class="na">${n}</span>`).join("")}</div><p class="cap">Interactive lesson from the first version of RF Academy. It becomes a notebook entry later.</p>`;

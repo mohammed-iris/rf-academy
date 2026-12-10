@@ -4,6 +4,7 @@ import { LESSONS } from "./lessons";
 import { vault } from "./notebook";
 import { BANDS } from "./spectrum-data";
 import { esc } from "./views/format";
+import { antennaPage } from "./antennaPage";
 import { entryView } from "./views/entry";
 import { lessonView } from "./views/lesson";
 import { spectrumView } from "./views/spectrum";
@@ -21,7 +22,7 @@ app.innerHTML = `<header class="top"><button class="tg btn" aria-label="Menu" ar
   <aside class="side" aria-label="Navigation"><h3>Explore</h3><div class="nav"><a href="#spectrum">Spectrum</a></div>
   <h3>Bands</h3><div class="nav">${BANDS.map((b) => `<a href="#band-${b.name.toLowerCase()}"><span class="sw" style="background:${b.colour}"></span>${b.name}</a>`).join("")}</div>
   ${[...groups].map(([k, list]) => `<h3>${esc(LEVEL[k] ?? k)}</h3><div class="nav">${list.map((e) => `<a href="#${esc(e.id)}">${esc(e.title)}</a>`).join("")}</div>`).join("")}
-  <h3>Lessons</h3><div class="nav">${Object.entries(LESSONS).map(([k, l]) => `<a href="#${k}">${esc(l.title)}</a>`).join("")}</div></aside>
+  <h3>Lessons</h3><div class="nav">${Object.entries(LESSONS).map(([k, l]) => `<a href="#${k}">${esc(l.title)}</a>`).join("")}<a href="#antennas">Antennas</a></div></aside>
   <main class="main" tabindex="-1"></main><aside class="insp" aria-label="Inspector"></aside>`;
 const main = app.querySelector<HTMLElement>(".main")!, insp = app.querySelector<HTMLElement>(".insp")!, crumb = app.querySelector<HTMLElement>(".crumb")!;
 const tg = app.querySelector<HTMLButtonElement>(".tg")!;
@@ -41,6 +42,10 @@ function route() {
   } else if (h in LESSONS) {
     crumb.innerHTML = `<a href="#spectrum">Spectrum</a> › <b>${esc(LESSONS[h].title)}</b>`;
     cleanup = lessonView(main, insp, h); r = "lesson";
+  } else if (h === "antennas") {
+    crumb.innerHTML = `<a href="#spectrum">Spectrum</a> › <b>Antennas</b>`;
+    const page = document.createElement("div"); page.className = "page antennas"; main.replaceChildren(page); antennaPage(page);
+    cleanup = () => {}; r = "lesson";
   } else {
     const band = h.startsWith("band-") ? h.slice(5) : undefined, b = BANDS.find((x) => x.name.toLowerCase() === band);
     crumb.innerHTML = b ? `<a href="#spectrum">Spectrum</a> › <b>${b.name}</b>` : "<b>Spectrum</b>";

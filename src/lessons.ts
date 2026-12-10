@@ -5,7 +5,7 @@ export type Values = Record<string, number | string>;
 export interface Control { id: string; label: string; unit?: string; min?: number; max?: number; step?: number; options?: (string | number)[]; low?: string; high?: string }
 export interface Stat { label: string; value: string; state?: "good" | "warn" | "bad" }
 export interface View { stats: Stat[]; snr: number; bits: number; levelDbm: number; noiseDbm: number; widthMHz: number; spanMHz: number; centre: string; ofdm: boolean; interferer: number; up: boolean; rain: number; obstacle: number; relative?: boolean; apsk?: boolean }
-export interface Lesson { title: string; sub: string; controls: Control[]; start: Values; scenarios: [string, string, Values][]; terms: [string, string, string, string][]; practices: string[]; run(v: Values): View }
+export interface Lesson { title: string; sub: string; controls: Control[]; start: Values; scenarios: [string, string, Values][]; terms: [string, string, string, string][]; practices: string[]; changes?: [string, string, string][]; run(v: Values): View }
 
 const mbps = (b: number) => `${(b / 1e6).toFixed(b >= 1e8 ? 0 : 1)} Mbps`;
 const db = (x: number) => `${x.toFixed(1)} dB`;
@@ -82,6 +82,13 @@ export const LESSONS: Record<string, Lesson> = {
       ["Antenna gain", "How much a dish focuses power", "Small dish: wide beam", "Large dish: narrow beam, careful alignment"],
       ["Frequency", "Carrier of the link", "6 GHz: long hops, little rain loss", "38 GHz: short hops, heavy rain loss"],
       ["Adaptive modulation", "QAM steps with signal quality", "QPSK: survives fades", "4096-QAM: maximum capacity, fragile"],
+    ],
+    changes: [
+      ["Tx power +3 dB", "Signal rises 3 dB, noise floor stays", "Voltage about 1.4×, tighter dots"],
+      ["Distance doubled", "Signal drops 6 dB (free space)", "Voltage halves"],
+      ["Dish diameter doubled", "Signal rises 12 dB (6 dB per end)", "Voltage about 4×"],
+      ["Bandwidth doubled", "Wider signal, noise in channel +3 dB", "Faster symbols, double capacity"],
+      ["Higher QAM", "Almost no change", "Dots closer together, errors start sooner"],
     ],
     practices: [
       "Keep at least 60% of the first Fresnel zone clear, checked along the whole path.",

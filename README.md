@@ -3,7 +3,7 @@
 Iris's illustrated RF notebook: zoom from the whole spectrum into entries with animations, equations with sliders,
 real-world values and her own notes. Entries are Markdown in `notebook/` (open the folder in Obsidian).
 
-Interactive lessons for Wi-Fi, microwave and satellite links: animated link view, oscilloscope, spectrum analyser,
+Interactive lessons for Wi-Fi, microwave and satellite links and antennas: animated link view, oscilloscope, spectrum analyser,
 constellation, scenarios, definitions with low and high values, and best practices.
 
 ```sh
