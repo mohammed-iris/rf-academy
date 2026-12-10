@@ -57,9 +57,10 @@ export function chapterView(main: HTMLElement, n: number): () => void {
     <h1 class="rc-q">${esc(plain(S.Question))}</h1>
     ${planned ? `<p class="rc-lede">This chapter is still being written. Until then, explore it here:</p><p><a class="rc-btn hot" href="${esc(String(e.meta.see ?? "#bench"))}">Explore now</a></p>` : `
     <div class="rc-grid"><div class="rc-nar">${md(S.Opening)}</div>${notes(e, "The number")}</div>
-    ${e.meta.animation === "electron" ? electronFigure() : ""}
+    ${e.meta.animation === "electron" ? electronFigure() : `<a class="rc-soon" href="${esc(String(e.meta.see ?? "#bench"))}"><span class="rc-k">Animation in progress</span><b>See it now in the bench →</b></a>`}
+    ${S["Turning point"] ? `<section class="rc-turn"><span class="rc-k hot">Turning point</span>${md(S["Turning point"])}</section>` : ""}
     <div class="rc-grid"><div class="rc-nar">${md(S.After)}<div class="rc-take"><span class="rc-k hot">Takeaway</span>${md(S.Takeaway)}</div></div>
-      <aside class="rc-notes"><span class="rc-k">Go deeper</span><div class="rc-chips">${e.links.map((l) => { const t = vault.resolve(l); return t ? `<a class="chip" href="#${esc(t.id)}">${esc(t.title)}</a>` : `<span class="chip na" title="Atlas entry not written yet">${esc(l.replace(/\[\[|\]\]/g, ""))}</span>`; }).join("")}</div>
+      <aside class="rc-notes">${e.links.length ? `<span class="rc-k">Go deeper</span>` : ""}<div class="rc-chips">${e.links.map((l) => { const t = vault.resolve(l); return t ? `<a class="chip" href="#${esc(t.id)}">${esc(t.title)}</a>` : `<span class="chip na" title="Atlas entry not written yet">${esc(l.replace(/\[\[|\]\]/g, ""))}</span>`; }).join("")}</div>
       ${S.References ? `<span class="rc-k">References</span><div class="rc-refs">${md(S.References)}</div>` : ""}</aside></div>`}
     <nav class="rc-next">${next ? `<a href="#story/${n + 1}"><span class="rc-k">Next · Chapter ${n + 1}</span><b>${esc(next.title)}</b></a>` : `<a href="#bench"><span class="rc-k">The end of the story</span><b>Open the bench</b></a>`}
       <a href="#story" class="rc-all"><span class="rc-k">Story</span><b>All chapters</b></a></nav>`;
@@ -75,11 +76,11 @@ function notes(e: Entry, key: string) {
 
 function electronFigure() {
   return `<figure class="rc-fig"><div class="rc-stage"><canvas aria-label="Perspective view of one electron and its field lines. Drag to turn."></canvas>
-    <div class="rc-cap">field lines · <span class="hot">a change of motion sends a shell of bent lines outward at c</span></div></div>
+    <div class="rc-cap"><span class="hot">electric field lines</span> · <span class="obs">magnetic field rings</span> · a change of motion sends a ripple of both outward at c</div></div>
     <div class="rc-try"><span class="rc-k hot">Try this</span>
       <button class="rc-btn" data-m="shake" aria-pressed="true">One sharp shake</button><button class="rc-btn" data-m="glide">Steady glide</button><button class="rc-btn" data-m="wiggle">Keep shaking</button>
       <label class="rc-rate">Shake rate <input type="range" min="0.2" max="1.5" step="0.05" value="0.6"><output>0.60 per second</output></label>
-      <button class="rc-btn" data-v="plane" aria-pressed="true">One plane only</button><button class="rc-btn" data-v="side" aria-pressed="false">Side view</button>
+      <button class="rc-btn" data-v="mag" aria-pressed="true">Magnetic field</button><button class="rc-btn" data-v="plane" aria-pressed="true">One slice only</button><button class="rc-btn" data-v="side" aria-pressed="false">Side view</button>
       <p class="rc-real">Slowed down. Your 2.4 GHz Wi-Fi antenna does this 2.4 billion times a second; an FM station at 100 MHz, 100 million times.</p></div></figure>`;
 }
 
@@ -96,7 +97,7 @@ function mountElectron(page: HTMLElement) {
     page.querySelectorAll("[data-m]").forEach((x) => x.setAttribute("aria-pressed", String((x as HTMLElement).dataset.m === "wiggle"))); });
   page.querySelectorAll<HTMLButtonElement>("[data-v]").forEach((b) => b.addEventListener("click", () => {
     const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(on));
-    if (b.dataset.v === "plane") anim.setPlane(on); else anim.side(on);
+    if (b.dataset.v === "plane") anim.setPlane(on); else if (b.dataset.v === "mag") anim.setMag(on); else anim.side(on);
   }));
   if (still.matches) { anim.tick(1.3, false); return () => anim.destroy(); }
   const stop = loop((dt) => anim.tick(dt, true));
