@@ -39,6 +39,8 @@ CI runs typecheck, tests and build on every push and PR. `.github/workflows/page
 - Real-world values say where they come from, or say "typical". Power limits and band plans vary by country: say so.
 - Animations must be physically right first, cinematic second, and respect `prefers-reduced-motion`.
 - Perspective (3D) view is the preferred default for every animation; orthogonal views and slicers are extras.
+- Relate every figure to a real case: not "millions to billions per second" but "a 2.4 GHz Wi-Fi antenna: 2.4 billion
+  times a second, waves 12.5 cm long". Prefer cases Iris meets (Wi-Fi, FM radio, mobile, radar, satellite).
 - Never use the word "kink" (in copy, labels or docs). Say the field line bends, or a ripple travels outward.
 - No runtime network requests: the single-file build must work offline. Bundle any library.
 - Keep dependencies few; add one only when it does real work (e.g. KaTeX, three.js).
