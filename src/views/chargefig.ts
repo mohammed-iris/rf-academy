@@ -7,6 +7,7 @@ import { Pane } from "tweakpane";
 import * as Essentials from "@tweakpane/plugin-essentials";
 import type { ButtonGridApi } from "@tweakpane/plugin-essentials";
 import { contours, chargeLevels, fluxGrid, ion, isRest, jolt, shaker, type FluxGrid, type Mover } from "../core/charges";
+import { eShells } from "../core/shells";
 import { COLOURS, legendStrip } from "../core/world";
 import { loop, still } from "./format";
 
@@ -46,6 +47,8 @@ export function mountCharges(fig: HTMLElement): () => void {
   // field drawing: E lines (three planes, both sides), arrowheads, H loops, power arrows
   const ePlanes = [0, Math.PI / 3, (2 * Math.PI) / 3];
   const eLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: C.e, transparent: true, opacity: 0.85 })); eLines.frustumCulled = false; scene.add(eLines);
+  // E shells: each E line swept half a turn behind the slice (src/core/shells.ts); every third line
+  const shells = eShells(C.e); scene.add(shells.mesh);
   const cone = new THREE.ConeGeometry(0.014, 0.04, 10); cone.translate(0, 0.02, 0);
   const ANCH: [number, number][] = []; for (const r of [0.3, 0.7, 1.15]) for (const y of [-0.9, -0.3, 0.3, 0.9]) ANCH.push([r, y]);
   const aState = ANCH.map(() => ({ r: 0, y: 0, vis: 0 }));
@@ -118,12 +121,13 @@ export function mountCharges(fig: HTMLElement): () => void {
 
   // ---- controls ----
   const pane = new Pane({ container: fig.querySelector<HTMLElement>(".rc-pane")! }); pane.registerPlugin(Essentials);
-  const ui = { speed: 0.5, e: true, h: true, s: true, planes: true };
+  const ui = { speed: 0.5, e: true, shells: false, h: true, s: true, charges: true, floor: true, planes: true };
   const run = pane.addFolder({ title: "Play" });
   (run.addBlade({ view: "buttongrid", size: [2, 1], cells: (x: number) => ({ title: ["Again", "Pause / play"][x] }) }) as ButtonGridApi).on("click", (ev) => { if (ev.index[0] === 0) { t = T0; lastT = -1; } else setPlaying(!playing); });
   run.addBinding(ui, "speed", { label: "speed", min: 0.05, max: 1.5, step: 0.05, format: (v) => `${v.toFixed(2)}×` });
-  const view = pane.addFolder({ title: "Show" });
-  view.addBinding(ui, "e", { label: "electric field E" }); view.addBinding(ui, "h", { label: "magnetic field H" }); view.addBinding(ui, "s", { label: "power flow S" }); view.addBinding(ui, "planes", { label: "three planes" });
+  const view = pane.addFolder({ title: "Layers" });
+  view.addBinding(ui, "e", { label: "electric field E" }); view.addBinding(ui, "shells", { label: "E shells (3D)" }); view.addBinding(ui, "h", { label: "magnetic field H" }); view.addBinding(ui, "s", { label: "power flow S" }); view.addBinding(ui, "charges", { label: "charges and electrons" }); view.addBinding(ui, "floor", { label: "floor grid" }); view.addBinding(ui, "planes", { label: "three planes" });
+  view.on("change", () => { lastT = -1; }); // redraw now, even when paused
   // reduced motion: start paused rather than frozen; Play, Next and Back still work
   const playBtn = fig.querySelector<HTMLButtonElement>("[data-play]")!;
   let playing = false;
@@ -134,6 +138,11 @@ export function mountCharges(fig: HTMLElement): () => void {
   function draw() {
     if (t !== lastT) {
       lastT = t; G = fieldsAt(t, G);
+      if (ui.shells) {
+        const sg = contours(G, levels), g = G, E = (i: number) => { const p = Math.round(((sg[i * 5 + 1] + sg[i * 5 + 3]) / 2 + GRID.y) / g.step) * g.nr + Math.round((sg[i * 5] + sg[i * 5 + 2]) / 2 / g.step); return Math.hypot(g.er[p] ?? 0, g.ey[p] ?? 0); };
+        const mags: number[] = []; for (let i = 0; i < sg.length / 5; i += 7) mags.push(E(i)); mags.sort((a, b) => a - b); const e90 = mags[Math.floor(mags.length * 0.9)] || 1; // brightness against the strong part of this step's field
+        shells.update(sg, (i) => sg[i * 5 + 4] % 3 === 0, (i) => Math.sqrt(E(i) / e90));
+      }
       const seg = contours(G, levels), ns = seg.length / 5, planes = ui.planes && !st.wire ? ePlanes : [0], pos = new Float32Array(ns * planes.length * 12);
       let o = 0;
       for (let i = 0; i < ns; i++) {
@@ -175,11 +184,11 @@ export function mountCharges(fig: HTMLElement): () => void {
       });
       sShafts.instanceMatrix.needsUpdate = sHeads.instanceMatrix.needsUpdate = true;
     }
-    eLines.visible = eHeads.visible = ui.e; hHeads.visible = ui.h;
+    eLines.visible = eHeads.visible = ui.e; shells.mesh.visible = ui.shells; grid.visible = ui.floor; hHeads.visible = ui.h;
     // where the charges are now
     const electrons = st.movers.filter((m) => m.q < 0), ions = st.movers.filter((m) => m.q > 0);
-    balls.forEach((b, i) => { const m = electrons[i]; b.visible = !!m; if (m) { b.position.set(0, m.y(t), 0); b.scale.setScalar(st.wire ? 0.012 : 0.03); } });
-    pluses.forEach((p, i) => { const m = ions[i]; p.visible = !!m; if (m) { p.position.set(st.wire ? 0.03 : 0.06, m.y(t), 0); p.scale.setScalar(st.wire ? 0.025 : 0.05); } });
+    balls.forEach((b, i) => { const m = electrons[i]; b.visible = !!m && ui.charges; if (m) { b.position.set(0, m.y(t), 0); b.scale.setScalar(st.wire ? 0.012 : 0.03); } });
+    pluses.forEach((p, i) => { const m = ions[i]; p.visible = !!m && ui.charges; if (m) { p.position.set(st.wire ? 0.03 : 0.06, m.y(t), 0); p.scale.setScalar(st.wire ? 0.025 : 0.05); } });
     wire.visible = st.wire;
     if (goal) { camera.position.lerp(goal.p, 0.06); controls.target.lerp(goal.at, 0.06); if (camera.position.distanceTo(goal.p) < 0.003) goal = null; }
     controls.update(); renderer.render(scene, camera);
