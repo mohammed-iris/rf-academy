@@ -5,6 +5,7 @@ import { vault } from "./notebook";
 import { BANDS } from "./spectrum-data";
 import { esc } from "./views/format";
 import { antennaPage } from "./antennaPage";
+import { benchView } from "./views/bench";
 import { entryView } from "./views/entry";
 import { lessonView } from "./views/lesson";
 import { spectrumView } from "./views/spectrum";
@@ -18,8 +19,9 @@ const LEVEL: Record<string, string> = { band: "Bands", use: "Uses", channel: "Ch
 app.className = "app";
 app.innerHTML = `<header class="top"><button class="tg btn" aria-label="Menu" aria-expanded="false">☰</button><a class="brand" href="#spectrum">RF notebook</a><span class="crumb"></span>
   <input type="search" list="entries" placeholder="Search entries" aria-label="Search entries"><datalist id="entries">${vault.entries.map((e) => `<option value="${esc(e.title)}">`).join("")}</datalist></header>
-  <nav class="rail" aria-label="Sections"><a href="#spectrum" title="Spectrum" data-r="spectrum">${icon('<path d="M2 12h3l2-7 4 14 3-10 2 3h6"/>')}</a><a href="#wifi" title="Lessons" data-r="lesson">${icon('<path d="M4 6h16M4 12h10M4 18h6"/>')}</a></nav>
+  <nav class="rail" aria-label="Sections"><a href="#spectrum" title="Spectrum" data-r="spectrum">${icon('<path d="M2 12h3l2-7 4 14 3-10 2 3h6"/>')}</a><a href="#bench" title="Transmit Chain Bench" data-r="bench">${icon('<path d="M3 12h4l2-5 3 10 2-5h7M18 6v12"/>')}</a><a href="#wifi" title="Lessons" data-r="lesson">${icon('<path d="M4 6h16M4 12h10M4 18h6"/>')}</a></nav>
   <aside class="side" aria-label="Navigation"><h3>Explore</h3><div class="nav"><a href="#spectrum">Spectrum</a></div>
+  <h3>Labs</h3><div class="nav"><a href="#bench">Transmit Chain Bench</a></div>
   <h3>Bands</h3><div class="nav">${BANDS.map((b) => `<a href="#band-${b.name.toLowerCase()}"><span class="sw" style="background:${b.colour}"></span>${b.name}</a>`).join("")}</div>
   ${[...groups].map(([k, list]) => `<h3>${esc(LEVEL[k] ?? k)}</h3><div class="nav">${list.map((e) => `<a href="#${esc(e.id)}">${esc(e.title)}</a>`).join("")}</div>`).join("")}
   <h3>Lessons</h3><div class="nav">${Object.entries(LESSONS).map(([k, l]) => `<a href="#${k}">${esc(l.title)}</a>`).join("")}<a href="#antennas">Antennas</a></div></aside>
@@ -32,13 +34,17 @@ search.addEventListener("change", () => { const e = vault.resolve(search.value);
 
 let cleanup = () => {};
 function route() {
-  cleanup(); app.classList.remove("menu");
+  cleanup(); app.classList.remove("menu", "wide");
   const h = decodeURIComponent(location.hash.slice(1)), entry = vault.byId.get(h);
   let r = "spectrum";
   if (entry) {
     const range = entry.meta.range as number[] | undefined, band = range && BANDS.find((b) => range[0] >= b.lo && range[0] < b.hi);
     crumb.innerHTML = `<a href="#spectrum">Spectrum</a> › ${band ? `<a href="#band-${band.name.toLowerCase()}">${band.name}</a> › ` : ""}<b>${esc(entry.title)}</b>`;
     cleanup = entryView(main, insp, entry); r = "entry";
+  } else if (h === "bench" || h.startsWith("bench/")) {
+    crumb.innerHTML = `Labs › <b>Transmit Chain Bench</b>`;
+    app.classList.add("wide"); insp.replaceChildren();
+    cleanup = benchView(main, h.split("/")[1]); r = "bench";
   } else if (h in LESSONS) {
     crumb.innerHTML = `<a href="#spectrum">Spectrum</a> › <b>${esc(LESSONS[h].title)}</b>`;
     cleanup = lessonView(main, insp, h); r = "lesson";
@@ -51,7 +57,7 @@ function route() {
     crumb.innerHTML = b ? `<a href="#spectrum">Spectrum</a> › <b>${b.name}</b>` : "<b>Spectrum</b>";
     cleanup = spectrumView(main, insp, b ? band : undefined);
   }
-  app.querySelectorAll<HTMLAnchorElement>(".side a, .rail a").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${h}` || (!h && a.getAttribute("href") === "#spectrum") || a.dataset.r === r));
+  app.querySelectorAll<HTMLAnchorElement>(".side a, .rail a").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${h}` || (!h && a.getAttribute("href") === "#spectrum") || a.dataset.r === r || (r === "bench" && a.getAttribute("href") === "#bench")));
   main.scrollTop = 0;
 }
 addEventListener("hashchange", route);

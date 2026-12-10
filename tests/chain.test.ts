@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dipole, lineMatch, link, placeFrequency, standingEnvelope, suits } from "../src/chain";
+import { cableLossDb, constellation, dipole, lineMatch, link, placeFrequency, standingEnvelope, suits } from "../src/chain";
 
 describe("signal", () => {
   it("2.437 GHz is UHF, Wi-Fi 2.4 GHz, λ about 12.3 cm", () => {
@@ -36,7 +36,9 @@ describe("antenna", () => {
     expect(d.gainDbi).toBeCloseTo(2.15, 2);
     expect(d.rFeed).toBeCloseTo(73.1, 0);
     expect(d.lobes).toBe(1);
+    expect(d.beamwidthDeg).toBeCloseTo(78, 0);
   });
+  it("a short dipole has a 90° beamwidth", () => expect(dipole(0.05).beamwidthDeg).toBeCloseTo(90, 0));
   it("quarter-wave monopole: 36.5 Ω, 5.16 dBi", () => {
     const m = dipole(0.5, true);
     expect(m.rFeed).toBeCloseTo(36.5, 0);
@@ -64,4 +66,13 @@ describe("path", () => {
     expect(r.reachM).toBeGreaterThan(380);
     expect(r.reachM).toBeLessThan(400);
   });
+});
+
+describe("presets", () => {
+  it("64-QAM has 64 points at unit average power", () => {
+    const p = constellation("64-QAM");
+    expect(p.length).toBe(64);
+    expect(p.reduce((a, [i, q]) => a + i * i + q * q, 0) / 64).toBeCloseTo(1, 6);
+  });
+  it("LMR-400 loses about 0.26 dB over 1.2 m at 2.4 GHz", () => expect(cableLossDb(22, 1.2, 2.4e9)).toBeCloseTo(0.264, 3));
 });

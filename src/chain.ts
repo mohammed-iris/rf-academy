@@ -13,18 +13,34 @@ export function placeFrequency(hz: number) {
   return { band: band?.name ?? null, about: band?.about ?? "Outside the radio bands on the ruler", uses, lambdaM: C / hz };
 }
 
-export interface ModPreset { name: string; scheme: string; bandwidthHz: number; note: string }
+export type Scheme = "CW" | "AM" | "FM" | "BPSK" | "QPSK" | "16-QAM" | "64-QAM" | "OFDM";
+export const SCHEMES: Scheme[] = ["CW", "AM", "FM", "BPSK", "QPSK", "16-QAM", "64-QAM", "OFDM"];
+export interface ModPreset { name: string; scheme: Scheme; bandwidthHz: number; note: string; sensDbm: number }
 /** Carrier presets with the modulation each service typically uses. Typical values; band plans vary by country. */
 export const CARRIERS: { id: string; label: string; hz: number; mod: ModPreset }[] = [
-  { id: "mw", label: "MW AM", hz: 999e3, mod: { name: "AM broadcast", scheme: "AM", bandwidthHz: 9e3, note: "Double-sideband AM, 9 kHz channels (10 kHz in the Americas)" } },
-  { id: "sw", label: "Shortwave", hz: 9.5e6, mod: { name: "Shortwave broadcast", scheme: "AM", bandwidthHz: 10e3, note: "AM, travels far by bouncing off the ionosphere" } },
-  { id: "fm", label: "FM radio", hz: 100e6, mod: { name: "FM broadcast", scheme: "FM", bandwidthHz: 200e3, note: "Wideband FM, ±75 kHz deviation" } },
-  { id: "pmr", label: "UHF PMR", hz: 446.00625e6, mod: { name: "PMR446", scheme: "FM", bandwidthHz: 12.5e3, note: "Narrowband FM walkie-talkie" } },
-  { id: "wifi24", label: "Wi-Fi 2.4", hz: 2.437e9, mod: { name: "802.11n", scheme: "OFDM", bandwidthHz: 20e6, note: "OFDM, 64-QAM subcarriers, channel 6" } },
-  { id: "wifi5", label: "Wi-Fi 5", hz: 5.18e9, mod: { name: "802.11ac", scheme: "OFDM", bandwidthHz: 80e6, note: "OFDM, up to 256-QAM, channel 36" } },
-  { id: "lband", label: "L-band sat", hz: 1.575e9, mod: { name: "GPS L1", scheme: "BPSK", bandwidthHz: 2.046e6, note: "BPSK spread spectrum, received far below the noise" } },
-  { id: "xband", label: "X-band", hz: 10e9, mod: { name: "Radar / link", scheme: "QPSK", bandwidthHz: 50e6, note: "Pulsed radar or QPSK data links" } },
+  { id: "mw", label: "MW AM", hz: 999e3, mod: { name: "AM broadcast", scheme: "AM", bandwidthHz: 9e3, note: "Double-sideband AM, 9 kHz channels (10 kHz in the Americas)", sensDbm: -90 } },
+  { id: "sw", label: "Shortwave", hz: 9.5e6, mod: { name: "Shortwave broadcast", scheme: "AM", bandwidthHz: 10e3, note: "AM, travels far by bouncing off the ionosphere", sensDbm: -100 } },
+  { id: "fm", label: "FM radio", hz: 100e6, mod: { name: "FM broadcast", scheme: "FM", bandwidthHz: 200e3, note: "Wideband FM, ±75 kHz deviation", sensDbm: -100 } },
+  { id: "pmr", label: "UHF PMR", hz: 446.00625e6, mod: { name: "PMR446", scheme: "FM", bandwidthHz: 12.5e3, note: "Narrowband FM walkie-talkie", sensDbm: -120 } },
+  { id: "wifi24", label: "Wi-Fi 2.4", hz: 2.437e9, mod: { name: "802.11n", scheme: "OFDM", bandwidthHz: 20e6, note: "OFDM, 64-QAM subcarriers, channel 6", sensDbm: -72 } },
+  { id: "wifi5", label: "Wi-Fi 5", hz: 5.18e9, mod: { name: "802.11ac", scheme: "OFDM", bandwidthHz: 80e6, note: "OFDM, up to 256-QAM, channel 36", sensDbm: -65 } },
+  { id: "lband", label: "L-band sat", hz: 1.575e9, mod: { name: "GPS L1", scheme: "BPSK", bandwidthHz: 2.046e6, note: "BPSK spread spectrum, received far below the noise", sensDbm: -130 } },
+  { id: "xband", label: "X-band", hz: 10e9, mod: { name: "Radar / link", scheme: "QPSK", bandwidthHz: 50e6, note: "Pulsed radar or QPSK data links", sensDbm: -90 } },
 ];
+
+/** Constellation points (I, Q) of a digital scheme, scaled to unit average power; empty for analogue. OFDM shows one
+ * subcarrier's 64-QAM. */
+export function constellation(scheme: Scheme): [number, number][] {
+  const grid = (n: number) => { const p: [number, number][] = [], k = Math.sqrt((2 * (n * n - 1)) / 3); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) p.push([(2 * i - n + 1) / k, (2 * j - n + 1) / k]); return p; };
+  switch (scheme) {
+    case "BPSK": return [[-1, 0], [1, 0]];
+    case "QPSK": return grid(2);
+    case "16-QAM": return grid(4);
+    case "64-QAM": case "OFDM": return grid(8);
+    default: return [];
+  }
+}
+export const bitsPerSymbol = (scheme: Scheme) => ({ CW: 0, AM: 0, FM: 0, BPSK: 1, QPSK: 2, "16-QAM": 4, "64-QAM": 6, OFDM: 6 })[scheme];
 
 // --- 2. Feed line ------------------------------------------------------------------------------------------
 
@@ -41,6 +57,17 @@ export function lineMatch(z0: number, r: number, x = 0) {
     delivered: 1 - gamma * gamma,
   };
 }
+
+/** Cable presets. Loss in dB per 100 m at 2.4 GHz and velocity factor are typical datasheet values. */
+export const CABLES = [
+  { id: "rg58", label: "RG-58", z0: 50, vf: 0.66, db100: 106 },
+  { id: "lmr400", label: "LMR-400", z0: 50, vf: 0.85, db100: 22 },
+  { id: "rg213", label: "RG-213", z0: 50, vf: 0.66, db100: 50 },
+  { id: "rg6", label: "RG-6", z0: 75, vf: 0.85, db100: 33 },
+  { id: "ladder", label: "Ladder line", z0: 450, vf: 0.91, db100: 6 },
+];
+/** Cable loss, scaled from its 2.4 GHz figure with √f (conductor loss dominates; approximate). */
+export const cableLossDb = (db100At2g4: number, lenM: number, hz: number) => (db100At2g4 * Math.sqrt(hz / 2.4e9) * lenM) / 100;
 
 /** Standing-wave voltage envelope |1 + Γ e^(-j2βd)| at distance d (m) back from the load. */
 export function standingEnvelope(gamma: number, phase: number, dM: number, lambdaM: number) {
@@ -79,7 +106,13 @@ export function dipole(lWl: number, monopole = false) {
   const d = (2 * fm * fm) / p;
   const rin = s2 < 1e-6 ? Infinity : (59.96 * p) / s2; // 59.96 = η0 / (2π)
   const peakDeg = Math.abs(90 - (tm * 180) / Math.PI);
-  return { directivity: monopole ? 2 * d : d, gainDbi: 10 * log10(monopole ? 2 * d : d), rFeed: monopole ? rin / 2 : rin, lobes, peakTiltDeg: peakDeg };
+  // half-power beamwidth of the main lobe, in the plane that holds the wire
+  const im = Math.round((tm / Math.PI) * n), half = (fm * fm) / 2;
+  let lo = im, hi = im;
+  while (lo > 0 && f[lo] * f[lo] > half) lo--;
+  while (hi < n && f[hi] * f[hi] > half) hi++;
+  const beamwidthDeg = ((hi - lo) * 180) / n;
+  return { directivity: monopole ? 2 * d : d, gainDbi: 10 * log10(monopole ? 2 * d : d), rFeed: monopole ? rin / 2 : rin, lobes, peakTiltDeg: peakDeg, beamwidthDeg };
 }
 
 export type AntennaKind = "dipole" | "monopole" | "rubber-duck" | "yagi" | "patch" | "mast";
