@@ -1,7 +1,7 @@
 // Radio home, story index and story chapters. Words live in notebook/story/*.md; this file only lays them out.
 import { marked } from "marked";
 import { electron, type Motion } from "../animations/electron";
-import { dipole3d, type Focus } from "../animations/dipole3d";
+import { dipole3d, PALETTES, type Focus, type Palette } from "../animations/dipole3d";
 import { colour } from "../animations/common";
 import { vault } from "../notebook";
 import { linkify, type Entry } from "../vault";
@@ -110,10 +110,11 @@ function mountElectron(page: HTMLElement) {
 function dipoleFigure(cam: string) {
   const views: [Focus, string][] = [["cable", "Inside the cable"], ["antenna", "The antenna"], ["space", "The space around it"]];
   return `<figure class="rc-fig"><div class="rc-stage rc-3d"><div class="rc-gl" aria-label="3D view of a coax cable feeding a half-wave dipole, its electrons, and the wave leaving it. Drag to turn, scroll to zoom."></div>
-    <div class="rc-cap"><span class="hot">orange</span>: electric field (and positive charge) · <span class="obs">blue</span>: magnetic field (and crowded electrons) · dots: electrons</div>
+    <div class="rc-cap"><span class="d3e">■ electric field</span> (and positive charge) · <span class="d3h">■ magnetic field</span> (and crowded electrons) · dots: electrons</div>
     <canvas class="rc-ray" aria-hidden="true"></canvas></div>
     <div class="rc-try"><span class="rc-k hot">Look</span>${views.map(([k, t]) => `<button class="rc-btn" data-cam="${k}" aria-pressed="${k === cam}">${t}</button>`).join("")}
       <span class="rc-k" style="margin-left:8px">Show</span>${([["electrons", "Electrons"], ["cable", "Cable fields"], ["shells", "Wave"], ["cut", "Cut away"]] as const).map(([k, t]) => `<button class="rc-btn" data-show="${k}" aria-pressed="true">${t}</button>`).join("")}
+      <span class="rc-k" style="margin-left:8px">Colours</span>${Object.entries(PALETTES).map(([k, p]) => `<button class="rc-btn" data-pal="${k}">${p.label}</button>`).join("")}
       <p class="rc-real">One cycle here takes 3 seconds; at 2.4 GHz it takes 0.42 ns, so time is slowed about 7 billion times. The electrons' motion is magnified several trillion times: in a real Wi-Fi antenna each moves less than an atom's width. Near the antenna the real field is more tangled than the spheres show; from about a wavelength out it settles into them.</p></div></figure>`;
 }
 
@@ -124,6 +125,10 @@ function mountDipole(page: HTMLElement, cam: Focus) {
   try { sc = dipole3d(host, { e: hex("--b-ctl"), h: hex("--b-obs"), ink: hex("--ink"), bg: hex("--bg"), mut: hex("--mut") }); }
   catch { host.innerHTML = '<p class="rc-real" style="padding:20px">This view needs WebGL, which this browser has turned off.</p>'; return () => {}; }
   sc.focus(cam);
+  let pal: Palette = "ember"; try { const v = localStorage.getItem("rc-palette"); if (v && v in PALETTES) pal = v as Palette; } catch { /* fine */ }
+  const setPal = (k: Palette) => { pal = k; sc.setPalette(k); page.querySelectorAll("[data-pal]").forEach((x) => x.setAttribute("aria-pressed", String((x as HTMLElement).dataset.pal === k))); try { localStorage.setItem("rc-palette", k); } catch { /* fine */ } };
+  setPal(pal);
+  page.querySelectorAll<HTMLButtonElement>("[data-pal]").forEach((b) => b.addEventListener("click", () => setPal(b.dataset.pal as Palette)));
   const ray = page.querySelector<HTMLCanvasElement>(".rc-ray")!, g = ray.getContext("2d")!;
   const drawRay = () => {
     const dpr = Math.min(2, devicePixelRatio || 1), W = ray.clientWidth, H = ray.clientHeight;
@@ -132,7 +137,7 @@ function mountDipole(page: HTMLElement, cam: Focus) {
     g.fillStyle = col("--panel", 0.85); g.fillRect(0, 0, W, H); g.strokeStyle = col("--line"); g.strokeRect(0.5, 0.5, W - 1, H - 1);
     g.fillStyle = col("--mut"); g.font = "11px system-ui"; g.fillText("Electric field along one ray, 0 to 4 wavelengths", 8, 14);
     g.strokeStyle = col("--line"); g.beginPath(); g.moveTo(8, H / 2 + 6); g.lineTo(W - 8, H / 2 + 6); g.stroke();
-    g.strokeStyle = col("--b-ctl"); g.lineWidth = 1.6; g.beginPath();
+    g.strokeStyle = PALETTES[pal].e; g.lineWidth = 1.6; g.beginPath();
     for (let x = 0; x <= W - 16; x++) { const r = 0.3 + (x / (W - 16)) * 3.7, y = H / 2 + 6 - sc.eAlongRay(r) * (H / 2 - 16); x ? g.lineTo(8 + x, y) : g.moveTo(8 + x, y); }
     g.stroke();
   };
