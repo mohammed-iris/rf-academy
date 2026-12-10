@@ -23,6 +23,9 @@ CI runs typecheck, tests and build on every push and PR. `.github/workflows/page
 - `src/antenna.ts`: antenna maths (short monopole, pieces adding up). Tested like `rf.ts`.
 - `src/chain.ts`: Transmit Chain Bench maths (band lookup, carrier presets, line match and VSWR, dipole and monopole
   pattern, gain and feed resistance, antenna suitability, link budget). Tested in `tests/chain.test.ts`.
+- `src/switchon.ts`: switch-on simulation (time-domain cable + antenna line). Tested in `tests/switchon.test.ts`.
+  Drives the chapter 4 "Switching on" figure (`src/views/switchfig.ts`); its steps live in that chapter's
+  "## Switching on" section.
 - `src/vault.ts`: parses entries (front matter, `## ` sections, `[[wikilinks]]`, backlinks). Pure and tested.
   `src/notebook.ts` loads `notebook/**/*.md` at build time.
 - `src/main.ts`: app shell and hash routes: `#home` (default, Radio home), `#story`, `#story/<n>`, `#spectrum` (Atlas), `#band-vhf`, `#<entry id>`, `#wifi|microwave|satellite`,
