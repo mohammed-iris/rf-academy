@@ -9,6 +9,9 @@
 //   ψ(ρ, y, t) = ρ² ∫ [ I(y', t − R) / R² + Q(y', t − R) / R³ ] dy',   Q = ∫ I dt (the charge that has passed),
 // in units with c = 1. Far away this becomes ψ ≈ sin²θ · I(t − r) summed over the wire: the classic closed loops
 // that pinch off and travel outward. Close in, the Q term gives lines that start and end on the charges.
+// The magnetic field comes from the same history (retarded Biot–Savart, the Jefimenko form for a line current):
+//   B_φ(ρ, y, t) = ρ ∫ [ I(y', t − R) / R³ + İ(y', t − R) / R² ] dy',
+// in the same units, so that ∂ψ/∂t = ρ·B_φ and the power flow S = E × H can be formed from the two grids.
 // References: Jackson, Classical Electrodynamics, §6.6 and §9.1; Smith, "Two methods of drawing the field lines of
 // an oscillating dipole", American Journal of Physics 58, 1990.
 
@@ -16,6 +19,8 @@ export interface GridSpec { rhoMax: number; yMax: number; step: number }
 
 export class FieldLines {
   readonly nr: number; readonly ny: number; readonly psi: Float32Array;
+  /** B_φ on the grid (same units as ψ: ∂ψ/∂t = ρ B_φ) */
+  readonly hphi: Float32Array;
   private src: number[];            // source positions y' along the wire (both arms)
   private du: number; private dt: number; private hist: number;
   private Ih: Float32Array; private Qh: Float32Array; // history ring: [step][cell]
@@ -23,12 +28,12 @@ export class FieldLines {
   private R2: Float32Array; private R3: Float32Array; private Rs: Float32Array; private rho2: Float32Array;
 
   /** cellsU: positions of the current cells along one arm (distance from the feed); both arms carry the same current. */
-  constructor(cellsU: number[], du: number, dt: number, readonly grid: GridSpec, wireR = 0.01) {
+  constructor(cellsU: number[], du: number, dt: number, readonly grid: GridSpec, wireR = 0.01, keepCycles = 0) {
     this.nCells = cellsU.length; this.du = du; this.dt = dt;
     this.src = [...cellsU, ...cellsU.map((u) => -u)];
     this.nr = Math.round(grid.rhoMax / grid.step) + 1; this.ny = Math.round((2 * grid.yMax) / grid.step) + 1;
     const n = this.nr * this.ny, m = this.src.length;
-    this.psi = new Float32Array(n);
+    this.psi = new Float32Array(n); this.hphi = new Float32Array(n);
     this.R2 = new Float32Array(n * m); this.R3 = new Float32Array(n * m); this.Rs = new Float32Array(n * m); this.rho2 = new Float32Array(n);
     let maxR = 0;
     for (let j = 0; j < this.ny; j++) for (let i = 0; i < this.nr; i++) {
@@ -39,7 +44,7 @@ export class FieldLines {
         this.R2[q] = 1 / (R * R); this.R3[q] = 1 / (R * R * R); this.Rs[q] = R / dt; maxR = Math.max(maxR, R);
       }
     }
-    this.hist = Math.ceil(maxR / dt) + 3;
+    this.hist = Math.ceil((maxR + keepCycles) / dt) + 3; // keepCycles: extra history, to look back in time
     this.Ih = new Float32Array(this.hist * this.nCells); this.Qh = new Float32Array(this.hist * this.nCells);
   }
 
@@ -55,20 +60,31 @@ export class FieldLines {
 
   /** Compute ψ on the grid at time t (at most one step after the last push; earlier times are interpolated). */
   compute(t: number) {
-    const { nr, ny, psi, R2, R3, Rs, rho2, hist, nCells, Ih, Qh } = this, m = this.src.length, lag0 = (this.tHead - t) / this.dt;
+    const { nr, ny, psi, hphi, R2, R3, Rs, rho2, hist, nCells, Ih, Qh } = this, m = this.src.length, lag0 = (this.tHead - t) / this.dt, idt = 1 / this.dt;
     for (let p = 0; p < nr * ny; p++) {
-      let s = 0;
+      let s = 0, h = 0;
       for (let k = 0; k < m; k++) {
         const q = p * m + k, back = lag0 + Rs[q]; // steps back from the newest record
         const b0 = Math.floor(back), f = back - b0;
         if (b0 + 1 >= hist || this.head < 0) continue;
         const c = k % nCells, i0 = ((this.head - b0) % hist + hist) % hist, i1 = (i0 - 1 + hist) % hist;
-        const I = Ih[i0 * nCells + c] * (1 - f) + Ih[i1 * nCells + c] * f, Q = Qh[i0 * nCells + c] * (1 - f) + Qh[i1 * nCells + c] * f;
+        const a0 = Ih[i0 * nCells + c], a1 = Ih[i1 * nCells + c];
+        const I = a0 * (1 - f) + a1 * f, Q = Qh[i0 * nCells + c] * (1 - f) + Qh[i1 * nCells + c] * f, Id = (a0 - a1) * idt;
         s += I * R2[q] + Q * R3[q];
+        h += I * R3[q] + Id * R2[q];
       }
       psi[p] = rho2[p] * s * this.du;
+      hphi[p] = Math.sqrt(rho2[p]) * h * this.du;
     }
     return psi;
+  }
+
+  /** Electric field (E_ρ, E_y) and magnetic field B_φ at grid point (i, j), from the last compute(). */
+  field(i: number, j: number) {
+    const { nr, ny, psi, grid } = this, h = grid.step, rho = Math.max(i, 0.5) * h;
+    const ip = Math.min(nr - 1, i + 1), im = Math.max(0, i - 1), jp = Math.min(ny - 1, j + 1), jm = Math.max(0, j - 1);
+    const dPdr = (psi[j * nr + ip] - psi[j * nr + im]) / ((ip - im) * h), dPdy = (psi[jp * nr + i] - psi[jm * nr + i]) / ((jp - jm) * h);
+    return { er: -dPdy / rho, ey: dPdr / rho, h: this.hphi[j * nr + i] };
   }
 
   /** Contour lines of ψ at the given levels (marching squares). Returns segments as [ρ0, y0, ρ1, y1, level index, …]. */

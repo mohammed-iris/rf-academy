@@ -6,6 +6,7 @@ import { BANDS } from "./spectrum-data";
 import { esc } from "./views/format";
 import { antennaPage } from "./antennaPage";
 import { benchView } from "./views/bench";
+import { coreView } from "./views/core";
 import { chapterView, chapters, homeView, storyIndex } from "./views/story";
 import { mode, setMode } from "./tour";
 import { entryView } from "./views/entry";
@@ -56,6 +57,10 @@ function route() {
     crumb.innerHTML = n ? `<a href="#home">Radio</a> › <a href="#story">Story</a> › <b>Chapter ${n}</b>` : `<a href="#home">Radio</a> › <b>Story</b>`;
     app.classList.add("wide", "page-wide"); insp.replaceChildren();
     cleanup = n ? chapterView(main, n) : storyIndex(main); r = "story";
+  } else if (h === "core") {
+    crumb.innerHTML = `Labs › <b>Core scene (prototype)</b>`;
+    app.classList.add("wide", "page-wide"); insp.replaceChildren();
+    cleanup = coreView(main); r = "core";
   } else if (h === "bench" || h.startsWith("bench/")) {
     crumb.innerHTML = `Labs › <b>Transmit Chain Bench</b>`;
     app.classList.add("wide"); insp.replaceChildren();
