@@ -32,9 +32,10 @@ export interface Driver {
   ant: (u: number, t: number) => { i: number; q: number };
 }
 /** The settled half-wave dipole on a cable that ends in reflection Γ = gamma·e^{j·phase} (0: matched). */
-export function steadyDriver(gamma = 0, phase = 0, dt = 1 / 100, vf = 0.66): Driver {
-  const cells = Math.round(0.25 / dt), feed = Math.sqrt(Math.max(0, 1 - gamma * gamma)), beta = K / vf;
-  const I = (u: number, t: number) => feed * Math.sin(K * (0.25 - u)) * Math.cos(TAU * t), Q = (u: number, t: number) => (feed * Math.sin(K * (0.25 - u)) * Math.sin(TAU * t)) / TAU;
+export function steadyDriver(gamma = 0, phase = 0, dt = 1 / 100, vf = 0.66, arm = 0.25): Driver {
+  // for other lengths the current I = sin(k(h − |y|))·cos ωt is scaled so its largest value along the arm is 1
+  const cells = Math.round(arm / dt), feed = Math.sqrt(Math.max(0, 1 - gamma * gamma)), beta = K / vf, norm = K * arm < Math.PI / 2 ? Math.sin(K * arm) : 1;
+  const I = (u: number, t: number) => (feed * Math.sin(K * (arm - u)) * Math.cos(TAU * t)) / norm, Q = (u: number, t: number) => (feed * Math.sin(K * (arm - u)) * Math.sin(TAU * t)) / TAU / norm;
   return {
     dt, cells,
     sample(t, Ia, Qa) { for (let j = 0; j < cells; j++) { const u = (j + 0.5) * dt; Ia[j] = I(u, t); Qa[j] = Q(u, t); } },
@@ -52,11 +53,11 @@ export const LENSES: { id: Lens; label: string; where: string }[] = [
 ];
 export interface Layers { e: boolean; h: boolean; s: boolean; glow: boolean; charge: boolean; electrons: boolean; cable: boolean; space: boolean }
 
-const TAU = Math.PI * 2, K = TAU, ARM = 0.25, CABLE = { r1: 0.012, r2: 0.04 };
-const GRID = { rhoMax: 1.2, yMax: 1.0, step: 0.025 };
+const TAU = Math.PI * 2, K = TAU, CABLE = { r1: 0.012, r2: 0.04 };
 
-export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: number; vf?: number } = {}) {
-  let driver = opts.driver ?? steadyDriver();
+export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: number; vf?: number; maxArm?: number } = {}) {
+  let driver = opts.driver ?? steadyDriver(), arm = driver.cells * driver.dt;
+  const big = (opts.maxArm ?? 0.25) > 0.4, GRID = { rhoMax: big ? 1.5 : 1.2, yMax: Math.max(1, (opts.maxArm ?? 0.25) + 0.35), step: big ? 0.035 : 0.025 };
   const DT = driver.dt, X0 = -(opts.cableLen ?? 0.9), VF = opts.vf ?? 0.66;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
@@ -71,7 +72,8 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
 
   // ---- conductors ----
   const metal = new THREE.MeshStandardMaterial({ color: COLOURS.metal, metalness: 0.6, roughness: 0.4, transparent: true, opacity: 0.4, depthWrite: false }); // see-through, so the electrons inside show
-  const arms = [1, -1].map((s) => { const a = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, ARM - 0.008, 18), metal); a.position.y = s * (0.004 + (ARM - 0.008) / 2); scene.add(a); return a; });
+  const armGeo = () => new THREE.CylinderGeometry(0.006, 0.006, arm - 0.008, 18);
+  const arms = [1, -1].map((s) => { const a = new THREE.Mesh(armGeo(), metal); a.position.y = s * (0.004 + (arm - 0.008) / 2); a.userData.s = s; scene.add(a); return a; });
   const cable = new THREE.Group(); scene.add(cable);
   const len = -X0;
   const radio = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.09, 0.12), new THREE.MeshStandardMaterial({ color: 0x3a4650, metalness: 0.3, roughness: 0.6 }));
@@ -88,19 +90,20 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
   for (let i = 0; i < NE; i++) {
     const a = Math.random() * TAU, r = Math.sqrt(Math.random());
     if (i % 3 === 0) { ekind[i] = 1; ebase.set([X0 + Math.random() * len, r * CABLE.r1 * 0.8 * Math.cos(a), r * CABLE.r1 * 0.8 * Math.sin(a)], i * 3); }
-    else ebase.set([r * 0.005 * Math.cos(a), (Math.random() < 0.5 ? 1 : -1) * (0.006 + Math.random() * (ARM - 0.012)), r * 0.005 * Math.sin(a)], i * 3);
+    else ebase.set([r * 0.005 * Math.cos(a), (Math.random() < 0.5 ? 1 : -1) * Math.random(), r * 0.005 * Math.sin(a)], i * 3); // y: signed fraction of an arm
   }
   const egeo = new THREE.BufferGeometry(); egeo.setAttribute("position", new THREE.BufferAttribute(epos, 3));
   const electrons = new THREE.Points(egeo, new THREE.PointsMaterial({ map: ballTex, size: 0.011, sizeAttenuation: true, transparent: true, depthWrite: false, alphaTest: 0.05 }));
   scene.add(electrons);
   const signs: THREE.Sprite[] = [], plusTex = signTex(true), minusTex = signTex(false);
   for (const s of [1, -1]) for (let k = 0; k < 9; k++) {
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: plusTex, transparent: true, depthWrite: false })); const u = ((k + 0.5) / 9) * ARM;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: plusTex, transparent: true, depthWrite: false })); const u = (k + 0.5) / 9; // fraction of the arm
     sp.scale.setScalar(0.014); sp.userData = { u, s }; scene.add(sp); signs.push(sp);
   }
 
   // ---- electric field lines (contours of ψ), with arrowheads ----
-  const fl = new FieldLines(Array.from({ length: driver.cells }, (_, j) => (j + 0.5) * DT), DT, DT, GRID, 0.006);
+  const makeFl = (cells: number) => new FieldLines(Array.from({ length: cells }, (_, j) => (j + 0.5) * DT), DT, DT, GRID, 0.006);
+  let fl = makeFl(Math.round(0.25 / DT)); // first the half-wave reference, for the scales below
   const eLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: C.e, transparent: true, opacity: 0.9 }));
   eLines.frustumCulled = false; scene.add(eLines);
   const cone = new THREE.ConeGeometry(0.011, 0.03, 10); cone.translate(0, 0.015, 0);
@@ -132,7 +135,7 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
   let t = 0, tPushed = -1e9, layers: Layers = { e: true, h: true, s: true, glow: true, charge: true, electrons: true, cable: true, space: true };
   let goal: { p: THREE.Vector3; at: THREE.Vector3 } | null = null, lens: Lens = "antenna";
   const levels: number[] = []; const NL = 8;
-  const cellsI = new Float32Array(driver.cells), cellsQ = new Float32Array(driver.cells);
+  let cellsI = new Float32Array(Math.round(0.25 / DT)), cellsQ = new Float32Array(cellsI.length);
   function pushUntil(tt: number, d: Driver = driver) {
     if (!d.sample) return; // a simulation feeds its own history
     if (tPushed < tt - 4) tPushed = tt - 4; // the history only needs the last few cycles
@@ -148,6 +151,7 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
   }
   for (let k = 1; k <= NL; k++) levels.push((psiRef * k) / (NL + 1), (-psiRef * k) / (NL + 1));
   tPushed = -1e9; fl.reset();
+  if (driver.cells !== cellsI.length) { fl = makeFl(driver.cells); cellsI = new Float32Array(driver.cells); cellsQ = new Float32Array(driver.cells); }
 
   const FOCUS: Record<Lens, [[number, number, number], [number, number, number]]> = {
     electron: [[0.07, 0.2, 0.1], [0, 0.17, 0]], antenna: [[0.55, 0.22, 1.25], [0, 0, 0]], space: [[1.6, 0.9, 2.6], [0, 0, 0]],
@@ -162,7 +166,7 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
     chain: { e: true, h: true, s: true, glow: true, charge: true, electrons: true, cable: true, space: true },
     line: { e: true, h: true, s: true, glow: false, charge: true, electrons: true, cable: true, space: true },
   };
-  function setLens(l: Lens) { lens = l; layers = { ...layers, ...PRESET[l] }; const [p, at] = FOCUS[l]; goal = { p: new THREE.Vector3(...p), at: new THREE.Vector3(...at) }; }
+  function setLens(l: Lens) { lens = l; layers = { ...layers, ...PRESET[l] }; const [p, at] = FOCUS[l], k = l === "antenna" || l === "space" ? Math.max(1, arm * 3.4) : 1; goal = { p: new THREE.Vector3(...p).multiplyScalar(k), at: new THREE.Vector3(...at) }; }
   controls.addEventListener("start", () => { goal = null; });
   setLens("antenna");
 
@@ -235,14 +239,14 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
     }
     // charges and electrons
     for (const sp of signs) {
-      const u = sp.userData.u, du = 0.01, lam = sp.userData.s * -(driver.ant(Math.min(ARM - 0.001, u + du), t).q - driver.ant(Math.max(0.001, u - du), t).q) / (2 * du); // λ = −∂Q/∂y
+      const u = sp.userData.u * arm, du = 0.01, lam = sp.userData.s * -(driver.ant(Math.min(arm - 0.001, u + du), t).q - driver.ant(Math.max(0.001, u - du), t).q) / (2 * du); // λ = −∂Q/∂y
       (sp.material as THREE.SpriteMaterial).map = lam >= 0 ? plusTex : minusTex; (sp.material as THREE.SpriteMaterial).opacity = Math.min(1, Math.abs(lam) * 1.3); sp.visible = layers.charge;
       sp.position.set(0.016 * armK, sp.userData.s * u, 0);
     }
     for (let i = 0; i < NE; i++) {
       const x = ebase[i * 3], y = ebase[i * 3 + 1], z = ebase[i * 3 + 2];
       if (ekind[i]) epos.set([x - 0.02 * TAU * driver.cable(x, t).q, y * thick, z * thick], i * 3); // moved by the charge passed
-      else { const d = -0.02 * TAU * driver.ant(Math.abs(y), t).q; epos.set([x * armK, Math.max(-ARM, Math.min(ARM, y + d)), z * armK], i * 3); }
+      else { const y0 = Math.sign(y) * (0.006 + Math.abs(y) * (arm - 0.012)), d = -0.02 * TAU * driver.ant(Math.abs(y0), t).q; epos.set([x * armK, Math.max(-arm, Math.min(arm, y0 + d)), z * armK], i * 3); }
     }
     egeo.attributes.position.needsUpdate = true; electrons.visible = layers.electrons;
     // cable: matched, so a pure travelling wave; E radial, H around the core, in phase
@@ -281,7 +285,14 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
     reset() { fl.reset(); tPushed = -1e9; },
     goTo(p: [number, number, number], at: [number, number, number]) { goal = { p: new THREE.Vector3(...p), at: new THREE.Vector3(...at) }; },
     setCallout(text: string | null, at?: () => THREE.Vector3) { callAt = text && at ? at : null; call.querySelector("b")!.textContent = text ?? ""; },
-    get scales() { return { cable: thick, arm: armK, x0: X0, arm0: ARM }; },
+    get scales() { return { cable: thick, arm: armK, x0: X0, arm0: arm }; },
+    /** A new antenna length (one arm, in wavelengths), with its driver. Rebuilds the wire and the field grid. */
+    setArm(d: Driver) {
+      driver = d; arm = d.cells * d.dt;
+      for (const a of arms) { a.geometry.dispose(); a.geometry = armGeo(); a.position.y = a.userData.s * (0.004 + (arm - 0.008) / 2); }
+      fl = makeFl(d.cells); cellsI = new Float32Array(d.cells); cellsQ = new Float32Array(d.cells); tPushed = -1e9; avg.fill(0);
+      if (lens === "antenna" || lens === "space") { const [p, at] = FOCUS[lens]; goal = { p: new THREE.Vector3(...p).multiplyScalar(Math.max(1, arm * 3.4)), at: new THREE.Vector3(...at) }; } // camera only; the layers stay as chosen
+    },
     get camera() { return camera; }, get host() { return host; },
     get lens() { return lens; }, get layers() { return layers; },
     setLayer(k: keyof Layers, v: boolean) { layers[k] = v; },
