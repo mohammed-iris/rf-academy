@@ -5,7 +5,10 @@ import { colour } from "../animations/common";
 import { bench3d, type View3DState } from "../animations/bench3d";
 import { drawConstellation, drawLine, drawPath, drawPolar, drawSpectrum, drawWave } from "../bench-draw";
 import { el, esc, fmtHz, loop, still } from "./format";
-import { BENCH_TOUR, markSeen, runTour, seen } from "../tour";
+import { BENCH_TOUR, markSeen, mode, runTour, seen } from "../tour";
+import { Pane, type FolderApi } from "tweakpane";
+import * as Essentials from "@tweakpane/plugin-essentials";
+import type { RadioGridApi } from "@tweakpane/plugin-essentials";
 
 /** Plain names shown first in Beginner mode; the technical name stays beside them. */
 const PLAIN: Record<string, string> = {
@@ -16,6 +19,8 @@ const PLAIN: Record<string, string> = {
   "Feed impedance": "Antenna resistance", "Peak gain": "Focus (gain)", "Beamwidth": "Beam width", "Polarisation": "Orientation", "Lobes": "Strong directions", "Peak direction": "Strongest direction",
   "Free-space loss": "Lost on the way", "Received": "Reaches your phone", "Link margin": "Spare signal",
 };
+/** Label for a Tweakpane control: the plain name in Beginner mode, the technical one in Engineer mode. */
+const tpl = (t: string) => (mode() === "beginner" ? PLAIN[t] ?? t : t);
 const lbl = (t: string) => (PLAIN[t] && PLAIN[t] !== t ? `<span class="pl">${PLAIN[t]}</span> <span class="te">${t}</span>` : t);
 
 type Stage = "signal" | "feed" | "antenna" | "path";
@@ -107,55 +112,135 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
   }
   type K = ReturnType<typeof calc>;
 
-  // ---------- side column per stage ----------
-  const slider = (id: string, label: string, min: number, max: number, step: number, tip = "") =>
-    `<div class="bx-prm"><label for="bx-${id}" ${tip ? `title="${esc(tip)}"` : ""}>${lbl(label)}</label><input id="bx-${id}" type="range" min="${min}" max="${max}" step="${step}" data-in="${id}"><output data-o="${id}"></output></div>`;
-  const met = (o: string, label: string, tip: string) => `<div class="bx-met" title="${esc(tip)}"><span>${lbl(label)}</span><b data-o="${o}"></b></div>`;
-  const chips = (group: string, items: [string, string, string?][]) => `<div class="bx-chips">${items.map(([v, t, tip]) => `<button class="chip" data-${group}="${v}" ${tip ? `title="${esc(tip)}"` : ""}>${t}</button>`).join("")}</div>`;
+  // ---------- side column per stage: controls in a Tweakpane panel, verdicts and graphs as cards ----------
   const scope = (o: string, title: string, h = 64) => `<div class="bx-scope"><span class="bx-k">${title}</span><canvas data-c="${o}" style="height:${h}px" aria-hidden="true"></canvas></div>`;
-
+  const chips = (group: string, items: [string, string, string?][]) => `<div class="bx-chips">${items.map(([v, t, tip]) => `<button class="chip" data-${group}="${v}" ${tip ? `title="${esc(tip)}"` : ""}>${t}</button>`).join("")}</div>`;
   const PANELS: Record<Stage, string> = {
-    signal: `<div class="bx-seg" role="group" aria-label="Signal type"><button data-mod="0">Carrier only (CW)</button><button data-mod="1">Carrier + modulation</button></div>
-      <h4 class="bx-k">Band presets</h4>${chips("carrier", CARRIERS.map((c) => [c.id, c.label, `${fmtHz(c.hz)} · ${c.mod.name}`] as [string, string, string]))}
-      <h4 class="bx-k">Carrier</h4>
-      ${slider("logf", "Frequency f", 5, 10.6, 0.001, "f = c / λ")}${slider("dbm", "Power", -10, 50, 0.5, "dBm = 10 log₁₀(P / 1 mW). 20 dBm = 100 mW, a typical Wi-Fi router")}
-      <div class="bx-card" data-o="place"></div>
-      <details class="bx-more adv"><summary>More settings</summary>${slider("loglam", "Wavelength λ", -2.1, 3.5, 0.001, "λ = c / f")}${slider("phaseDeg", "Phase φ", 0, 360, 1, "Starting angle of the carrier; it shifts the whole wave")}</details>
-      <div data-mod-only><h4 class="bx-k">Modulation</h4>${chips("scheme", SCHEMES.filter((x) => x !== "CW").map((x) => [x, x]))}
-      <div class="bx-card" data-o="modnote"></div></div>
+    signal: `<div class="bx-tp"></div><div class="bx-card" data-o="place"></div><div data-mod-only><div class="bx-card" data-o="modnote"></div></div>
       <div class="bx-two">${scope("wave", "Waveform · time")}${scope("const", "Symbols", 64)}</div>
       ${scope("spec", "Spectrum · frequency")}<p class="cap" data-o="specnote"></p>`,
-    feed: `<h4 class="bx-k">Cable presets</h4>${chips("cable", CABLES.map((c) => [c.id, `${c.label} · ${c.z0} Ω`, `velocity factor ${c.vf}, about ${c.db100} dB per 100 m at 2.4 GHz (typical)`] as [string, string, string]))}
-      ${slider("lenM", "Length", 0.1, 30, 0.1)}${slider("r", "Antenna load R", 1, 1000, 1, "The antenna's feed resistance. Linked to the Antenna stage unless you move it")}
+    feed: `<div class="bx-tp"></div>
       <div class="bx-head"><div><span class="bx-k">${lbl("VSWR")}</span><b data-o="vswrBig"></b></div><div data-o="feedverdict"></div></div>
-      <details class="bx-more adv"><summary>More settings</summary><label class="bx-link"><input type="checkbox" data-in="linked"> Load linked to the antenna</label>${slider("z0", "Impedance Z₀", 25, 600, 1, "Characteristic impedance: the line's voltage-to-current ratio")}${slider("vf", "Velocity factor", 0.5, 1, 0.01, "Wave speed in the cable as a share of light speed")}${slider("x", "Reactance X", -500, 500, 1, "The j part of R + jX: an antenna cut a little long (+) or short (−)")}</details>
       <div class="bx-scope"><span class="bx-k">Wave on the line</span>${chips("lineMode", [["travel", "Travelling"], ["stand", "Standing"], ["both", "Both"]])}<canvas data-c="line" style="height:96px" aria-hidden="true"></canvas>
-      <p class="cap" data-o="linenote"></p></div>
-      <details class="bx-more"><summary>All readouts</summary><div class="bx-mets">${met("vswr", "VSWR", "(1 + |Γ|) / (1 − |Γ|)")}${met("gamma", "|Γ| reflection", "Γ = (Z_L − Z₀) / (Z_L + Z₀)")}${met("rl", "Return loss", "−20 log₁₀ |Γ|")}
-      ${met("ml", "Mismatch loss", "−10 log₁₀ (1 − |Γ|²)")}${met("ll", "Line loss", "Cable loss at this frequency and length (typical, scaled with √f)")}${met("deliv", "Delivered", "1 − |Γ|², before line loss")}</div></details>`,
-    antenna: `<h4 class="bx-k">Popular antennas <span data-o="forband"></span></h4><div class="bx-list" data-o="antlist"></div>
-      <h4 class="bx-k">Geometry</h4><div class="bx-seg" role="group" aria-label="Antenna type"><button data-kind="dipole">Dipole</button><button data-kind="monopole">Monopole over ground</button></div>
-      ${slider("lWl", "Electrical length", 0.05, 2, 0.001, "Length in wavelengths; for a monopole, its height")}
-      <div class="bx-prm"><span>Physical length</span><span></span><output data-o="phys" title="About 5% shorter than the free-space length (end effect, typical)"></output></div>
-      <div data-o="lenchips"></div>
-      <div class="bx-head"><div><span class="bx-k">${lbl("Peak gain")}</span><b data-o="gainBig"></b></div><div data-o="antsum"></div></div>
-      <details class="bx-more"><summary>All readouts</summary><div class="bx-mets">${met("rin", "Feed impedance", "R = 60 ∫F² sinθ dθ / sin²(πL), thin wire, at the feed")}${met("gain", "Peak gain", "D = 2 Fmax² / ∫F² sinθ dθ, lossless")}${met("bw", "Beamwidth", "Half-power width of the main lobe, side view")}
-      ${met("pol", "Polarisation", "Along the wire, mounted vertically")}${met("lobes", "Lobes", "Separate lobes in the side view")}${met("peak", "Peak direction", "Angle of the strongest lobe from square to the wire")}</div></details>
+      <p class="cap" data-o="linenote"></p></div><div class="bx-tpr"></div>`,
+    antenna: `<h4 class="bx-k">Popular antennas <span data-o="forband"></span></h4><div class="bx-list" data-o="antlist"></div><div class="bx-tp"></div>
+      <div class="bx-head"><div><span class="bx-k">${lbl("Peak gain")}</span><b data-o="gainBig"></b></div><div data-o="antsum"></div></div><div class="bx-tpr"></div>
       <div class="bx-two">${scope("polar", "Side pattern (E-plane)", 120)}<div class="bx-scope"><span class="bx-k">Top pattern (H-plane)</span><div class="bx-circle" aria-hidden="true"></div><p class="cap">Same in every direction around the wire</p></div></div>`,
-    path: `<h4 class="bx-k">Environment</h4>${chips("env", ENVS.map((e) => [e.id, e.label]))}
-      ${slider("logm", "Distance", 0, 4, 0.001)}${slider("walls", "Walls", 0, 6, 1)}
-      <div class="bx-head"><div><span class="bx-k">${lbl("Link margin")}</span><b data-o="marginBig"></b></div><div data-o="pathverdict"></div></div>
-      <details class="bx-more adv"><summary>More settings</summary>${slider("wallDb", "Loss per wall", 0, 20, 0.5, "Typical: drywall 3–4 dB, brick 8–10 dB, concrete 10–15 dB at 2.4 GHz")}${slider("rxGain", "Rx antenna gain", -5, 20, 0.05)}${slider("sens", "Rx sensitivity", -140, -40, 1, "Weakest signal the receiver can decode at this modulation (typical)")}</details>
-      <div class="bx-mets">${met("fspl", "Free-space loss", "32.44 + 20 log₁₀(d km) + 20 log₁₀(f MHz)")}${met("rx", "Received", "EIRP − path loss − walls + Rx gain")}${met("margin", "Link margin", "Received − sensitivity")}</div>
+    path: `<div class="bx-tp"></div>
+      <div class="bx-head"><div><span class="bx-k">${lbl("Link margin")}</span><b data-o="marginBig"></b></div><div data-o="pathverdict"></div></div><div class="bx-tpr"></div>
       ${scope("path", "Received power vs distance", 120)}<p class="cap">Dot: your distance. Red line: sensitivity. Free space plus walls; real links also fade.</p>`,
   };
 
-  function buildSide() {
-    side.innerHTML = PANELS[s.stage];
-    qa<HTMLInputElement>("input[data-in]", side).forEach(bindInput);
+  // the panel edits s through these accessors; each setter also clears the preset it breaks away from
+  const ui = {
+    get logf() { return Math.log10(s.hz); }, set logf(v: number) { s.hz = 10 ** v; s.carrier = ""; },
+    get loglam() { return Math.log10(C0 / s.hz); }, set loglam(v: number) { s.hz = C0 / 10 ** v; s.carrier = ""; },
+    get dbm() { return s.dbm; }, set dbm(v: number) { s.dbm = v; },
+    get phaseDeg() { return s.phaseDeg; }, set phaseDeg(v: number) { s.phaseDeg = v; },
+    get lenM() { return s.lenM; }, set lenM(v: number) { s.lenM = v; },
+    get r() { return s.r; }, set r(v: number) { s.r = v; s.linked = false; },
+    get x() { return s.x; }, set x(v: number) { s.x = v; s.linked = false; },
+    get z0() { return s.z0; }, set z0(v: number) { s.z0 = v; s.cable = ""; },
+    get vf() { return s.vf; }, set vf(v: number) { s.vf = v; s.cable = ""; },
+    get linked() { return s.linked; }, set linked(v: boolean) { s.linked = v; },
+    get lWl() { return s.lWl; }, set lWl(v: number) { s.lWl = v; s.antenna = ""; },
+    get logm() { return Math.log10(s.metres); }, set logm(v: number) { s.metres = 10 ** v; },
+    get walls() { return s.walls; }, set walls(v: number) { s.walls = v; },
+    get wallDb() { return s.wallDb; }, set wallDb(v: number) { s.wallDb = v; },
+    get rxGain() { return s.rxGain; }, set rxGain(v: number) { s.rxGain = v; },
+    get sens() { return s.sens; }, set sens(v: number) { s.sens = v; },
+  };
+  type NumKey = Exclude<keyof typeof ui, "linked">;
+  const R: Record<string, string> = {}; // readouts shown by the panel
+  let panes: Pane[] = [], grids: { api: RadioGridApi<string>; get: () => string }[] = [], schemeGrid: RadioGridApi<string> | null = null, syncing = false;
+  const changed = () => { if (!syncing) update(); };
+  function newPane(slot: Element | null) { if (!slot) return null; const p = new Pane({ container: slot as HTMLElement }); p.registerPlugin(Essentials); panes.push(p); return p; }
+  function num(f: FolderApi, key: NumKey, label: string, min: number, max: number, step: number, fmt: (v: number) => string, tip = "", id = "") {
+    const b = f.addBinding(ui, key, { label: tpl(label), min, max, step, format: fmt }); b.on("change", changed);
+    if (tip) b.element.title = tip;
+    if (id) b.element.id = `bx-${id}`;
+    return b;
+  }
+  function grid(f: FolderApi, label: string, cells: [string, string][], cols: number, get: () => string, set: (v: string) => void, attr = "") {
+    const rows = Math.ceil(cells.length / cols);
+    const api = f.addBlade({ view: "radiogrid", groupName: `bx-${attr}-${Math.random().toString(36).slice(2, 7)}`, size: [cols, rows], label: label ? tpl(label) : undefined, value: get(),
+      cells: (x: number, y: number) => { const c = cells[y * cols + x]; return { title: c ? c[1] : "", value: c ? c[0] : "" }; } }) as RadioGridApi<string>;
+    api.on("change", (ev) => { if (syncing || ev.value === get() || !ev.value) return; set(ev.value); update(); });
+    grids.push({ api, get });
+    // the tour finds cells by data attribute, as it did with the old chips
+    if (attr) api.element.querySelectorAll("label").forEach((l, i) => { if (cells[i]) l.setAttribute(`data-${attr}`, cells[i][0]); });
+    return api;
+  }
+  function reads(f: FolderApi, items: [string, string, string][]) {
+    items.forEach(([k, label, tip]) => { R[k] ??= ""; const b = f.addBinding(R, k, { readonly: true, label: tpl(label), interval: 0 }); b.element.title = tip; });
   }
 
-  // ---------- inputs ----------
+  function buildPanes() {
+    panes.forEach((p) => p.dispose()); panes = []; grids = []; schemeGrid = null;
+    const eng = mode() === "engineer", top = newPane(side.querySelector(".bx-tp")), rd = newPane(side.querySelector(".bx-tpr"));
+    if (!top) return;
+    if (s.stage === "signal") {
+      const c = top.addFolder({ title: "Carrier" });
+      grid(c, "", CARRIERS.map((x) => [x.id, x.label]), 2, () => s.carrier, (v) => { const x = CARRIERS.find((y) => y.id === v)!; Object.assign(s, { carrier: x.id, hz: x.hz, scheme: x.mod.scheme, bwHz: x.mod.bandwidthHz, sens: x.mod.sensDbm }); }, "carrier");
+      num(c, "logf", "Frequency f", 5, 10.6, 0.001, (v) => fmtHz(10 ** v), "f = c / λ");
+      num(c, "dbm", "Power", -10, 50, 0.5, (v) => `${fmtDb(v)} dBm`, "dBm = 10 log₁₀(P / 1 mW). 20 dBm = 100 mW, a typical Wi-Fi router");
+      const m = top.addFolder({ title: "Modulation" });
+      grid(m, "", [["0", "Carrier only"], ["1", "Modulated"]], 2, () => (s.mod ? "1" : "0"), (v) => { s.mod = v === "1"; }, "mod");
+      schemeGrid = grid(m, "", SCHEMES.filter((x) => x !== "CW").map((x) => [x, x]), 3, () => s.scheme, (v) => { s.scheme = v as Scheme; }, "scheme");
+      schemeGrid.hidden = !s.mod;
+      if (eng) {
+        const more = top.addFolder({ title: "More settings", expanded: false });
+        num(more, "loglam", "Wavelength λ", -2.1, 3.5, 0.001, (v) => fmtLen(10 ** v), "λ = c / f");
+        num(more, "phaseDeg", "Phase φ", 0, 360, 1, (v) => `${v.toFixed(0)}°`, "Starting angle of the carrier; it shifts the whole wave");
+      }
+    } else if (s.stage === "feed") {
+      const c = top.addFolder({ title: "Cable and load" });
+      grid(c, "", CABLES.map((x) => [x.id, `${x.label} · ${x.z0} Ω`]), 2, () => s.cable, (v) => { const x = CABLES.find((y) => y.id === v)!; Object.assign(s, { cable: x.id, z0: x.z0, vf: x.vf, db100: x.db100 }); }, "cable");
+      num(c, "lenM", "Length", 0.1, 30, 0.1, (v) => `${v.toFixed(1)} m`);
+      num(c, "r", "Antenna load R", 1, 1000, 1, (v) => `${v.toFixed(0)} Ω`, "The antenna's feed resistance. Linked to the Antenna stage unless you move it", "r");
+      if (eng) {
+        const more = top.addFolder({ title: "More settings", expanded: false });
+        more.addBinding(ui, "linked", { label: "linked to antenna" }).on("change", changed);
+        num(more, "z0", "Impedance Z₀", 25, 600, 1, (v) => `${v.toFixed(0)} Ω`, "Characteristic impedance: the line's voltage-to-current ratio");
+        num(more, "vf", "Velocity factor", 0.5, 1, 0.01, (v) => v.toFixed(2), "Wave speed in the cable as a share of light speed");
+        num(more, "x", "Reactance X", -500, 500, 1, (v) => `${fmtDb(v, 0)} jΩ`, "The j part of R + jX: an antenna cut a little long (+) or short (−)");
+      }
+      if (rd) reads(rd.addFolder({ title: "All readouts", expanded: false }), [["vswr", "VSWR", "(1 + |Γ|) / (1 − |Γ|)"], ["gamma", "|Γ| reflection", "Γ = (Z_L − Z₀) / (Z_L + Z₀)"], ["rl", "Return loss", "−20 log₁₀ |Γ|"],
+        ["ml", "Mismatch loss", "−10 log₁₀ (1 − |Γ|²)"], ["ll", "Line loss", "Cable loss at this frequency and length (typical, scaled with √f)"], ["deliv", "Delivered", "1 − |Γ|², before line loss"]]);
+    } else if (s.stage === "antenna") {
+      const g = top.addFolder({ title: "Geometry" }), mono = isMono(s.kind);
+      grid(g, "", [["dipole", "Dipole"], ["monopole", "Monopole + ground"]], 2, () => (isMono(s.kind) ? "monopole" : "dipole"), (v) => { s.kind = v as AntennaKind; s.antenna = ""; if (s.kind !== "dipole" && s.lWl > 1) s.lWl = 1; setTimeout(() => { buildPanes(); update(); }); }, "kind");
+      num(g, "lWl", "Electrical length", 0.05, mono ? 1 : 2, 0.001, (v) => `${v.toFixed(3)} λ`, "Length in wavelengths; for a monopole, its height");
+      R.phys ??= "";
+      g.addBinding(R, "phys", { readonly: true, label: tpl("Physical length"), interval: 0 }).element.title = "About 5% shorter than the free-space length (end effect, typical)";
+      const lens: [string, string][] = mono ? [["0.1", "λ/10"], ["0.25", "λ/4"], ["0.5", "λ/2"], ["0.625", "5λ/8"], ["1", "λ"]] : [["0.1", "λ/10"], ["0.5", "λ/2"], ["1", "λ"], ["1.5", "3λ/2"], ["2", "2λ"]];
+      grid(g, "", lens, 5, () => lens.find(([v]) => Math.abs(Number(v) - s.lWl) < 0.004)?.[0] ?? "", (v) => { s.lWl = Number(v); s.antenna = ""; }, "len");
+      if (rd) reads(rd.addFolder({ title: "All readouts", expanded: false }), [["rin", "Feed impedance", "R = 60 ∫F² sinθ dθ / sin²(πL), thin wire, at the feed"], ["gain", "Peak gain", "D = 2 Fmax² / ∫F² sinθ dθ, lossless"], ["bw", "Beamwidth", "Half-power width of the main lobe, side view"],
+        ["pol", "Polarisation", "Along the wire, mounted vertically"], ["lobes", "Lobes", "Separate lobes in the side view"], ["peak", "Peak direction", "Angle of the strongest lobe from square to the wire"]]);
+    } else {
+      const e = top.addFolder({ title: "Path" });
+      grid(e, "", ENVS.map((x) => [x.id, x.label]), 4, () => s.env, (v) => { const x = ENVS.find((y) => y.id === v)!; Object.assign(s, { env: x.id, walls: x.walls, wallDb: x.wallDb }); }, "env");
+      num(e, "logm", "Distance", 0, 4, 0.001, (v) => fmtLen(10 ** v), "", "logm");
+      num(e, "walls", "Walls", 0, 6, 1, (v) => String(v));
+      if (eng) {
+        const more = top.addFolder({ title: "More settings", expanded: false });
+        num(more, "wallDb", "Loss per wall", 0, 20, 0.5, (v) => `${v.toFixed(1)} dB`, "Typical: drywall 3–4 dB, brick 8–10 dB, concrete 10–15 dB at 2.4 GHz");
+        num(more, "rxGain", "Rx antenna gain", -5, 20, 0.05, (v) => `${v.toFixed(2)} dBi`);
+        num(more, "sens", "Rx sensitivity", -140, -40, 1, (v) => `${v.toFixed(0)} dBm`, "Weakest signal the receiver can decode at this modulation (typical)");
+      }
+      if (rd) reads(rd.addFolder({ title: "Readouts" }), [["fspl", "Free-space loss", "32.44 + 20 log₁₀(d km) + 20 log₁₀(f MHz)"], ["rx", "Received", "EIRP − path loss − walls + Rx gain"], ["margin", "Link margin", "Received − sensitivity"]]);
+    }
+  }
+  /** Bring the panel up to date after a preset, the tour or another stage changed the numbers. */
+  function syncPanes() {
+    syncing = true;
+    for (const g of grids) { const v = g.get(); if (g.api.value.rawValue !== v) g.api.value.rawValue = v; }
+    panes.forEach((p) => p.refresh());
+    syncing = false;
+  }
+
+  // ---------- inputs on the 3D view (cut rails, clock) ----------
+  function buildSide() { side.innerHTML = PANELS[s.stage]; buildPanes(); }
   function get(id: string): number {
     if (id === "logf") return Math.log10(s.hz);
     if (id === "loglam") return Math.log10(C0 / s.hz);
@@ -186,15 +271,8 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
     if (!b) return;
     const d = b.dataset;
     if (d.stage) { s.stage = d.stage as Stage; buildSide(); history.replaceState(null, "", `#bench/${s.stage}`); }
-    else if (d.carrier) { const c = CARRIERS.find((x) => x.id === d.carrier)!; Object.assign(s, { carrier: c.id, hz: c.hz, scheme: c.mod.scheme, bwHz: c.mod.bandwidthHz, sens: c.mod.sensDbm }); }
-    else if (d.mod) s.mod = d.mod === "1";
-    else if (d.scheme) s.scheme = d.scheme as Scheme;
-    else if (d.cable) { const c = CABLES.find((x) => x.id === d.cable)!; Object.assign(s, { cable: c.id, z0: c.z0, vf: c.vf, db100: c.db100 }); }
     else if (d.lineMode) s.lineMode = d.lineMode as S["lineMode"];
-    else if (d.ant) { const a = ANTENNAS.find((x) => x.id === d.ant)!; if (b.hasAttribute("aria-disabled")) return; Object.assign(s, { antenna: a.id, kind: a.kind, lWl: a.lWl, linked: true }); }
-    else if (d.kind) { s.kind = d.kind as AntennaKind; s.antenna = ""; if (s.kind !== "dipole" && s.lWl > 1) s.lWl = 1; }
-    else if (d.len) { s.lWl = Number(d.len); s.antenna = ""; }
-    else if (d.env) { const e = ENVS.find((x) => x.id === d.env)!; Object.assign(s, { env: e.id, walls: e.walls, wallDb: e.wallDb }); }
+    else if (d.ant) { const a = ANTENNAS.find((x) => x.id === d.ant)!; if (b.hasAttribute("aria-disabled")) return; const kindChanged = isMono(a.kind) !== isMono(s.kind); Object.assign(s, { antenna: a.id, kind: a.kind, lWl: a.lWl, linked: true }); if (kindChanged) buildPanes(); }
     else if (d.cutv) s.cutV = Number(d.cutv);
     else if (d.a === "zin") { follow = false; view.zoomBy(1.25); }
     else if (d.a === "zout") { follow = false; view.zoomBy(0.8); }
@@ -227,7 +305,7 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
     sel("kind", mono ? "monopole" : "dipole"); sel("env", s.env); sel("cutv", String(s.cutV));
     qa("[data-stage]").forEach((e) => e.setAttribute("aria-selected", String(e.dataset.stage === s.stage)));
     qa("[data-mod-only]").forEach((e) => (e.hidden = !s.mod));
-    const lw = q<HTMLInputElement>('input[data-in="lWl"]', side); if (lw) lw.max = mono ? "1" : "2";
+    if (schemeGrid) schemeGrid.hidden = !s.mod;
 
     // chain bar
     setO("logf", fmtHz(s.hz)); setO("loglam", fmtLen(k.lam)); setO("dbm", `${fmtDb(s.dbm, 1)} dBm`); setO("phaseDeg", `${s.phaseDeg.toFixed(0)}°`);
@@ -269,8 +347,8 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
       setO("z0", `${s.z0.toFixed(0)} Ω`); setO("lenM", `${s.lenM.toFixed(1)} m`); setO("vf", s.vf.toFixed(2));
       setO("r", `${s.r.toFixed(0)} Ω`); setO("x", `${fmtDb(s.x, 0)} jΩ`);
       setO("vswrBig", `${isFinite(k.m.vswr) ? k.m.vswr.toFixed(2) : "∞"} : 1`);
-      setO("vswr", isFinite(k.m.vswr) ? k.m.vswr.toFixed(2) : "∞"); setO("gamma", k.m.gamma.toFixed(3)); setO("rl", `${isFinite(k.m.returnLossDb) ? k.m.returnLossDb.toFixed(1) : "∞"} dB`);
-      setO("ml", `${k.m.mismatchLossDb.toFixed(2)} dB`); setO("ll", `${k.lineLoss.toFixed(2)} dB`); setO("deliv", `${(k.m.delivered * 100).toFixed(1)}%`);
+        Object.assign(R, { vswr: isFinite(k.m.vswr) ? k.m.vswr.toFixed(2) : "∞", gamma: k.m.gamma.toFixed(3), rl: `${isFinite(k.m.returnLossDb) ? k.m.returnLossDb.toFixed(1) : "∞"} dB`,
+        ml: `${k.m.mismatchLossDb.toFixed(2)} dB`, ll: `${k.lineLoss.toFixed(2)} dB`, deliv: `${(k.m.delivered * 100).toFixed(1)}%` });
       setO("linenote", `Line is ${(s.lenM / k.lamLine).toFixed(1)} wavelengths long (λ in cable = ${fmtLen(k.lamLine)}); showing the last ${Math.min(3, s.lenM / k.lamLine).toFixed(1)} before the antenna. Left: toward the radio. Right: antenna.`);
       setO("feedverdict", k.m.vswr < 1.5 ? '<b class="good">Good match.</b> Under 2 : 1 suits most radios.' : k.m.vswr < 2 ? '<b class="good">Acceptable.</b> Most radios are happy under 2 : 1.' : k.m.vswr < 3 ? '<b class="warn">Marginal.</b> Some radios reduce power above 2 : 1; add a matching network.' : '<b class="bad">Poor match.</b> Much of the power comes back; a matching network or a better antenna length is needed.');
       const extra = `${s.kind === "dipole" && s.z0 < 100 ? " A dipole is balanced and coax is not: fit a 1 : 1 balun at the feed." : ""}${s.linked ? " Antenna reactance is not modelled yet when linked (shown as 0)." : ""}`;
@@ -279,21 +357,20 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
       setO("forband", `for ${fmtHz(s.hz)}`);
       setO("antlist", ANTENNAS.map((a) => { const f = suits(a.kind, s.hz), soon = a.note === "Coming later", dis = soon || !f.ok;
         return `<button class="bx-item" data-ant="${a.id}" aria-pressed="${s.antenna === a.id}" ${dis ? `aria-disabled="true" title="${esc(soon ? "Coming later" : f.why)}"` : ""}><span>${esc(a.label)}</span><small>${esc(dis && !soon ? f.why : a.note)}</small></button>`; }).join(""));
-      setO("lWl", `${s.lWl.toFixed(3)} λ`); setO("phys", fmtLen(k.physM));
-      const lens = mono ? [[0.1, "λ/10"], [0.25, "λ/4"], [0.5, "λ/2"], [0.625, "5λ/8"], [1, "λ"]] : [[0.1, "λ/10"], [0.5, "λ/2"], [1, "λ"], [1.5, "3λ/2"], [2, "2λ"]];
-      setO("lenchips", `<div class="bx-chips">${lens.map(([v, t]) => `<button class="chip mono" data-len="${v}" aria-pressed="${Math.abs(Number(v) - s.lWl) < 0.004}">${t}</button>`).join("")}</div>`);
+      R.phys = fmtLen(k.physM);
       setO("gainBig", `${k.ant.gainDbi.toFixed(2)} dBi`); setO("antsum", `${fmtR(k.ant.rFeed)} at the feed · beamwidth ${k.ant.beamwidthDeg.toFixed(0)}° · ${k.ant.lobes} lobe${k.ant.lobes > 1 ? "s" : ""}`);
-      setO("rin", fmtR(k.ant.rFeed)); setO("gain", `${k.ant.gainDbi.toFixed(2)} dBi`); setO("bw", `${k.ant.beamwidthDeg.toFixed(0)}°`); setO("pol", "Vertical");
-      setO("lobes", String(k.ant.lobes)); setO("peak", k.ant.peakTiltDeg < 1.5 ? (mono ? "Horizon" : "Square") : `${k.ant.peakTiltDeg.toFixed(0)}° ${mono ? "up" : "off"}`);
+      Object.assign(R, { rin: fmtR(k.ant.rFeed), gain: `${k.ant.gainDbi.toFixed(2)} dBi`, bw: `${k.ant.beamwidthDeg.toFixed(0)}°`, pol: "Vertical",
+        lobes: String(k.ant.lobes), peak: k.ant.peakTiltDeg < 1.5 ? (mono ? "Horizon" : "Square") : `${k.ant.peakTiltDeg.toFixed(0)}° ${mono ? "up" : "off"}` });
       const pc = q<HTMLCanvasElement>('[data-c="polar"]', side); if (pc) drawPolar(pc, col, s.lWl, mono);
     } else {
       setO("logm", fmtLen(s.metres)); setO("walls", String(s.walls)); setO("wallDb", `${s.wallDb.toFixed(1)} dB`); setO("rxGain", `${s.rxGain.toFixed(2)} dBi`); setO("sens", `${s.sens} dBm`);
       setO("marginBig", `${fmtDb(k.ln.margin)} dB`);
-      setO("fspl", `${k.ln.path.toFixed(1)} dB`); setO("rx", `${fmtDb(k.ln.rx)} dBm`); setO("margin", `${fmtDb(k.ln.margin)} dB`);
+      Object.assign(R, { fspl: `${k.ln.path.toFixed(1)} dB`, rx: `${fmtDb(k.ln.rx)} dBm`, margin: `${fmtDb(k.ln.margin)} dB` });
       setO("pathverdict", k.ln.margin > 10 ? `<b class="good">Link works.</b> ${k.ln.margin.toFixed(1)} dB to spare; it fails near ${fmtLen(k.ln.reachM)} with these walls.` : k.ln.margin > 0 ? `<b class="warn">Just works.</b> Only ${k.ln.margin.toFixed(1)} dB to spare: fading or a person in the way can drop it.` : `<b class="bad">No link.</b> ${(-k.ln.margin).toFixed(1)} dB short. Move closer, raise power or gain, or pick a more robust modulation.`);
       const pc = q<HTMLCanvasElement>('[data-c="path"]', side);
       if (pc) drawPath(pc, col, (m) => link({ txDbm: s.dbm, lineLossDb: k.lineLoss, mismatchLossDb: k.m.mismatchLossDb, txGainDbi: k.ant.gainDbi, hz: s.hz, metres: m, extraLossDb: s.walls * s.wallDb, rxGainDbi: s.rxGain, sensitivityDbm: s.sens }).rx, s.sens, s.metres);
     }
+    syncPanes();
     last = k;
   }
   let last: K = calc();
@@ -328,11 +405,11 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
   buildSide();
   if (startStage === "tour") { s.stage = "signal"; setTimeout(startTour, 400); markSeen("bench"); }
   else if (!seen("bench")) q(".bx-hello").hidden = false;
-  const onMode = () => update();
+  const onMode = () => { buildSide(); update(); };
   addEventListener("rc-mode", onMode);
   if (!playing) q('[data-a="play"]').textContent = "Play";
   update();
   const onResize = () => update();
   addEventListener("resize", onResize);
-  return () => { stop(); view.destroy(); endTour(); removeEventListener("resize", onResize); removeEventListener("rc-mode", onMode); };
+  return () => { stop(); panes.forEach((p) => p.dispose()); view.destroy(); endTour(); removeEventListener("resize", onResize); removeEventListener("rc-mode", onMode); };
 }

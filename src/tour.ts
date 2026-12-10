@@ -1,7 +1,7 @@
 // Guided tour: a spotlight on one element at a time, one plain sentence, and (often) one thing to do.
 // Words for the bench tour live here because they point at controls; story words stay in the vault.
 
-export interface Step { sel: string; title: string; text: string; /** wait for this event on the element before moving on */ wait?: "click" | "input"; }
+export interface Step { sel: string; title: string; text: string; /** wait for this event on the element before moving on */ wait?: "click" | "input" | "pointerup"; }
 
 const store = {
   get(k: string) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -26,9 +26,9 @@ export const BENCH_TOUR: Step[] = [
   { sel: ".bx-view", title: "The wave leaving the antenna", text: "The coloured rings on the floor are the waves spreading out. The blue loops are the magnetic field circling the wire. The orange doughnut shows where the signal is strongest: sideways, not straight up. Drag to turn it." },
   { sel: '[data-stage="feed"]', title: "Now the cable", text: "Click Feed Line. The camera moves to the cable between the radio and the antenna.", wait: "click" },
   { sel: ".bx-head", title: "How much bounces back", text: "If the antenna does not match the cable, part of the power bounces back. VSWR 1.46 : 1 means about 96% gets through. 1 : 1 would be perfect." },
-  { sel: '#bx-r', title: "Try a bad antenna", text: "Drag this slider far to the right. The bounce-back grows and the dot between the boxes turns amber or red.", wait: "input" },
+  { sel: '#bx-r', title: "Try a bad antenna", text: "Drag this slider far to the right. The bounce-back grows and the dot between the boxes turns amber or red.", wait: "pointerup" },
   { sel: '[data-stage="path"]', title: "Across the room", text: "Click Path & Receiver to follow the signal to your phone.", wait: "click" },
-  { sel: "#bx-logm", title: "Walk away from the router", text: "Drag the distance to the right. With one office wall, Wi-Fi gives up somewhere around 400 m in this model; real homes lose it sooner.", wait: "input" },
+  { sel: "#bx-logm", title: "Walk away from the router", text: "Drag the distance to the right. With one office wall, Wi-Fi gives up somewhere around 400 m in this model; real homes lose it sooner.", wait: "pointerup" },
   { sel: ".bx-tools", title: "You have the whole chain", text: "Hover any value to see what it means and the formula behind it. Story chapter 1 explains why a wave leaves the antenna at all. Switch to Engineer in the top bar for every setting." },
 ];
 
@@ -63,7 +63,7 @@ export function runTour(steps: Step[], onEnd: () => void = () => {}): () => void
     }));
     requestAnimationFrame(place);
     if (s.wait && t) {
-      const fn = () => setTimeout(go, s.wait === "input" ? 900 : 250);
+      const fn = () => setTimeout(go, s.wait === "click" ? 250 : 900);
       t.addEventListener(s.wait, fn, { once: true });
       cleanupStep = () => t.removeEventListener(s.wait!, fn);
     } else cleanupStep = () => {};
