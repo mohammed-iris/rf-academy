@@ -141,3 +141,61 @@ Their link maths, scenarios, scopes and constellation diagrams are kept and move
 3. Spectrum home page with zoom to band level.
 4. Port the three existing lessons.
 5. Fill bands, uses and channels outward from what Iris uses most.
+
+## Transmit Chain Bench (December 2026)
+
+Everything built so far (the electron story, the standing-wave page, the spectrum page, the Antenna Length Lab and
+the roadmap) comes together in one software-style workbench that follows the signal from source to receiver.
+Mock-up: `docs/mockups/transmit-chain-bench.html` (click a stage). Maths: `src/chain.ts`, tested in
+`tests/chain.test.ts`.
+
+### Four stages in a chain bar
+
+| Stage | Plain name / technical name | Side column holds | Live graphs |
+|---|---|---|---|
+| 1 | Signal / Source | Carrier only (CW) or carrier + modulation; band presets (MW AM, shortwave, FM, UHF PMR, Wi-Fi 2.4 and 5, L-band, X-band); frequency, wavelength, power, phase sliders; which band and use the value falls in; modulation presets with a recommendation per band | Waveform (time), spectrum, symbols (constellation) |
+| 2 | Feed Line / Transmission line | Cable presets (RG-58, LMR-400, RG-213, RG-6, 450 Ω ladder); Z₀, length, velocity factor; load R + jX, linked to the antenna | Forward, reflected and envelope as sine waves; ripple strip; travelling / standing / both. VSWR, \|Γ\|, return loss, mismatch loss, line loss, power delivered |
+| 3 | Antenna / Radiator | Popular antennas for the chosen band (unsuitable ones greyed with a reason); electrical and physical length with presets; spec sheet: feed impedance, gain, beamwidth, polarisation, bandwidth, lobes | Side (E-plane) and top (H-plane) patterns |
+| 4 | Path & Receiver / Link | Environment presets, distance, walls; receiver gain and sensitivity (from the modulation) | Received power against distance with the sensitivity line; free-space loss, received power, link margin |
+
+### Bench-wide features
+
+1. **Chain check:** a status dot between stages and one verdict. Amber or red for a poor match or an unsuitable
+   pairing (a medium-wave carrier into a Wi-Fi antenna). Uses `suits()` and `lineMatch()`.
+2. **Power budget** strip: Tx → line loss → mismatch loss → antenna gain → EIRP (`link()`).
+3. **One shared clock:** a phase scrubber with slow motion drives the signal graph, the feed-line ripple and the
+   3D wavefronts together.
+4. **Snapshot A / B:** freeze a setup and compare it with another.
+5. **Near / far field regions** as a 3D layer.
+6. **Path & Receiver** stage (above).
+7. **Explain mode:** hovering any value shows a plain sentence and its formula.
+
+### Main 3D view
+
+Shows the wave leaving the antenna: wavefronts (ripples), H-field rings circling the wire, the radiation pattern
+as doughnut or lobes, the feed line, and a subtle offset label with the antenna type and length. Layers switch each
+on or off. E-field arrows appear only at a point you click (too many arrows confused the picture). Slicers live
+inside the view: a vertical rail on the right moves the horizontal cut, a rail along the bottom moves the vertical
+cut, each with presets and a small inset of the cut. Zoom adds detail in three levels (calm overview; current arrows
+and more rings; λ/4 ticks, current values, the formula, coax and exact probe values). Every animation offers a
+perspective view plus orthogonal views and a slicer.
+
+### How the site fits together
+
+- **Spectrum and entries** (existing): the zoomable notebook stays the home page.
+- **Story path:** the "Learning path" becomes a beginner story from one electron to a radio link: electron
+  (`one-electron`), radiation and the doughnut, antenna length, feed line and VSWR (`standing-waves`), spectrum and
+  bands, modulation, path and receiver. Each chapter is an entry whose animation is the bench's engine with most
+  controls hidden, and ends with "Open in the bench" carrying its settings.
+- **Bench:** `#bench` route, the full workbench above. Atlas entries (Wi-Fi, microwave, satellite) open it with
+  their preset loaded.
+- **Roadmap:** `docs/mockups/roadmap.html` for now (progress saved in the browser); each topic will link to its
+  entry and bench preset.
+- Physics is written once in `src/` and shared by entries, story chapters and the bench.
+
+### Next milestones
+
+1. Port the Antenna Length Lab (`docs/mockups/antenna-length-lab.html`) to `src/animations/` on `src/chain.ts`.
+2. `#bench` route with the four stages, chain check and power budget.
+3. Signal-stage graphs (waveform, spectrum, constellation) and the feed-line ripple on the shared clock.
+4. Story entries for each chapter; roadmap moved into the app with links to entries.

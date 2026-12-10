@@ -21,6 +21,8 @@ CI runs typecheck, tests and build on every push and PR. `.github/workflows/page
 - `src/units.ts`, `src/rf.ts`, `src/mcs.ts`: pure RF maths. No DOM. Every formula has a reference-value test in `tests/`.
 - `src/draw.ts`: canvas drawing only; it draws what the maths returns.
 - `src/antenna.ts`: antenna maths (short monopole, pieces adding up). Tested like `rf.ts`.
+- `src/chain.ts`: Transmit Chain Bench maths (band lookup, carrier presets, line match and VSWR, dipole and monopole
+  pattern, gain and feed resistance, antenna suitability, link budget). Tested in `tests/chain.test.ts`.
 - `src/vault.ts`: parses entries (front matter, `## ` sections, `[[wikilinks]]`, backlinks). Pure and tested.
   `src/notebook.ts` loads `notebook/**/*.md` at build time.
 - `src/main.ts`: app shell and hash routes: `#spectrum`, `#band-vhf`, `#<entry id>`, `#wifi|microwave|satellite`.
