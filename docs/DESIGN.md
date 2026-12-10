@@ -107,7 +107,7 @@ mock-up (`docs/mockups/rubber-duck-antenna.html`) defines the pattern every ante
    amplitude falling as sin θ.
 5. **All pieces added:** the antenna cut into pieces, each piece's wave as an arrow added head to tail, and the
    resulting polar pattern compared with a tiny antenna. Shows why long antennas change the pattern.
-6. **Electron view:** one electron shaken along the wire, its field lines kinked by each shake; inset of electrons
+6. **Electron view:** one electron shaken along the wire, its field lines bent by each shake; inset of electrons
    swaying inside the copper.
 
 Iris's questions while reviewing these became her note "How an antenna radiates"; the real entry's plain

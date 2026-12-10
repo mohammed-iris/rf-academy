@@ -171,7 +171,7 @@ export function rubberDuck(canvas: HTMLCanvasElement, params: () => Params): Ani
     g.fillStyle = glow; g.beginPath(); g.arc(cx, ey, 16, 0, 7); g.fill(); g.fillStyle = col("--hot"); g.beginPath(); g.arc(cx, ey, 5, 0, 7); g.fill();
     g.fillStyle = col("--panel", 0.88); g.fillRect(0, 0, W, 48); g.fillRect(0, H - 26, W, 26);
     text("One electron in the antenna, shaken up and down by the radio", 12, 20, mut);
-    text(W < 460 ? "Each shake sends a kink outward: the wave." : "Each shake puts a kink in its field. The kink runs outward: that is the wave.", 12, 38, mut);
+    text(W < 460 ? "Each shake sends a ripple outward: the wave." : "Each shake bends its field. The bend runs outward: that is the wave.", 12, 38, mut);
     const iw = Math.min(150, W * 0.32), ih = Math.min(110, H * 0.22), ix = W - iw - 12, iy = H - ih - 30;
     g.fillStyle = col("--panel", 0.92); g.strokeStyle = col("--line"); g.lineWidth = 1; g.beginPath(); g.roundRect(ix, iy, iw, ih, 8); g.fill(); g.stroke();
     g.fillStyle = col("--body"); g.fillRect(ix + iw * 0.3, iy + 8, iw * 0.4, ih - 16);
@@ -181,7 +181,7 @@ export function rubberDuck(canvas: HTMLCanvasElement, params: () => Params): Ani
       g.fillStyle = col("--hot", 0.9); g.beginPath(); g.arc(x + iw * 0.035, y - 4 * Math.sin(ph), 1.8, 0, 7); g.fill();
     }
     text("Inside the wire", ix + iw / 2, iy - 6, mut, "center");
-    text(W < 460 ? "Biggest kinks sideways: the doughnut again" : "Kinks are biggest sideways, none along the shake: the doughnut again", W / 2, H - 8, mut, "center");
+    text(W < 460 ? "Biggest ripples sideways: the doughnut again" : "Ripples are biggest sideways, none along the shake: the doughnut again", W / 2, H - 8, mut, "center");
   }
 
   const render = () => (view === 5 ? electron : view === 4 ? pieces : perspective ? persp : side)();

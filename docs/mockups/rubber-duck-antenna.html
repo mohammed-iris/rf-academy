@@ -234,13 +234,13 @@ const ey=cy-A*Math.sin(ph);g.strokeStyle=col('--mut',.5);g.lineWidth=1;g.setLine
 const gl=g.createRadialGradient(cx,ey,0,cx,ey,16);gl.addColorStop(0,col('--hot',1));gl.addColorStop(1,col('--hot',0));g.fillStyle=gl;g.beginPath();g.arc(cx,ey,16,0,7);g.fill();g.fillStyle=col('--hot');g.beginPath();g.arc(cx,ey,5,0,7);g.fill();
 const tb=(x,y,w,h)=>{g.fillStyle=col('--panel',.88);g.fillRect(x,y,w,h)};g.font='13px "IBM Plex Sans",system-ui';tb(0,0,W,48);tb(0,H-26,W,26);g.textAlign='left';g.fillStyle=mut;
 g.fillText('One electron in the antenna, shaken up and down by the radio',12,20);
-g.fillText(W<460?'Each shake sends a kink outward: the wave.':'Each shake puts a kink in its field. The kink runs outward: that is the wave.',12,38);
+g.fillText(W<460?'Each shake sends a ripple outward: the wave.':'Each shake bends its field. The bend runs outward: that is the wave.',12,38);
 // inset: inside the wire
 const iw=Math.min(150,W*.32),ih=Math.min(110,H*.22),ix=W-iw-12,iy=H-ih-30;g.fillStyle=col('--panel',.92);g.strokeStyle=col('--line');g.lineWidth=1;g.beginPath();g.roundRect(ix,iy,iw,ih,8);g.fill();g.stroke();
 g.fillStyle=col('--body');g.fillRect(ix+iw*.3,iy+8,iw*.4,ih-16);
 for(let i=0;i<5;i++)for(let j=0;j<4;j++){const y=iy+16+j*(ih-28)/3,x=ix+iw*.36+i*iw*.07,yy=y-4*Math.sin(ph);g.fillStyle=col('--mut',.5);g.beginPath();g.arc(x,y,2.4,0,7);g.fill();g.fillStyle=col('--hot',.9);g.beginPath();g.arc(x+iw*.035,yy,1.8,0,7);g.fill()}
 g.fillStyle=mut;g.textAlign='center';g.fillText('Inside the wire',ix+iw/2,iy-6);
-g.textAlign='center';g.fillText((W<460?'Biggest kinks sideways: the doughnut again':'Kinks are biggest sideways, none along the shake: the doughnut again'),W/2,H-8)}
+g.textAlign='center';g.fillText((W<460?'Biggest ripples sideways: the doughnut again':'Ripples are biggest sideways, none along the shake: the doughnut again'),W/2,H-8)}
 const small2=()=>W<420;
 function loop(){if(!paused){t+=.016*spd;if(cam===0&&!drag&&mode!==3)yaw+=.004*spd}R();requestAnimationFrame(loop)}
 ['f','h','l','th'].forEach(i=>$(i).addEventListener('input',()=>{ui();if(paused)R()}));
