@@ -47,6 +47,8 @@ export function mountCharges(fig: HTMLElement): () => void {
   const ePlanes = [0, Math.PI / 3, (2 * Math.PI) / 3];
   const eLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: C.e, transparent: true, opacity: 0.85 })); eLines.frustumCulled = false; scene.add(eLines);
   const cone = new THREE.ConeGeometry(0.014, 0.04, 10); cone.translate(0, 0.02, 0);
+  const ANCH: [number, number][] = []; for (const r of [0.3, 0.7, 1.15]) for (const y of [-0.9, -0.3, 0.3, 0.9]) ANCH.push([r, y]);
+  const aState = ANCH.map(() => ({ r: 0, y: 0, vis: 0 }));
   const NA = 90, eHeads = new THREE.InstancedMesh(cone, new THREE.MeshBasicMaterial({ color: C.e }), NA); eHeads.frustumCulled = false; scene.add(eHeads);
   const RINGS: [number, number][] = []; for (const y of [-0.9, -0.5, -0.2, 0.2, 0.5, 0.9]) for (const r of [0.3, 0.6, 0.95, 1.3]) RINGS.push([r, y]);
   const hRings = RINGS.map(([r, y]) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.003 + r * 0.003, 6, 96).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: C.h, transparent: true, depthWrite: false })); m.position.y = y; scene.add(m); return m; });
@@ -101,7 +103,7 @@ export function mountCharges(fig: HTMLElement): () => void {
     return g;
   }
   function show(k: number) {
-    n = Math.max(0, Math.min(items.length - 1, k)); st = stage(n); prep(); t = T0; lastT = -1; calibrate();
+    n = Math.max(0, Math.min(items.length - 1, k)); st = stage(n); prep(); aState.forEach((a) => (a.vis = 0)); t = T0; lastT = -1; calibrate();
     now.innerHTML = items[n].querySelector("a")!.innerHTML;
     items.forEach((li, i) => { li.classList.toggle("now", i === n); li.classList.toggle("done", i < n); });
     fig.querySelector<HTMLButtonElement>("[data-next]")!.textContent = n === items.length - 1 ? "Start again" : "Next step";
@@ -138,12 +140,21 @@ export function mountCharges(fig: HTMLElement): () => void {
       }
       eLines.geometry.setAttribute("position", new THREE.BufferAttribute(pos, 3)); eLines.geometry.setDrawRange(0, o / 3);
       // arrowheads along the lines in the front plane, pointing along E
-      let k = 0; const every = Math.max(1, Math.floor(ns / 44)), cam = camera.position.distanceTo(controls.target), hs = Math.max(0.3, Math.min(1.4, cam / 2.6));
-      for (let i = 0; i < ns && k < NA - 1; i += every) {
-        const rm = (seg[i * 5] + seg[i * 5 + 2]) / 2, ym = (seg[i * 5 + 1] + seg[i * 5 + 3]) / 2; if (rm < 0.06) continue;
-        const p = Math.round((ym + GRID.y) / G.step) * G.nr + Math.round(rm / G.step), er = G.er[p], ey = G.ey[p];
-        place(eHeads, k++, v3.set(rm, ym, 0), new THREE.Vector3(er, ey, 0), hs); place(eHeads, k++, v3.set(-rm, ym, 0), new THREE.Vector3(-er, ey, 0), hs);
-      }
+      // a few fixed anchors, each showing the arrow of the nearest line; arrows glide and fade instead of jumping
+      const cam = camera.position.distanceTo(controls.target), hs = Math.max(0.3, Math.min(1.4, cam / 2.6));
+      ANCH.forEach(([ar, ay], a) => {
+        let best = -1, bd = 0.18 * 0.18;
+        for (let i = 0; i < ns; i++) { const rm = (seg[i * 5] + seg[i * 5 + 2]) / 2, ym = (seg[i * 5 + 1] + seg[i * 5 + 3]) / 2, d = (rm - ar) ** 2 + (ym - ay) ** 2; if (d < bd && rm > 0.06) { bd = d; best = i; } }
+        const st = aState[a];
+        if (best >= 0) {
+          const rm = (seg[best * 5] + seg[best * 5 + 2]) / 2, ym = (seg[best * 5 + 1] + seg[best * 5 + 3]) / 2;
+          if (st.vis < 0.05 || Math.hypot(rm - st.r, ym - st.y) > 0.15) { st.r = rm; st.y = ym; } else { st.r += (rm - st.r) * 0.25; st.y += (ym - st.y) * 0.25; }
+          st.vis += (1 - st.vis) * 0.15;
+        } else st.vis *= 0.85;
+        const p = Math.round((st.y + GRID.y) / G!.step) * G!.nr + Math.round(st.r / G!.step), er = G!.er[p] ?? 0, ey = (G!.ey[p] ?? 0) || 1e-9, sc = st.vis > 0.03 ? hs * st.vis : 0.0001;
+        place(eHeads, 2 * a, v3.set(st.r, st.y, 0), new THREE.Vector3(er, ey, 0), sc); place(eHeads, 2 * a + 1, v3.set(-st.r, st.y, 0), new THREE.Vector3(-er, ey, 0), sc);
+      });
+      const k = ANCH.length * 2;
       eHeads.count = k; eHeads.instanceMatrix.needsUpdate = true;
       // magnetic loops round the line of motion: brightness ∝ |B|, arrow on the right-hand side along ±z
       RINGS.forEach(([r, y], q) => {
