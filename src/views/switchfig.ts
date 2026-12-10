@@ -22,7 +22,7 @@ export function viewFolder(pane: Pane, sc: ReturnType<typeof world>, start: Lens
     cells: (x: number, y: number) => { const l = LENSES[y * 2 + x]; return { title: l ? l.label : "", value: l ? l.id : start }; } }) as RadioGridApi<Lens>)
     .on("change", (ev) => { sc.setLens(ev.value); Object.assign(show, sc.layers); pane.refresh(); });
   const show: Layers = { ...sc.layers };
-  const names: Record<keyof Layers, string> = { e: "electric field E", h: "magnetic field H", s: "power flow S", glow: "average power", charge: "charge + −", electrons: "electrons", cable: "cable", space: "fields in space", pattern: "pattern surface", patternMesh: "pattern mesh" };
+  const names: Record<keyof Layers, string> = { e: "electric field E", h: "magnetic field H", s: "power flow S", glow: "average power", charge: "charge + −", electrons: "electrons", cable: "cable", space: "fields in space", pattern: "pattern surface", patternMesh: "pattern mesh", eShell: "E shells" };
   (Object.keys(names) as (keyof Layers)[]).forEach((k) => view.addBinding(show, k, { label: names[k] }).on("change", (ev) => sc.setLayer(k, ev.value)));
   return view;
 }

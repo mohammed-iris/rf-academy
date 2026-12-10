@@ -52,7 +52,7 @@ export const LENSES: { id: Lens; label: string; where: string }[] = [
   { id: "cable", label: "The cable", where: "Chapter 4" },
   { id: "chain", label: "Whole chain", where: "Bench" },
 ];
-export interface Layers { e: boolean; h: boolean; s: boolean; glow: boolean; charge: boolean; electrons: boolean; cable: boolean; space: boolean; pattern: boolean; patternMesh: boolean }
+export interface Layers { e: boolean; h: boolean; s: boolean; glow: boolean; charge: boolean; electrons: boolean; cable: boolean; space: boolean; pattern: boolean; patternMesh: boolean; eShell: boolean }
 
 const TAU = Math.PI * 2, K = TAU, CABLE = { r1: 0.012, r2: 0.04 };
 
@@ -107,6 +107,22 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
   let fl = makeFl(Math.round(0.25 / DT)); // first the half-wave reference, for the scales below
   const eLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: C.e, transparent: true, opacity: 0.9 }));
   eLines.frustumCulled = false; scene.add(eLines);
+  // E shells: the field is the same all round the wire, so each E line lies on a surface of revolution (constant flux ψ).
+  // Sweeping each line half a turn behind the slice shows those surfaces; brighter orange where E is stronger.
+  const SH = 12; // steps in the half turn
+  const shellMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false });
+  const shell = new THREE.Mesh(new THREE.BufferGeometry(), shellMat); shell.frustumCulled = false; shell.visible = false; scene.add(shell);
+  let shellCap = 0, shPos = new Float32Array(0), shNor = new Float32Array(0), shCol = new Float32Array(0);
+  function shellAlloc(n: number) {
+    if (n <= shellCap) return; shellCap = Math.ceil(n * 1.5); const nv = shellCap * 2 * (SH + 1);
+    shPos = new Float32Array(nv * 3); shNor = new Float32Array(nv * 3); shCol = new Float32Array(nv * 3);
+    const idx = new Uint32Array(shellCap * SH * 6);
+    for (let g = 0, w = 0; g < shellCap; g++) { const b = g * 2 * (SH + 1); for (let m = 0; m < SH; m++) { const a0 = b + m * 2, a1 = a0 + 2; idx.set([a0, a0 + 1, a1, a1, a0 + 1, a1 + 1], w); w += 6; } }
+    const geo = new THREE.BufferGeometry(); geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    geo.setAttribute("position", new THREE.BufferAttribute(shPos, 3)); geo.setAttribute("normal", new THREE.BufferAttribute(shNor, 3)); geo.setAttribute("color", new THREE.BufferAttribute(shCol, 3));
+    shell.geometry.dispose(); shell.geometry = geo;
+  }
+  const eCol = new THREE.Color(C.e), eDim = new THREE.Color(C.e).multiplyScalar(0.25);
   const cone = new THREE.ConeGeometry(0.011, 0.03, 10); cone.translate(0, 0.015, 0);
   // anchor points for E arrowheads, as fractions of the grid width and of the height around the antenna
   const ANCH: [number, number][] = []; for (const r of [0.2, 0.5, 0.82]) for (const y of [-0.75, 0, 0.75]) ANCH.push([r, y]);
@@ -148,7 +164,7 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
   const above = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)];
   let ground = false;
   // ---- state ----
-  let t = 0, tPushed = -1e9, layers: Layers = { e: true, h: true, s: true, glow: true, charge: true, electrons: true, cable: true, space: true, pattern: false, patternMesh: false };
+  let t = 0, tPushed = -1e9, layers: Layers = { e: true, h: true, s: true, glow: true, charge: true, electrons: true, cable: true, space: true, pattern: false, patternMesh: false, eShell: false };
   let goal: { p: THREE.Vector3; at: THREE.Vector3 } | null = null, lens: Lens = "antenna";
   const levels: number[] = []; const NL = 8;
   let cellsI = new Float32Array(Math.round(0.25 / DT)), cellsQ = new Float32Array(cellsI.length);
@@ -158,12 +174,12 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
     while (tPushed + DT <= tt + 1e-9) { tPushed += DT; d.sample(tPushed, cellsI, cellsQ); fl.push(cellsI, cellsQ, tPushed); }
   }
   // reference scales from the settled, matched field, so that brightness and line counts mean the same everywhere
-  const refD = steadyDriver(0, 0, DT, VF); pushUntil(3, refD); let psiRef = 0, hRef = 0, sRef = 0;
+  const refD = steadyDriver(0, 0, DT, VF); pushUntil(3, refD); let psiRef = 0, hRef = 0, sRef = 0, eRef = 0;
   for (let k = 0; k < 8; k++) {
     fl.compute(3 - k / 16);
     for (let p = 0; p < fl.psi.length; p++) psiRef = Math.max(psiRef, Math.abs(fl.psi[p]) * (p % fl.nr > 6 ? 1 : 0));
     const ri = Math.round(0.28 / GRID.step), rj = Math.round((0 + GRID.yMax) / GRID.step); hRef = Math.max(hRef, Math.abs(fl.field(ri, rj).h));
-    const si = Math.round(0.6 / GRID.step), sj = rj, f = fl.field(si, sj); sRef = Math.max(sRef, Math.abs(f.ey * f.h));
+    const si = Math.round(0.6 / GRID.step), sj = rj, f = fl.field(si, sj); sRef = Math.max(sRef, Math.abs(f.ey * f.h)); eRef = Math.max(eRef, Math.hypot(f.er, f.ey));
   }
   for (let k = 1; k <= NL; k++) levels.push((psiRef * k) / (NL + 1), (-psiRef * k) / (NL + 1));
   tPushed = -1e9; fl.reset();
@@ -205,9 +221,30 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
     cable.scale.set(1, thick, thick); for (const a of arms) a.scale.set(armK, 1, armK);
     hs = cl(camD / 1.4, 0.22, 1.4); // arrowheads keep about the same size on screen however close the camera is
     // E lines and arrowheads
-    eLines.visible = eHeads.visible = layers.e && layers.space;
+    eLines.visible = eHeads.visible = layers.e && layers.space; shell.visible = layers.eShell && layers.space;
+    const segAll = (layers.e || layers.eShell) && layers.space ? fl.contours(levels) : [];
+    if (shell.visible) {
+      const seg = segAll, ns = seg.length / 5; shellAlloc(ns); let g = 0; const c = new THREE.Color();
+      for (let i = 0; i < ns; i++) {
+        const r0 = seg[i * 5], y0 = seg[i * 5 + 1], r1 = seg[i * 5 + 2], y1 = seg[i * 5 + 3];
+        if ((ground && (y0 < 0 || y1 < 0)) || Math.floor(seg[i * 5 + 4] / 2) % 3) continue; // every third E line gets a shell, so they don't stack into a wall
+        const f = fl.field(Math.round((r0 + r1) / 2 / GRID.step), Math.round(((y0 + y1) / 2 + GRID.yMax) / GRID.step));
+        c.copy(eDim).lerp(eCol, cl(Math.sqrt(Math.hypot(f.er, f.ey) / (eRef || 1)), 0, 1));
+        const dr = r1 - r0, dy = y1 - y0, b = g * 2 * (SH + 1);
+        for (let m = 0; m <= SH; m++) {
+          const ph = Math.PI + (m / SH) * Math.PI, cp = Math.cos(ph), sp = Math.sin(ph), v = (b + m * 2) * 3; // φ from π to 2π: the half behind the slice (z < 0)
+          // normal = tangent along the line × direction round the axis
+          const nx = -dy * cp, ny = dr, nz = -dy * sp, nl = Math.hypot(nx, ny, nz) || 1;
+          shPos.set([r0 * cp, y0, r0 * sp, r1 * cp, y1, r1 * sp], v);
+          shNor.set([nx / nl, ny / nl, nz / nl, nx / nl, ny / nl, nz / nl], v);
+          shCol.set([c.r, c.g, c.b, c.r, c.g, c.b], v);
+        }
+        g++;
+      }
+      const geo = shell.geometry; (["position", "normal", "color"] as const).forEach((k) => (geo.getAttribute(k).needsUpdate = true)); geo.setDrawRange(0, g * SH * 6);
+    }
     if (layers.e && layers.space) {
-      const seg = fl.contours(levels), ns = seg.length / 5, pos = new Float32Array(ns * 12);
+      const seg = segAll, ns = seg.length / 5, pos = new Float32Array(ns * 12);
       let o = 0;
       for (let i = 0; i < ns; i++) { const [r0, y0, r1, y1] = [seg[i * 5], seg[i * 5 + 1], seg[i * 5 + 2], seg[i * 5 + 3]]; if (ground && (y0 < 0 || y1 < 0)) continue; pos.set([r0, y0, 0, r1, y1, 0, -r0, y0, 0, -r1, y1, 0], o); o += 12; }
       eLines.geometry.setAttribute("position", new THREE.BufferAttribute(pos, 3)); eLines.geometry.setDrawRange(0, o / 3);

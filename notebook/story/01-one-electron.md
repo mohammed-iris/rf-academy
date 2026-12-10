@@ -39,10 +39,16 @@ sideways field is radiation, and the shell races outward at 299 792 458 metres p
    line, one wavelength apart. At 2.4 GHz that is 2.4 billion shakes a second and 12.5 cm between ripples. The
    ripple is strongest square to the shaking and zero along it, and power flows outward with it. Here the swing is
    magnified: a real electron in a Wi-Fi antenna moves less than an atom's width.
-4. **With its ion.** A wire is neutral: every electron that moves leaves a positive ion behind. Far away the
+4. **Never alone.** In a metal an electron is never on its own: each atom that lends one keeps a positive ion
+   close by. Watch an ion arrive from above and stop just beside the electron. Its lines run out from the + sign;
+   as it comes near, more and more of them bend round and end on the electron instead of going out to the
+   distance. Once the pair sits together, almost every line runs from the ion to the electron, and far away the
+   field nearly vanishes: the two charges cancel. (We slide the ion in quickly, so a faint ripple runs out as it
+   stops; a slow approach would leave none.)
+5. **With its ion.** A wire is neutral: every electron that moves leaves a positive ion behind. Far away the
    straight lines of the pair cancel, so most lines simply run from the ion to the electron. Only the ripples get
    away, and they close into loops that pinch off and travel outward.
-5. **Many electrons in a wire.** In an antenna, billions of electrons shake together, most at the middle, least at
+6. **Many electrons in a wire.** In an antenna, billions of electrons shake together, most at the middle, least at
    the ends, as in a half-wave dipole. Their loops add into one large pattern: strongest to the side, nothing along
    the wire. This is the antenna of chapter 2, built from single charges.
 
