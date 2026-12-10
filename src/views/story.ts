@@ -1,0 +1,99 @@
+// Radio home, story index and story chapters. Words live in notebook/story/*.md; this file only lays them out.
+import { marked } from "marked";
+import { electron, type Motion } from "../animations/electron";
+import { colour } from "../animations/common";
+import { vault } from "../notebook";
+import { linkify, type Entry } from "../vault";
+import { el, esc, loop, still } from "./format";
+
+const md = (text: string) => marked.parse(linkify(text ?? "", vault), { async: false }) as string;
+export const chapters = () => vault.entries.filter((e) => e.meta.level === "story").sort((a, b) => Number(a.meta.chapter) - Number(b.meta.chapter));
+const plain = (s: string) => (s ?? "").trim().replace(/\s+/g, " ");
+
+/** Section home: the opening question and three doors. */
+export function homeView(main: HTMLElement): () => void {
+  const ch = chapters(), page = el("div", "rc-page rc-home");
+  page.innerHTML = `
+  <section class="rc-hero">
+    <svg class="rc-ripples" viewBox="0 0 400 400" aria-hidden="true">${[40, 80, 125, 175].map((r, i) => `<circle cx="200" cy="200" r="${r}" style="animation-delay:${-i * 0.8}s"/>`).join("")}</svg>
+    <div class="rc-k hot">Radio communication</div>
+    <h1 class="rc-q">Right now, your phone is talking to a tower you cannot see. Through walls. At the speed of light.</h1>
+    <p class="rc-how">How?</p>
+    <div class="rc-cta"><a class="rc-btn hot" href="#story/1">Begin the story</a><a class="rc-btn" href="#bench">Open the bench</a></div>
+  </section>
+  <section class="rc-doors">
+    <a class="rc-door" href="#story"><span class="rc-k">Story</span><b>From one electron to a radio link</b><span>${ch.length} chapters, each starting from a question. Every idea is built from the one before.</span></a>
+    <a class="rc-door" href="#spectrum"><span class="rc-k">Atlas</span><b>The radio spectrum, zoomable</b><span>Bands, services, hardware and concepts, each with notes, real values and references.</span></a>
+    <a class="rc-door" href="#bench"><span class="rc-k">Bench</span><b>Build a link and test it</b><span>Signal, feed line, antenna and path. Start from Wi-Fi, FM radio or AM and change anything.</span></a>
+  </section>
+  <section class="rc-road"><div><span class="rc-k">Roadmap</span><b>RF engineer, step by step</b><span>Ten modules from decibels to radar, with progress saved in your browser.</span></div><a class="rc-btn" href="./mockups/roadmap.html">Open roadmap</a></section>`;
+  main.replaceChildren(page);
+  return () => {};
+}
+
+/** All chapters, in order. */
+export function storyIndex(main: HTMLElement): () => void {
+  const page = el("div", "rc-page rc-index");
+  page.innerHTML = `<div class="rc-k hot">Story</div><h1 class="rc-title">From one electron to a radio link</h1>
+    <p class="rc-lede">A guided path from first principles. Each chapter starts with a question and adds one idea.</p>
+    <ol class="rc-chapters">${chapters().map((e) => { const ready = e.meta.status !== "planned";
+      return `<li><a href="#story/${e.meta.chapter}" class="${ready ? "" : "planned"}"><span class="rc-num">${e.meta.chapter}</span><span><b>${esc(e.title)}</b><span>${esc(plain(e.sections.Question))}</span></span><small>${ready ? "Read" : "Coming soon"}</small></a></li>`; }).join("")}</ol>`;
+  main.replaceChildren(page);
+  return () => {};
+}
+
+/** One chapter: question, narration, animation with one "try this" control, takeaway, notes and the way on. */
+export function chapterView(main: HTMLElement, n: number): () => void {
+  const all = chapters(), e = all.find((x) => Number(x.meta.chapter) === n);
+  if (!e) return storyIndex(main);
+  const next = all.find((x) => Number(x.meta.chapter) === n + 1), S = e.sections;
+  const progress = `<div class="rc-progress" aria-label="Chapter ${n} of ${all.length}">${all.map((x) => `<a href="#story/${x.meta.chapter}" class="${Number(x.meta.chapter) === n ? "now" : Number(x.meta.chapter) < n ? "done" : ""}" aria-label="Chapter ${x.meta.chapter}"></a>`).join("")}</div>`;
+  const page = el("article", "rc-page rc-chapter");
+  const planned = e.meta.status === "planned";
+  page.innerHTML = `${progress}
+    <div class="rc-k hot">Chapter ${n} · ${esc(e.title)}</div>
+    <h1 class="rc-q">${esc(plain(S.Question))}</h1>
+    ${planned ? `<p class="rc-lede">This chapter is still being written. Until then, explore it here:</p><p><a class="rc-btn hot" href="${esc(String(e.meta.see ?? "#bench"))}">Explore now</a></p>` : `
+    <div class="rc-grid"><div class="rc-nar">${md(S.Opening)}</div>${notes(e, "The number")}</div>
+    ${e.meta.animation === "electron" ? electronFigure() : ""}
+    <div class="rc-grid"><div class="rc-nar">${md(S.After)}<div class="rc-take"><span class="rc-k hot">Takeaway</span>${md(S.Takeaway)}</div></div>
+      <aside class="rc-notes"><span class="rc-k">Go deeper</span><div class="rc-chips">${e.links.map((l) => { const t = vault.resolve(l); return t ? `<a class="chip" href="#${esc(t.id)}">${esc(t.title)}</a>` : `<span class="chip na" title="Atlas entry not written yet">${esc(l.replace(/\[\[|\]\]/g, ""))}</span>`; }).join("")}</div>
+      ${S.References ? `<span class="rc-k">References</span><div class="rc-refs">${md(S.References)}</div>` : ""}</aside></div>`}
+    <nav class="rc-next">${next ? `<a href="#story/${n + 1}"><span class="rc-k">Next · Chapter ${n + 1}</span><b>${esc(next.title)}</b></a>` : `<a href="#bench"><span class="rc-k">The end of the story</span><b>Open the bench</b></a>`}
+      <a href="#story" class="rc-all"><span class="rc-k">Story</span><b>All chapters</b></a></nav>`;
+  main.replaceChildren(page);
+  main.scrollTop = 0;
+  if (planned || e.meta.animation !== "electron") return () => {};
+  return mountElectron(page);
+}
+
+function notes(e: Entry, key: string) {
+  return e.sections[key] ? `<aside class="rc-notes"><span class="rc-k">${esc(key)}</span><div class="rc-num-note">${md(e.sections[key])}</div></aside>` : "<aside></aside>";
+}
+
+function electronFigure() {
+  return `<figure class="rc-fig"><div class="rc-stage"><canvas aria-label="Perspective view of one electron and its field lines. Drag to turn."></canvas>
+    <div class="rc-cap">field lines · <span class="hot">a change of motion sends a shell of bent lines outward at c</span></div></div>
+    <div class="rc-try"><span class="rc-k hot">Try this</span>
+      <button class="rc-btn" data-m="shake" aria-pressed="true">One sharp shake</button><button class="rc-btn" data-m="glide">Steady glide</button><button class="rc-btn" data-m="wiggle">Keep shaking</button>
+      <label class="rc-rate">Shake rate <input type="range" min="0.2" max="1.5" step="0.05" value="0.6"><output>0.60 per second</output></label>
+      <button class="rc-btn" data-v="plane" aria-pressed="true">One plane only</button><button class="rc-btn" data-v="side" aria-pressed="false">Side view</button>
+      <p class="rc-real">Slowed down. Your 2.4 GHz Wi-Fi antenna does this 2.4 billion times a second; an FM station at 100 MHz, 100 million times.</p></div></figure>`;
+}
+
+function mountElectron(page: HTMLElement) {
+  const cv = page.querySelector<HTMLCanvasElement>(".rc-stage canvas")!, anim = electron(cv, colour(cv));
+  const rate = page.querySelector<HTMLInputElement>(".rc-rate input")!, out = page.querySelector<HTMLOutputElement>(".rc-rate output")!;
+  page.querySelectorAll<HTMLButtonElement>("[data-m]").forEach((b) => b.addEventListener("click", () => {
+    anim.set(b.dataset.m as Motion); page.querySelectorAll("[data-m]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  }));
+  rate.addEventListener("input", () => { anim.setRate(Number(rate.value)); anim.set("wiggle"); out.textContent = `${Number(rate.value).toFixed(2)} per second`;
+    page.querySelectorAll("[data-m]").forEach((x) => x.setAttribute("aria-pressed", String((x as HTMLElement).dataset.m === "wiggle"))); });
+  page.querySelectorAll<HTMLButtonElement>("[data-v]").forEach((b) => b.addEventListener("click", () => {
+    const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(on));
+    if (b.dataset.v === "plane") anim.setPlane(on); else anim.side(on);
+  }));
+  if (still.matches) { anim.tick(1.3, false); return () => anim.destroy(); }
+  const stop = loop((dt) => anim.tick(dt, true));
+  return () => { stop(); anim.destroy(); };
+}
