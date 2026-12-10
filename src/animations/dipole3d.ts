@@ -99,6 +99,11 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
     }
     eArcs.geometry.attributes.position.needsUpdate = true; eArcs.geometry.computeBoundingSphere(); arcArm = arm;
   }
+  // computed field lines handed in from outside (switch-on figure): plain segments with a colour per vertex
+  let ovPos = new Float32Array(3 * 4096), ovCol = new Float32Array(3 * 4096), overlayOn = false;
+  const overlay = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false }));
+  overlay.geometry.setAttribute("position", new THREE.BufferAttribute(ovPos, 3)); overlay.geometry.setAttribute("color", new THREE.BufferAttribute(ovCol, 3));
+  overlay.geometry.setDrawRange(0, 0); overlay.frustumCulled = false; overlay.renderOrder = 3; scene.add(overlay);
   // magnetic rings around the arms, shown when a simulation drives the scene: brightness follows the current there
   const armRings: THREE.Mesh[] = [];
   for (const s of [1, -1]) for (let k = 0; k < 10; k++) {
@@ -226,8 +231,8 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
       const u = r.userData.u * arm; r.position.set(0, r.userData.s * u, 0); r.scale.setScalar(armK);
       (r.material as THREE.MeshBasicMaterial).opacity = 0.08 + 0.85 * Math.min(1, Math.abs(D.ant(u).i));
     }
-    eArcs.visible = !!D && show.cable;
-    if (D && show.cable) {
+    eArcs.visible = !!D && show.cable && !overlayOn; overlay.visible = overlayOn && show.cable;
+    if (D && show.cable && !overlayOn) {
       if (arcArm !== arm) buildArcs();
       let o = 0;
       for (const uf of ARC_U) {
@@ -332,6 +337,18 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
     /** E along the +x ray at distance r (far-field shape, for the graph overlay). */
     /** Let a simulation drive the scene, or null to go back to the steady-state formulas. */
     setDrive(d: Drive | null) { drive = d; },
+    /** Draw field lines computed outside: segments (x, y, z pairs) and a sign per segment (+1 bright, −1 dimmer). Null to remove. */
+    setOverlay(segs: Float32Array | null, signs?: Int8Array) {
+      overlayOn = !!segs; if (!segs) { overlay.geometry.setDrawRange(0, 0); return; }
+      const nv = segs.length / 3;
+      if (segs.length > ovPos.length) {
+        ovPos = new Float32Array(segs.length * 2); ovCol = new Float32Array(segs.length * 2);
+        overlay.geometry.setAttribute("position", new THREE.BufferAttribute(ovPos, 3)); overlay.geometry.setAttribute("color", new THREE.BufferAttribute(ovCol, 3));
+      }
+      ovPos.set(segs);
+      for (let v = 0; v < nv; v++) { const sg = signs ? signs[v >> 1] : 1, k = sg > 0 ? 1 : 0.55; ovCol[v * 3] = E.r * k; ovCol[v * 3 + 1] = E.g * k; ovCol[v * 3 + 2] = E.b * k; }
+      overlay.geometry.attributes.position.needsUpdate = true; overlay.geometry.attributes.color.needsUpdate = true; overlay.geometry.setDrawRange(0, nv);
+    },
     /** Point at something in the scene with a bubble, or null to remove it. */
     setCallout(text: string | null, at?: () => THREE.Vector3) { callAt = text && at ? at : null; call.querySelector("b")!.textContent = text ?? ""; },
     /** Glide the camera to a position, looking at a point (scene units). */
