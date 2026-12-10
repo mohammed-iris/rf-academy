@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Standing waves and VSWR</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+ /* layout: sticky monitor (stats + pipe + voltage plot) beside a control column; one dark instrument palette */
+ --bg:#0b1220; --panel:#121a2c; --panel2:#19243d; --line:#27344f; --ink:#e8edf8; --mute:#93a2bf;
+ --fwd:#35d0ba; --ref:#ff8a4c; --pos:#4f8dff; --neg:#ff5fa2; --good:#3ddc97; --warn:#ffd166; --mid:#ff9f43; --bad:#ff5d5d;
+ --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace; --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+ color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5}
+*{box-sizing:border-box}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1120px;margin:0 auto;padding:16px}
+h1{font-size:24px;line-height:1.2;margin:0 0 4px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 14px;max-width:64ch}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.monitor{position:sticky;top:8px;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
+.stats{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;margin-bottom:8px}
+.tile{background:var(--panel2);border-radius:8px;padding:7px 10px;min-width:0}
+.tile .k{font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
+.tile .v{font-family:var(--mono);font-size:26px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile .s{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cvbox{width:100%;border-radius:8px;overflow:hidden;background:#0d1526}
+canvas{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 2px 0;font-size:11px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.sw{display:inline-block;width:14px;height:3px;border-radius:2px}
+.sw.dash{height:0;border-top:2px dashed #c7d2fe;background:none}
+.cap{font-size:11.5px;color:var(--mute);margin:6px 2px 0;font-family:var(--mono)}
+@media (max-width:860px){
+ .layout{grid-template-columns:1fr}
+ .monitor{top:0;margin:0 -8px;border-radius:0 0 12px 12px;box-shadow:0 8px 18px rgba(0,0,0,.45);padding:8px}
+ .tile .v{font-size:20px}.tile{padding:5px 8px}.cap{display:none}
+ h1{font-size:21px}
+}
+</style>
+<main class="wrap">
+ <header>
+  <h1>Standing waves and VSWR</h1>
+  <p class="sub">A feed line drawn as a pipe. Change the antenna impedance and watch the reflected wave freeze the ripples into a standing pattern.</p>
+ </header>
+
+ <div class="layout">
+  <section class="monitor" aria-label="Animation">
+   <div class="stats">
+    <div class="tile"><div class="k">VSWR</div><div class="v" id="vswr">1.00 : 1</div><div class="s" id="vverdict">Matched</div></div>
+    <div class="tile"><div class="k">Return loss</div><div class="v" id="rl">∞ dB</div><div class="s">higher is better</div></div>
+    <div class="tile"><div class="k">To antenna</div><div class="v" id="pdel">100%</div><div class="s" id="prefl">0% reflected</div></div>
+   </div>
+   <div id="cvbox"><canvas id="cv" role="img" aria-label="Transmission line animation"></canvas></div>
+   <div class="legend">
+    <span><i class="sw" style="background:var(--fwd)"></i>forward wave</span>
+    <span><i class="sw" style="background:var(--ref)"></i>reflected wave</span>
+    <span><i class="sw" style="background:#fff"></i>total voltage</span>
+    <span><i class="sw dash"></i>envelope</span>
+    <span><i class="sw" style="background:linear-gradient(90deg,var(--pos),var(--neg))"></i>pipe: + / − voltage</span>
+    <span>▲ voltage node</span>
+   </div>
+   <div class="cap" id="caption"></div>
+  </section>
+
+  <div class="controls">
+   <style>
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+    .panel h2{font-size:11.5px;margin:0 0 10px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+    .say{font-size:14px;line-height:1.5;margin:0}
+    .say b{color:var(--ink)}
+    .ctl{margin-bottom:10px}
+    .ctl-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px}
+    .ctl-h label{font-size:13px}
+    .unit{display:flex;align-items:center;gap:6px;font-family:var(--mono);color:var(--mute);font-size:13px}
+    input[type=text]{width:92px;text-align:right;font-family:var(--mono)}
+    select,input[type=text]{font-size:14px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
+    select{width:100%}
+    select:focus-visible,input[type=text]:focus-visible,button:focus-visible{outline:2px solid var(--pos);outline-offset:2px}
+    input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;display:block}
+    input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--line);border-radius:2px}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--ink);border:3px solid var(--pos);margin-top:-9px}
+    input[type=range]::-moz-range-track{height:4px;background:var(--line);border-radius:2px}
+    input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid var(--pos)}
+    input[type=range]:focus-visible{outline:2px solid var(--pos);outline-offset:2px;border-radius:6px}
+    .ticks{position:relative;height:16px;font-size:10px;color:var(--mute);font-family:var(--mono);margin:0 11px}
+    .ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+    .ticks .z{color:var(--pos)}
+    .chips{display:flex;flex-wrap:wrap;gap:6px}
+    .chip{font:inherit;font-size:12.5px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 10px;cursor:pointer;min-height:34px}
+    .chip small{color:var(--mute);font-family:var(--mono);margin-left:5px;font-size:11px}
+    .chip[aria-pressed=true]{border-color:var(--pos);background:#1b2c52}
+    .pdesc{font-size:13px;color:var(--mute);margin:10px 0 0}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .two label{display:block;font-size:12px;color:var(--mute);margin-bottom:3px}
+    .btn{font:inherit;font-size:14px;background:var(--pos);color:#06101f;border:0;border-radius:8px;padding:8px 14px;min-height:38px;font-weight:600;cursor:pointer}
+    .btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+    .play{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+    .play .ctl{flex:1;margin:0}
+    .checks{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
+    .checks label{display:inline-flex;align-items:center;gap:6px;min-height:30px}
+    .checks input{width:18px;height:18px;accent-color:var(--pos)}
+    .gamma{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+    .gamma p{margin:0;font-size:12.5px;color:var(--mute)}
+    .gamma .big{font-family:var(--mono);font-size:18px;color:var(--ink);margin-bottom:4px;font-variant-numeric:tabular-nums}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .cell{background:var(--panel2);border-radius:8px;padding:6px 10px;min-width:0}
+    .cell .k{font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+    .cell .v{font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+   </style>
+
+   <section class="panel" aria-live="polite">
+    <h2>What you are seeing</h2>
+    <p class="say" id="say"></p>
+   </section>
+
+   <section class="panel">
+    <h2>Antenna impedance, Z<sub>L</sub> = R + jX</h2>
+    <div class="ctl">
+     <div class="ctl-h"><label for="rS">Resistance R</label><span class="unit"><input id="rT" type="text" inputmode="decimal" autocomplete="off" aria-label="Resistance in ohms"> Ω</span></div>
+     <input id="rS" type="range" min="0" max="1000" step="1">
+     <div class="ticks" aria-hidden="true"><span style="left:0">short</span><span style="left:20%">1</span><span style="left:40%">10</span><span id="z0tick" class="z">50</span><span style="left:60%">100</span><span style="left:80%">1k</span><span style="left:100%">open</span></div>
+    </div>
+    <div class="ctl">
+     <div class="ctl-h"><label for="xS">Reactance X</label><span class="unit">j<input id="xT" type="text" inputmode="decimal" autocomplete="off" aria-label="Reactance in ohms"> Ω</span></div>
+     <input id="xS" type="range" min="-200" max="200" step="1">
+     <div class="ticks" aria-hidden="true"><span style="left:0">−200 (capacitive)</span><span style="left:50%">0</span><span style="left:100%">(inductive) +200</span></div>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Typical antennas and faults"></div>
+    <p class="pdesc" id="pdesc"></p>
+   </section>
+
+   <section class="panel">
+    <h2>Feed line</h2>
+    <div class="two">
+     <div><label for="cableS">Cable</label>
+      <select id="cableS">
+       <option value="rg58">RG-58 · 50 Ω · VF 0.66</option>
+       <option value="lmr400">LMR-400 · 50 Ω · VF 0.85</option>
+       <option value="rg6">RG-6 · 75 Ω · VF 0.83</option>
+      </select></div>
+     <div><label for="fS">Frequency</label>
+      <select id="fS">
+       <option value="145e6">145 MHz (2 m ham)</option>
+       <option value="433e6" selected>433 MHz (ISM)</option>
+       <option value="2.4e9">2.4 GHz (Wi-Fi)</option>
+       <option value="5.8e9">5.8 GHz (Wi-Fi)</option>
+      </select></div>
+    </div>
+   </section>
+
+   <section class="panel">
+    <h2>Playback</h2>
+    <div class="play">
+     <button class="btn" id="play" type="button">Pause</button>
+     <div class="ctl"><div class="ctl-h"><label for="spS">Slow-motion speed</label></div><input id="spS" type="range" min="0.05" max="1.2" step="0.05" value="0.4"></div>
+    </div>
+    <div class="checks">
+     <label><input id="cF" type="checkbox" checked> forward curve</label>
+     <label><input id="cR" type="checkbox" checked> reflected curve</label>
+    </div>
+   </section>
+
+   <section class="panel">
+    <h2>Readouts</h2>
+    <div class="gamma">
+     <canvas id="gc" role="img" aria-label="Reflection coefficient on the complex plane"></canvas>
+     <div><div class="big" id="gam">0.000 ∠ 0°</div><p>Reflection coefficient Γ. Distance from the center is |Γ|; the center is a perfect match.</p></div>
+    </div>
+    <div class="grid2">
+     <div class="cell"><div class="k">Mismatch loss</div><div class="v" id="ml"></div></div>
+     <div class="cell"><div class="k">Reflected power</div><div class="v" id="rp"></div></div>
+     <div class="cell"><div class="k">V max / V min</div><div class="v" id="vm"></div></div>
+     <div class="cell"><div class="k">First node from antenna</div><div class="v" id="fn"></div></div>
+     <div class="cell"><div class="k">Wavelength in cable</div><div class="v" id="lam"></div></div>
+     <div class="cell"><div class="k">Node spacing, λ/2</div><div class="v" id="ns"></div></div>
+    </div>
+   </section>
+  </div>
+ </div>
+
+ <style>
+  .notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:4px}
+  .note{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .note h3{margin:0 0 6px;font-size:15px;font-weight:600}
+  .note p{margin:0;color:var(--mute);font-size:14px;max-width:62ch}
+  .note code{font-family:var(--mono);color:var(--ink);font-size:13px}
+  .fine{color:var(--mute);font-size:12.5px;margin:14px 2px 0;max-width:80ch}
+  @media (max-width:860px){.notes{grid-template-columns:1fr}}
+ </style>
+ <section class="notes" aria-label="How it works">
+  <div class="note"><h3>Reflection</h3><p>Where the cable meets the antenna, any gap between Z<sub>L</sub> and Z₀ sends part of the wave back. <code>Γ = (Z<sub>L</sub> − Z₀) / (Z<sub>L</sub> + Z₀)</code>. An open end gives +1, a short gives −1.</p></div>
+  <div class="note"><h3>Standing wave</h3><p>Forward and reflected waves move in opposite directions at the same speed. Where they meet in phase the voltage adds (antinode). Where they meet out of phase it cancels (node). Nodes sit every half wavelength and never move.</p></div>
+  <div class="note"><h3>VSWR</h3><p><code>VSWR = (1 + |Γ|) / (1 − |Γ|) = V<sub>max</sub> / V<sub>min</sub></code>. The waves never stop. At |Γ| = 1 they cancel exactly at fixed nodes, so the ripples stop travelling and no net power reaches the antenna.</p></div>
+ </section>
+ <p class="fine">Model assumptions: lossless line, transmitter matched to Z₀ so the reflected wave is absorbed at the source and does not bounce again, voltages shown relative to the forward wave. Real cable loss would shrink the reflected wave on its way back. Wave motion is slowed to a few cycles per second.</p>
+</main>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
+var TAU=Math.PI*2, C0=299792458;
+var CABLES={rg58:{n:'RG-58',z0:50,vf:0.66},lmr400:{n:'LMR-400',z0:50,vf:0.85},rg6:{n:'RG-6',z0:75,vf:0.83}};
+var PRESETS=[
+ {id:'match',name:'Matched',z:'= Z₀',R:null,X:0,desc:'Load equals the cable Z₀. Nothing reflects: the wave runs straight into the antenna and is radiated.'},
+ {id:'dipole',name:'Half-wave dipole',z:'73 Ω',R:73,X:0,desc:'A resonant half-wave dipole in free space presents about 73 Ω. On 50 Ω coax that is a mild mismatch, VSWR near 1.5.'},
+ {id:'ground',name:'λ/4 vertical',z:'36 Ω',R:36,X:0,desc:'A quarter-wave vertical with flat radials presents about 36 Ω. Sloping the radials downward raises it toward 50 Ω.'},
+ {id:'yagi',name:'3-element Yagi',z:'22 Ω',R:22,X:0,desc:'The parasitic elements pull a Yagi feed resistance down, often into the 20 to 25 Ω range, so beams usually need a matching section.'},
+ {id:'folded',name:'Folded dipole',z:'292 Ω',R:292,X:0,desc:'A folded dipole is about four times a plain dipole, near 292 Ω. It suits 300 Ω twin-lead, or 50 Ω coax through a 4:1 balun.'},
+ {id:'long',name:'Cut too long',z:'50+j50',R:50,X:50,desc:'The resistance is right but the antenna is a little long, so it looks inductive. On 50 Ω coax, that reactance alone gives VSWR 2.6.'},
+ {id:'short',name:'Cut too short',z:'50−j50',R:50,X:-50,desc:'Slightly short, so it looks capacitive. Same VSWR as the long case, but the reflection has the opposite phase, so the nodes shift along the line.'},
+ {id:'open',name:'Open end',z:'∞',R:1e9,X:0,desc:'Cable disconnected or a broken element. All power reflects with the same polarity, so a voltage maximum sits at the end and the first node is a quarter wavelength back.'},
+ {id:'shortc',name:'Short circuit',z:'0 Ω',R:0,X:0,desc:'A shorted connector. All power reflects inverted, so a voltage node sits right at the end.'}
+];
+var reduce=false;try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+var S={R:22,X:0,cable:'rg58',f:433e6,run:!reduce,speed:0.4,showF:true,showR:true,preset:'yagi',phase:0};
+var K={m:0,phi:0,gr:0,gi:0,col:'#3ddc97'};
+var G={W:0};
+var cv=$('cv'),ctx=cv.getContext('2d'),box=$('cvbox'),gc=$('gc'),gx=gc.getContext('2d');
+
+function fmtR(r){if(r>=1e6)return '∞';if(r===0)return '0';return r<100?String(+r.toFixed(1)):String(Math.round(r));}
+function fmtLen(m){return m>=1?m.toFixed(2)+' m':m>=0.01?(m*100).toFixed(1)+' cm':(m*1000).toFixed(1)+' mm';}
+function pToR(p){
+ if(p<=0)return 0; if(p>=1000)return 1e9;
+ var r=Number((0.1*Math.pow(10,5*p/1000)).toPrecision(3)),z0=CABLES[S.cable].z0;
+ if(Math.abs(r-z0)/z0<0.012)r=z0; return r;
+}
+function rToP(r){if(r>=1e6)return 1000;if(r<=0)return 0;return clamp(Math.round(1000*Math.log(r/0.1)/Math.LN10/5),1,999);}
+function pct(x){return x<10?x.toFixed(1):x.toFixed(0);}
+
+/* ---------- physics ---------- */
+function calc(){
+ var cab=CABLES[S.cable],z0=cab.z0,R=S.R,X=S.X;
+ var nr=R-z0,dr=R+z0,den=dr*dr+X*X;
+ var gr=(nr*dr+X*X)/den,gi=(X*dr-nr*X)/den;
+ var m=Math.min(1,Math.hypot(gr,gi)),phi=Math.atan2(gi,gr);
+ var vswr=(1+m)/(1-m);
+ var lam=C0*cab.vf/S.f;
+ var dmin=((phi+Math.PI)/(4*Math.PI)*lam)%(lam/2);
+ var col=vswr<1.5?'#3ddc97':vswr<2?'#ffd166':vswr<3?'#ff9f43':'#ff5d5d';
+ K={m:m,phi:phi,gr:gr,gi:gi,vswr:vswr,lam:lam,dmin:dmin,z0:z0,col:col,cab:cab};
+}
+
+/* ---------- DOM ---------- */
+function syncInputs(){
+ $('rS').value=rToP(S.R);
+ $('xS').value=clamp(S.X,-200,200);
+ $('rT').value=fmtR(S.R);
+ $('xT').value=(S.X>0?'+':'')+S.X;
+}
+function update(){
+ calc();
+ var m=K.m,v=K.vswr,z0=K.z0;
+ var vt=(!isFinite(v)||v>=1000)?'∞':v<10?v.toFixed(2):v.toFixed(1);
+ $('vswr').textContent=vt+' : 1'; $('vswr').style.color=K.col;
+ $('vverdict').textContent=v<1.1?'Matched':v<1.5?'Good':v<2?'Acceptable':v<3?'Poor':'Bad: many transmitters cut power';
+ var rl=m<1e-4?'∞ dB':(-20*Math.log(m)/Math.LN10).toFixed(1)+' dB';
+ $('rl').textContent=rl;
+ var pr=m*m*100,pd=100-pr;
+ $('pdel').textContent=(pd>=99.95?'100':pd<10?pd.toFixed(1):pd.toFixed(0))+'%';
+ $('prefl').textContent=pct(pr)+'% reflected';
+ $('gam').textContent=m.toFixed(3)+' ∠ '+(K.phi*180/Math.PI).toFixed(0)+'°';
+ $('ml').textContent=m>=0.99999?'∞ dB':(-10*Math.log(1-m*m)/Math.LN10).toFixed(2)+' dB';
+ $('rp').textContent=pct(pr)+'%';
+ $('vm').textContent=(1+m).toFixed(2)+' / '+(1-m).toFixed(2);
+ $('fn').textContent=m<0.02?'none (flat)':fmtLen(K.dmin);
+ $('lam').textContent=fmtLen(K.lam);
+ $('ns').textContent=fmtLen(K.lam/2);
+ $('caption').textContent=K.cab.n+' · '+z0+' Ω · '+(S.f>=1e9?(S.f/1e9)+' GHz':(S.f/1e6)+' MHz')+' · pipe shows 3 λ = '+fmtLen(K.lam*3);
+ $('z0tick').style.left=(rToP(z0)/10)+'%'; $('z0tick').textContent=z0;
+ var say;
+ if(m<0.02)say='<b>Matched.</b> Only the forward wave exists, so the ripples run steadily toward the antenna and every watt is radiated. The envelope is flat.';
+ else if(m<0.2)say='<b>Small mismatch.</b> '+pct(pr)+'% of the power bounces back. The reflected wave is weak, so the pattern still travels, with a slight ripple in the envelope.';
+ else if(m<0.5)say='<b>Mixed wave.</b> '+pct(pr)+'% reflected. Nodes appear but never reach zero, so part of the pattern still travels while part stands still.';
+ else if(m<0.95)say='<b>Mostly standing.</b> '+pct(pr)+'% reflected. Deep nodes sit fixed every half wavelength and the antinodes just pulse up and down. Only the '+pct(pd)+'% that is not reflected still travels.';
+ else say='<b>Standing wave.</b> Forward and reflected waves are about equal, so the nodes are frozen in place and drop to near zero. The pattern only pulses, and almost no net power reaches the antenna.';
+ $('say').innerHTML=say;
+ var chips=document.querySelectorAll('.chip');
+ for(var i=0;i<chips.length;i++)chips[i].setAttribute('aria-pressed',String(chips[i].dataset.id===S.preset));
+ var pz='Z₀ '+z0+' Ω';
+ var cur=null;for(i=0;i<PRESETS.length;i++)if(PRESETS[i].id===S.preset)cur=PRESETS[i];
+ $('pdesc').textContent=cur?cur.desc:'Custom load '+fmtR(S.R)+(S.X<0?' − j':' + j')+Math.abs(S.X)+' Ω on a '+z0+' Ω line. The further it sits from '+z0+' Ω, the more power reflects.';
+ cv.setAttribute('aria-label','Transmission line animation. VSWR '+vt+' to 1, '+pct(pr)+' percent of power reflected.');
+ drawGamma();
+}
+
+/* ---------- canvas helpers ---------- */
+function txt(s,x,y,col,align,size){
+ ctx.font='500 '+(size||10)+'px "IBM Plex Mono",ui-monospace,monospace';
+ ctx.textAlign=align||'left';ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle='#0d1526';
+ ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y);
+}
+function arrow(xa,xb,y,col,al){
+ ctx.globalAlpha=al;ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(xa,y);ctx.lineTo(xb,y);ctx.stroke();
+ var d=xb>xa?1:-1;
+ ctx.beginPath();ctx.moveTo(xb,y);ctx.lineTo(xb-6*d,y-4);ctx.lineTo(xb-6*d,y+4);ctx.closePath();ctx.fill();
+ ctx.globalAlpha=1;
+}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+
+function resize(){
+ var w=Math.floor(box.clientWidth);if(!w)return;
+ var dpr=Math.min(window.devicePixelRatio||1,2.5);
+ var sceneH=clamp(Math.round(w*0.19),108,150),plotH=clamp(Math.round(w*0.27),132,240),H=sceneH+plotH;
+ cv.width=Math.round(w*dpr);cv.height=Math.round(H*dpr);cv.style.width=w+'px';cv.style.height=H+'px';
+ var gW=clamp(w*0.09,40,64),aW=clamp(w*0.13,54,96);
+ G={W:w,H:H,dpr:dpr,sceneH:sceneH,plotH:plotH,gW:gW,aW:aW,x0:gW+6,x1:w-aW,L:w-aW-gW-6,yc:sceneH*0.5,ph:clamp(sceneH*0.2,21,30)};
+}
+
+/* ---------- main drawing ---------- */
+var NW=3; /* wavelengths shown */
+function draw(){
+ if(!G.W)return;
+ var W=G.W,H=G.H,x0=G.x0,x1=G.x1,L=G.L,yc=G.yc,ph=G.ph,sceneH=G.sceneH,gW=G.gW,aW=G.aW;
+ var th=S.phase,m=K.m,phi=K.phi,i,x,dl,b;
+ ctx.setTransform(G.dpr,0,0,G.dpr,0,0);
+ ctx.clearRect(0,0,W,H);
+ var yin0=yc-ph,yin1=yc+ph,wt=6;
+
+ /* pipe interior: total voltage as colour */
+ ctx.fillStyle='#0a1222';ctx.fillRect(x0,yin0,L,yin1-yin0);
+ for(x=x0;x<x1;x+=2){
+  dl=(x1-x-1)/L*NW;b=TAU*dl;
+  var v=Math.cos(th+b)+m*Math.cos(th-b+phi);
+  var a=Math.pow(Math.min(1,Math.abs(v)/2),0.8)*0.95;
+  ctx.fillStyle=v>=0?'rgba(79,141,255,'+a+')':'rgba(255,95,162,'+a+')';
+  ctx.fillRect(x,yin0,2.6,yin1-yin0);
+ }
+ var fall=ctx.createLinearGradient(0,yin0,0,yin1);
+ fall.addColorStop(0,'rgba(10,18,34,.62)');fall.addColorStop(0.5,'rgba(10,18,34,0)');fall.addColorStop(1,'rgba(10,18,34,.62)');
+ ctx.fillStyle=fall;ctx.fillRect(x0,yin0,L,yin1-yin0);
+
+ /* shield walls */
+ var wg=ctx.createLinearGradient(0,yin0-wt,0,yin0);wg.addColorStop(0,'#8795b5');wg.addColorStop(1,'#3a4666');
+ ctx.fillStyle=wg;ctx.fillRect(x0,yin0-wt,L,wt);
+ var wg2=ctx.createLinearGradient(0,yin1,0,yin1+wt);wg2.addColorStop(0,'#3a4666');wg2.addColorStop(1,'#8795b5');
+ ctx.fillStyle=wg2;ctx.fillRect(x0,yin1,L,wt);
+ ctx.fillStyle='#5d6b8d';
+ ctx.fillRect(x0-6,yin0-wt-4,6,2*ph+2*wt+8);ctx.fillRect(x1,yin0-wt-4,6,2*ph+2*wt+8);
+
+ /* centre conductor */
+ var xf=x1+aW*0.42;
+ ctx.strokeStyle='#e0a96d';ctx.lineWidth=3;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(gW,yc);ctx.lineTo(xf,yc);ctx.stroke();ctx.lineCap='butt';
+
+ /* generator */
+ ctx.fillStyle='#19243d';ctx.strokeStyle='#27344f';ctx.lineWidth=1.5;
+ rr(3,yin0-wt-4,gW-3,2*ph+2*wt+8,7);ctx.fill();ctx.stroke();
+ ctx.strokeStyle='#35d0ba';ctx.lineWidth=2;ctx.beginPath();
+ var sw=gW*0.55,sx=3+(gW-3-sw)/2;
+ for(i=0;i<=24;i++){var px=sx+sw*i/24,py=yc-8*Math.sin(TAU*1.5*i/24-th);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
+ ctx.stroke();
+ txt('TX',3+(gW-3)/2,yin1+wt+18,'#93a2bf','center',10);
+
+ /* antenna: vertical dipole */
+ var e=clamp(sceneH*0.3,30,44);
+ ctx.strokeStyle='#c9d4ee';ctx.lineWidth=3.5;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(xf,yc-5);ctx.lineTo(xf,yc-5-e);ctx.moveTo(xf,yc+5);ctx.lineTo(xf,yc+5+e);ctx.stroke();ctx.lineCap='butt';
+ ctx.fillStyle='#e0a96d';ctx.beginPath();ctx.arc(xf,yc,3.5,0,TAU);ctx.fill();
+ txt('ZL',xf,yc+5+e+12,'#93a2bf','center',10);
+ var pdel=1-m*m,frac0=(th/TAU)%1;
+ for(i=0;i<3;i++){
+  var f=(frac0+i/3)%1,r=8+f*(aW*0.55);
+  ctx.strokeStyle='rgba(53,208,186,'+((1-f)*pdel*0.95)+')';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(xf,yc,r,-0.9,0.9);ctx.stroke();
+ }
+
+ /* power arrows */
+ var ay=yin0-wt-11,wide=L>420,xa=x0+8,xr=x0+L*0.55;
+ arrow(xa,xa+26,ay,'#35d0ba',1);
+ txt(wide?'forward 100%':'fwd 100%',xa+32,ay+3.5,'#35d0ba','left',10);
+ arrow(xr+26,xr,ay,'#ff8a4c',m>0.005?0.3+0.7*m:0.25);
+ txt((wide?'reflected ':'refl ')+(m*m*100).toFixed(m*m<0.1?1:0)+'%',xr+32,ay+3.5,'#ff8a4c','left',10);
+
+ /* node positions */
+ var nodes=[];
+ if(m>0.1){for(var d=K.dmin/K.lam;d<=NW+1e-6;d+=0.5)nodes.push(x1-d/NW*L);}
+ ctx.fillStyle='rgba(255,255,255,'+clamp(m*2,0,0.9)+')';
+ for(i=0;i<nodes.length;i++){var nx=nodes[i];ctx.beginPath();ctx.moveTo(nx,yin1+wt+3);ctx.lineTo(nx-4,yin1+wt+10);ctx.lineTo(nx+4,yin1+wt+10);ctx.closePath();ctx.fill();}
+
+ /* ---- voltage plot ---- */
+ var pt=sceneH+8,pb=H-20,pc=(pt+pb)/2,phh=(pb-pt)/2;
+ var Y=function(vv){return pc-vv/2.1*phh;};
+ ctx.fillStyle='rgba(255,255,255,0.025)';ctx.fillRect(x0,pt,L,pb-pt);
+ ctx.lineWidth=1;ctx.strokeStyle='#1d2943';
+ for(i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(x0,Y(i));ctx.lineTo(x1,Y(i));ctx.stroke();txt(i>0?'+'+i:String(i),x0-5,Y(i)+3,'#93a2bf','right',9);}
+ for(i=0;i<=NW*2;i++){
+  x=x1-i/2/NW*L;ctx.beginPath();ctx.moveTo(x,pt);ctx.lineTo(x,pb);ctx.strokeStyle=i%2?'#16203a':'#1d2943';ctx.stroke();
+  var lab=i===0?'antenna':(i%2?Math.floor(i/2)+'½':String(i/2))+'λ';
+  txt(lab,x,H-6,'#93a2bf',i===0?'right':(i===NW*2?'left':'center'),9);
+ }
+ txt('TX',x0-5,H-6,'#93a2bf','right',9);
+ /* nodes through the plot */
+ ctx.setLineDash([2,4]);ctx.strokeStyle='rgba(255,255,255,'+clamp(m*0.6,0,0.35)+')';ctx.lineWidth=1;
+ for(i=0;i<nodes.length;i++){ctx.beginPath();ctx.moveTo(nodes[i],pt);ctx.lineTo(nodes[i],pb);ctx.stroke();}
+ ctx.setLineDash([]);
+
+ /* envelope */
+ var up=new Path2D(),dn=new Path2D(),fillP=new Path2D(),pf=new Path2D(),pr=new Path2D(),pt2=new Path2D(),first=true,xs=[],ev=[];
+ for(x=x0;x<=x1;x+=2){
+  dl=(x1-x)/L*NW;b=TAU*dl;
+  var env=Math.sqrt(Math.max(0,1+m*m+2*m*Math.cos(phi-2*b)));
+  var vi=Math.cos(th+b),vr=m*Math.cos(th-b+phi);
+  if(first){up.moveTo(x,Y(env));dn.moveTo(x,Y(-env));pf.moveTo(x,Y(vi));pr.moveTo(x,Y(vr));pt2.moveTo(x,Y(vi+vr));first=false;}
+  else{up.lineTo(x,Y(env));dn.lineTo(x,Y(-env));pf.lineTo(x,Y(vi));pr.lineTo(x,Y(vr));pt2.lineTo(x,Y(vi+vr));}
+  xs.push(x);ev.push(env);
+ }
+ for(i=0;i<xs.length;i++){if(i===0)fillP.moveTo(xs[i],Y(ev[i]));else fillP.lineTo(xs[i],Y(ev[i]));}
+ for(i=xs.length-1;i>=0;i--)fillP.lineTo(xs[i],Y(-ev[i]));
+ fillP.closePath();
+ ctx.fillStyle='rgba(190,205,255,0.07)';ctx.fill(fillP);
+ ctx.setLineDash([5,4]);ctx.strokeStyle='#c7d2fe';ctx.lineWidth=1.3;ctx.globalAlpha=0.8;ctx.stroke(up);ctx.stroke(dn);ctx.globalAlpha=1;ctx.setLineDash([]);
+
+ /* Vmax / Vmin guides */
+ if(m>0.02){
+  ctx.setLineDash([1,4]);ctx.strokeStyle='rgba(199,210,254,.55)';ctx.lineWidth=1;
+  var lv=[1+m,1-m];
+  for(i=0;i<2;i++){ctx.beginPath();ctx.moveTo(x0,Y(lv[i]));ctx.lineTo(x1,Y(lv[i]));ctx.stroke();}
+  ctx.setLineDash([]);
+  txt('Vmax '+(1+m).toFixed(2),x0+4,Y(1+m)-4,'#c7d2fe','left',9.5);
+  if(m<0.97)txt('Vmin '+(1-m).toFixed(2),x0+4,Y(1-m)+(Y(1-m)-Y(1+m)<14?12:-4),'#c7d2fe','left',9.5);
+  else txt('Vmin ≈ 0',x0+4,Y(0)-4,'#c7d2fe','left',9.5);
+ }
+
+ /* waves */
+ ctx.lineJoin='round';
+ if(S.showF){ctx.strokeStyle='#35d0ba';ctx.lineWidth=1.6;ctx.globalAlpha=0.9;ctx.stroke(pf);}
+ if(S.showR&&m>0.001){ctx.strokeStyle='#ff8a4c';ctx.lineWidth=1.6;ctx.globalAlpha=0.9;ctx.stroke(pr);}
+ ctx.globalAlpha=1;
+ ctx.strokeStyle='#ffffff';ctx.lineWidth=2.8;ctx.stroke(pt2);
+}
+
+function drawGamma(){
+ var s=132,dpr=Math.min(window.devicePixelRatio||1,2.5);
+ if(gc.width!==Math.round(s*dpr)){gc.width=Math.round(s*dpr);gc.height=Math.round(s*dpr);gc.style.width=s+'px';gc.style.height=s+'px';}
+ gx.setTransform(dpr,0,0,dpr,0,0);gx.clearRect(0,0,s,s);
+ var cx=s/2,cy=s/2,r=58;
+ gx.fillStyle='#0d1526';gx.beginPath();gx.arc(cx,cy,r,0,TAU);gx.fill();
+ gx.strokeStyle='#27344f';gx.lineWidth=1.3;
+ gx.beginPath();gx.arc(cx,cy,r,0,TAU);gx.stroke();
+ gx.beginPath();gx.moveTo(cx-r,cy);gx.lineTo(cx+r,cy);gx.moveTo(cx,cy-r);gx.lineTo(cx,cy+r);gx.stroke();
+ gx.setLineDash([3,3]);gx.strokeStyle='#93a2bf';gx.beginPath();gx.arc(cx,cy,r*K.m,0,TAU);gx.stroke();gx.setLineDash([]);
+ var px=cx+r*K.gr,py=cy-r*K.gi;
+ gx.strokeStyle='#e8edf8';gx.lineWidth=2;gx.beginPath();gx.moveTo(cx,cy);gx.lineTo(px,py);gx.stroke();
+ gx.fillStyle=K.col;gx.beginPath();gx.arc(px,py,4.5,0,TAU);gx.fill();
+ gx.font='9px "IBM Plex Mono",monospace';gx.fillStyle='#93a2bf';
+ gx.textAlign='left';gx.fillText('short',cx-r+4,cy-4);
+ gx.textAlign='right';gx.fillText('open',cx+r-4,cy-4);
+ gx.textAlign='center';gx.fillText('inductive',cx,cy-r+12);gx.fillText('capacitive',cx,cy+r-6);
+}
+
+/* ---------- wiring ---------- */
+function applyPreset(id){
+ var p=null;for(var i=0;i<PRESETS.length;i++)if(PRESETS[i].id===id)p=PRESETS[i];
+ if(!p)return;
+ S.preset=id;S.R=p.R===null?CABLES[S.cable].z0:p.R;S.X=p.X;syncInputs();update();
+}
+var chipsEl=$('chips');
+PRESETS.forEach(function(p){
+ var b=document.createElement('button');b.type='button';b.className='chip';b.dataset.id=p.id;
+ b.innerHTML=p.name+'<small>'+p.z+'</small>';
+ b.addEventListener('click',function(){applyPreset(p.id);});chipsEl.appendChild(b);
+});
+$('rS').addEventListener('input',function(){S.R=pToR(+this.value);S.preset=null;$('rT').value=fmtR(S.R);update();});
+$('xS').addEventListener('input',function(){var x=+this.value;if(Math.abs(x)<=3)x=0;S.X=x;S.preset=null;$('xT').value=(x>0?'+':'')+x;update();});
+$('rT').addEventListener('change',function(){
+ var s=this.value.trim().toLowerCase();var r;
+ if(/^(inf|∞|open)/.test(s))r=1e9;else{r=parseFloat(s.replace(',','.'));}
+ if(!isFinite(r)||r<0){this.value=fmtR(S.R);return;}
+ S.R=Math.min(r,1e9);S.preset=null;syncInputs();update();
+});
+$('xT').addEventListener('change',function(){
+ var x=parseFloat(this.value.replace('−','-').replace(',','.'));
+ if(!isFinite(x)){this.value=(S.X>0?'+':'')+S.X;return;}
+ S.X=clamp(x,-5000,5000);S.preset=null;syncInputs();update();
+});
+$('cableS').addEventListener('change',function(){
+ S.cable=this.value;if(S.preset==='match')S.R=CABLES[S.cable].z0;syncInputs();update();
+});
+$('fS').addEventListener('change',function(){S.f=parseFloat(this.value);update();});
+$('spS').addEventListener('input',function(){S.speed=+this.value;});
+$('cF').addEventListener('change',function(){S.showF=this.checked;});
+$('cR').addEventListener('change',function(){S.showR=this.checked;});
+$('play').addEventListener('click',function(){S.run=!S.run;this.textContent=S.run?'Pause':'Play';});
+$('play').textContent=S.run?'Pause':'Play';
+
+if(window.ResizeObserver){new ResizeObserver(resize).observe(box);}else{window.addEventListener('resize',resize);}
+resize();syncInputs();update();
+
+var last=performance.now();
+function frame(now){
+ var dt=Math.min(0.05,(now-last)/1000);last=now;
+ if(S.run)S.phase=(S.phase+TAU*S.speed*dt)%TAU;
+ draw();requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
