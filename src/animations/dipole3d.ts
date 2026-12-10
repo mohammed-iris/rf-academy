@@ -149,7 +149,9 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
     shells.forEach((s, m) => {
       const r = (m + shift) / 2; s.scale.setScalar(r);
       const mat = s.material as THREE.ShaderMaterial; mat.uniforms.rad.value = r;
-      const pos = m % 2 === 0; X
+      const pos = m % 2 === 0; // cos(kr − ωt) = (−1)^m
+      mat.uniforms.col.value = pos ? E : INK;
+      mat.uniforms.amp.value = view === "cable" ? 0.18 : 1; // inside the cable view the shells step back
       s.visible = show.shells && r > 0.12 && r < 5;
       mat.clipIntersection = true; mat.clippingPlanes = show.cut ? [clipA, clipB] : [];
     });
