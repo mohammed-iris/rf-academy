@@ -31,7 +31,7 @@ interface S {
   cable: string; z0: number; lenM: number; vf: number; db100: number; linked: boolean; r: number; x: number; lineMode: "travel" | "stand" | "both";
   antenna: string; kind: AntennaKind; lWl: number;
   env: string; metres: number; walls: number; wallDb: number; rxGain: number; sens: number;
-  layers: { e: boolean; h: boolean; s: boolean; glow: boolean; pattern: boolean; charge: boolean }; explain: boolean;
+  layers: { e: boolean; h: boolean; s: boolean; glow: boolean; pattern: boolean; patternMesh: boolean; charge: boolean }; explain: boolean;
 }
 
 const ANTENNAS: { id: string; label: string; kind: AntennaKind; lWl: number; note: string }[] = [
@@ -64,7 +64,7 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
     cable: "lmr400", z0: 50, lenM: 1.2, vf: 0.85, db100: 22, linked: true, r: 73, x: 0, lineMode: "both",
     antenna: "dip2", kind: "dipole", lWl: 0.5,
     env: "office", metres: 50, walls: 1, wallDb: 4, rxGain: 2.15, sens: wifi.mod.sensDbm,
-    layers: { e: true, h: true, s: true, glow: true, pattern: false, charge: true }, explain: false,
+    layers: { e: true, h: true, s: true, glow: true, pattern: false, patternMesh: false, charge: true }, explain: false,
   };
   let snapA: { label: string; vals: Record<string, string> } | null = null, compare = false;
   let phase = 0, playing = !still.matches, speed = 1, follow = true;
@@ -80,7 +80,8 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
     <div class="bx-view">
       <div class="bx-gl" aria-label="3D view of the radio, the cable and the antenna with its electric field E, magnetic field H and power flow S. Drag to turn, scroll to zoom."></div>${legendStrip()}
       <details class="bx-float bx-layers"><summary>Layers</summary>
-        ${([["e", "Electric field E"], ["h", "Magnetic field H"], ["s", "Power flow S"], ["glow", "Average power"], ["pattern", "Radiation pattern"], ["charge", "Charge and electrons"]] as const).map(([k, t]) => `<label><input type="checkbox" data-layer="${k}"> ${t}</label>`).join("")}
+        ${([["e", "Electric field E"], ["h", "Magnetic field H"], ["s", "Power flow S"], ["glow", "Average power"], ["pattern", "Pattern surface"], ["patternMesh", "Pattern mesh"], ["charge", "Charge and electrons"]] as const).map(([k, t]) => `<label><input type="checkbox" data-layer="${k}"> ${t}</label>`).join("")}
+        <div class="bx-chips"><button class="chip" data-a="patonly" title="Only the radiation pattern, as in a textbook">Pattern only</button><button class="chip" data-a="allfields">Everything</button></div>
       </details>
       <div class="bx-float bx-tools"><button class="btn sm" data-a="zout" aria-label="Zoom out">−</button><span data-o="zoom">1.0×</span><button class="btn sm" data-a="zin" aria-label="Zoom in">+</button><button class="btn sm" data-a="tour">Tour</button><button class="btn sm" data-a="follow" aria-pressed="true" title="Move the camera to the stage you are editing">Follow stage</button><button class="btn sm" data-a="saveA" title="Remember this setup as A">Save A</button><button class="btn sm" data-a="compare" aria-pressed="false" title="Compare A with the current setup">A vs now</button></div>
       <div class="bx-float bx-compare" data-o="compare" hidden></div>
@@ -264,7 +265,7 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
   }
   qa<HTMLInputElement>(".bx-view input[data-in]").forEach(bindInput);
   qa<HTMLInputElement>("input[data-layer]").forEach((inp) => inp.addEventListener("change", () => { s.layers[inp.dataset.layer as keyof S["layers"]] = inp.checked; applyLayers(); }));
-  function applyLayers() { const L = s.layers; view.setLayer("e", L.e); view.setLayer("h", L.h); view.setLayer("s", L.s); view.setLayer("glow", L.glow); view.setLayer("pattern", L.pattern); view.setLayer("charge", L.charge); view.setLayer("electrons", L.charge); view.setLayer("space", true); view.setLayer("cable", true); }
+  function applyLayers() { const L = s.layers; view.setLayer("e", L.e); view.setLayer("h", L.h); view.setLayer("s", L.s); view.setLayer("glow", L.glow); view.setLayer("pattern", L.pattern); view.setLayer("patternMesh", L.patternMesh); view.setLayer("charge", L.charge); view.setLayer("electrons", L.charge); view.setLayer("space", true); view.setLayer("cable", true); }
 
   function onClick(ev: Event) {
     const b = (ev.target as HTMLElement).closest<HTMLElement>("button");
@@ -273,6 +274,7 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
     if (d.stage) { s.stage = d.stage as Stage; buildSide(); history.replaceState(null, "", `#bench/${s.stage}`); }
     else if (d.lineMode) s.lineMode = d.lineMode as S["lineMode"];
     else if (d.ant) { const a = ANTENNAS.find((x) => x.id === d.ant)!; if (b.hasAttribute("aria-disabled")) return; const kindChanged = isMono(a.kind) !== isMono(s.kind); Object.assign(s, { antenna: a.id, kind: a.kind, lWl: a.lWl, linked: true }); if (kindChanged) buildPanes(); }
+    else if (d.a === "patonly" || d.a === "allfields") { const on = d.a === "allfields"; Object.assign(s.layers, { e: on, h: on, s: on, glow: on, charge: on, pattern: true, patternMesh: true }); qa<HTMLInputElement>("input[data-layer]").forEach((i) => (i.checked = s.layers[i.dataset.layer as keyof S["layers"]])); applyLayers(); if (!on) { follow = false; view.zoomBy(0.7); } }
     else if (d.a === "zin") { follow = false; view.zoomBy(1.25); }
     else if (d.a === "zout") { follow = false; view.zoomBy(0.8); }
     else if (d.a === "play") { playing = !playing; b.textContent = playing ? "Pause" : "Play"; }
