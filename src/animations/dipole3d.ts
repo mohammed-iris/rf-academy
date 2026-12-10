@@ -77,6 +77,12 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
     const m = new THREE.Mesh(armGeo(s), copper.clone()); (m.material as THREE.MeshStandardMaterial).vertexColors = true;
     m.userData.s = s; arms.push(m); scene.add(m);
   }
+  // magnetic rings around the arms, shown when a simulation drives the scene: brightness follows the current there
+  const armRings: THREE.Mesh[] = [];
+  for (const s of [1, -1]) for (let k = 0; k < 10; k++) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(WIRE_R * 2.4, 0.0012, 6, 32), new THREE.MeshBasicMaterial({ color: H, transparent: true, opacity: 0 }));
+    ring.rotation.x = Math.PI / 2; ring.userData.u = (k + 0.5) / 10; ring.userData.s = s; ring.visible = false; scene.add(ring); armRings.push(ring);
+  }
 
   // ---- electrons: a cloud inside each arm and in the cable core ----
   const N = 1400, base = new Float32Array(N * 3), where = new Uint8Array(N); // 0 antenna, 1 cable core
@@ -109,7 +115,7 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
   // the radio at the far end of the cable, shown when a simulation drives the scene
   const radio = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.09, 0.12), new THREE.MeshStandardMaterial({ color: 0x3a4650, metalness: 0.3, roughness: 0.6 }));
   radio.position.set(CABLE.x0 - 0.06, 0, 0); radio.visible = false; scene.add(radio);
-  let drive: Drive | null = null, thick = 1;
+  let drive: Drive | null = null, thick = 1, armK = 1;
   // standing-wave envelope over the cable: the largest voltage each point ever reaches, |1 + Γe^{−j2βd}|
   let gam = 0, gph = 0, feed = 1; // |Γ|, its phase, and √(1 − |Γ|²): the share of field that reaches the antenna
   const EN = 240, envPos = new Float32Array(EN * 3 * 2);
@@ -176,7 +182,7 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
     cable: [[-0.55, 0.12, 0.22], [-0.45, 0, 0]],
     antenna: [[0.35, 0.18, 0.55], [0, 0, 0]],
     space: [[2.6, 1.5, 3.4], [0, 0, 0]],
-    line: [[-0.8, 0.22, 1.85], [-0.8, 0, 0]], // the whole cable, radio to antenna, from the side
+    line: [[-0.68, 0.24, 2.0], [-0.68, 0, 0]], // the whole cable, radio to antenna, from the side
   };
   let view: Focus = "antenna";
   function focus(f: Focus) { view = f; const [p, at] = FOCUS[f], k = f === "antenna" ? Math.max(1, L * 2.2) : f === "space" ? Math.max(1, L * 0.9) : 1; goal = { p: new THREE.Vector3(...p).multiplyScalar(k), at: new THREE.Vector3(...at) }; }
@@ -188,6 +194,13 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
     const D = drive, wt = D ? TAU * D.time() : (TAU * t) / PERIOD, cw = Math.cos(wt), sw = Math.sin(wt);
     // seen whole, the cable is a thin thread: draw it thicker (radius only) in that view
     thick += ((view === "line" ? 2.5 : 1) - thick) * 0.08; coax.scale.set(1, thick, thick); radio.scale.setScalar(Math.max(1, thick * 0.8));
+    // the antenna wire drawn thicker too when a simulation drives it, so the current can be watched along it
+    armK += ((D ? (view === "line" ? 4 : 2.5) : 1) - armK) * 0.08; for (const m of arms) m.scale.set(armK, 1, armK);
+    for (const r of armRings) {
+      r.visible = !!D && show.cable; if (!D) continue;
+      const u = r.userData.u * arm; r.position.set(0, r.userData.s * u, 0); r.scale.setScalar(armK);
+      (r.material as THREE.MeshBasicMaterial).opacity = 0.08 + 0.85 * Math.min(1, Math.abs(D.ant(u).i));
+    }
     // antenna charge tint: orange where electrons are missing (+), blue where they crowd (−)
     for (const m of arms) {
       const p = m.geometry.attributes.position as THREE.BufferAttribute, c = m.geometry.attributes.color as THREE.BufferAttribute;
@@ -199,7 +212,7 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
       const x = base[i * 3], y = base[i * 3 + 1], z = base[i * 3 + 2];
       if (where[i] === 0) {
         const y0 = Math.sign(y) * (0.006 + Math.abs(y) * (arm - 0.012)), d = D ? -0.012 * D.ant(Math.abs(y0)).q : (-0.012 * feed * Math.sin(K * (arm - Math.abs(y0))) * sw) / iNorm;
-        let ny = y0 + d; if (Math.abs(ny) > arm - 0.003) ny = Math.sign(ny) * (arm - 0.003); if (Math.abs(ny) < 0.006) ny = Math.sign(y0) * 0.006; epos.set([x, ny, z], i * 3);
+        let ny = y0 + d; if (Math.abs(ny) > arm - 0.003) ny = Math.sign(ny) * (arm - 0.003); if (Math.abs(ny) < 0.006) ny = Math.sign(y0) * 0.006; epos.set([x * armK, ny, z * armK], i * 3);
       } else if (!show.cable) epos.set([0, -50, 0], i * 3); // cable hidden: its electrons go with it
       else if (D) epos.set([x - 0.012 * D.cable(x).q, y * thick, z * thick], i * 3);
       else { const dd = -x, d = (-0.012 * (Math.sin(wt + BETA * dd) - gam * Math.sin(wt - BETA * dd + gph))) / (1 + gam); epos.set([x + d, y, z], i * 3); }
@@ -290,7 +303,7 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
     phase: () => (TAU * t) / PERIOD,
     setPalette(pl: Palette) {
       const P = PALETTES[pl]; E.set(P.e); H.set(P.h); INK.set(P.n);
-      for (const r2 of rings) (r2.material as THREE.MeshBasicMaterial).color.copy(H);
+      for (const r2 of [...rings, ...armRings]) (r2.material as THREE.MeshBasicMaterial).color.copy(H);
       (aE.userData.mat as THREE.MeshBasicMaterial).color.copy(E); (aH.userData.mat as THREE.MeshBasicMaterial).color.copy(H);
       const box = host.parentElement ?? host; box.style.setProperty("--d3e", P.e); box.style.setProperty("--d3h", P.h);
     },
