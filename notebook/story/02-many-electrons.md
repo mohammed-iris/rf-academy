@@ -9,6 +9,7 @@ core: true
 camera: antenna
 see: "#rubber-duck-antenna"
 next: story-3
+links: ["[[Library]]"]
 ---
 
 ## Question

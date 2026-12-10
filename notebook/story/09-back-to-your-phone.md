@@ -6,6 +6,7 @@ chapter: 9
 status: draft
 see: "#bench"
 
+links: ["[[Library]]"]
 ---
 
 ## Question

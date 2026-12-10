@@ -10,6 +10,7 @@ camera: antenna
 lab: length
 see: "#bench/antenna"
 next: story-4
+links: ["[[Library]]"]
 ---
 
 ## Question

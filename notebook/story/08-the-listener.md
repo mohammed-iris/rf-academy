@@ -6,6 +6,7 @@ chapter: 8
 status: draft
 see: "#bench/path"
 next: story-9
+links: ["[[Library]]"]
 ---
 
 ## Question

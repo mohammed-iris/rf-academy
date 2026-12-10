@@ -5,7 +5,7 @@ level: story
 chapter: 1
 animation: charges
 next: story-2
-links: ["[[Electric field]]", "[[Electromagnetic wave]]", "[[Speed of light]]"]
+links: ["[[Electric field]]", "[[Electromagnetic wave]]", "[[Speed of light]]", "[[Library]]"]
 ---
 
 ## Question

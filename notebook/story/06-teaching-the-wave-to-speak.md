@@ -6,6 +6,7 @@ chapter: 6
 status: draft
 see: "#bench/signal"
 next: story-7
+links: ["[[Library]]"]
 ---
 
 ## Question
