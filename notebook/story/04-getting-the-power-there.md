@@ -4,6 +4,8 @@ title: Getting the power there
 level: story
 chapter: 4
 status: draft
+animation: dipole3d
+camera: cable
 see: "#standing-waves"
 next: story-5
 ---

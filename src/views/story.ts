@@ -1,6 +1,7 @@
 // Radio home, story index and story chapters. Words live in notebook/story/*.md; this file only lays them out.
 import { marked } from "marked";
 import { electron, type Motion } from "../animations/electron";
+import { dipole3d, type Focus } from "../animations/dipole3d";
 import { colour } from "../animations/common";
 import { vault } from "../notebook";
 import { linkify, type Entry } from "../vault";
@@ -57,7 +58,7 @@ export function chapterView(main: HTMLElement, n: number): () => void {
     <h1 class="rc-q">${esc(plain(S.Question))}</h1>
     ${planned ? `<p class="rc-lede">This chapter is still being written. Until then, explore it here:</p><p><a class="rc-btn hot" href="${esc(String(e.meta.see ?? "#bench"))}">Explore now</a></p>` : `
     <div class="rc-grid"><div class="rc-nar">${md(S.Opening)}</div>${notes(e, "The number")}</div>
-    ${e.meta.animation === "electron" ? electronFigure() : `<a class="rc-soon" href="${esc(String(e.meta.see ?? "#bench"))}"><span class="rc-k">Animation in progress</span><b>See it now in the bench →</b></a>`}
+    ${e.meta.animation === "electron" ? electronFigure() : e.meta.animation === "dipole3d" ? dipoleFigure(String(e.meta.camera ?? "antenna")) : `<a class="rc-soon" href="${esc(String(e.meta.see ?? "#bench"))}"><span class="rc-k">Animation in progress</span><b>See it now in the bench →</b></a>`}
     ${S["Turning point"] ? `<section class="rc-turn"><span class="rc-k hot">Turning point</span>${md(S["Turning point"])}</section>` : ""}
     <div class="rc-grid"><div class="rc-nar">${md(S.After)}<div class="rc-take"><span class="rc-k hot">Takeaway</span>${md(S.Takeaway)}</div></div>
       <aside class="rc-notes">${e.links.length ? `<span class="rc-k">Go deeper</span>` : ""}<div class="rc-chips">${e.links.map((l) => { const t = vault.resolve(l); return t ? `<a class="chip" href="#${esc(t.id)}">${esc(t.title)}</a>` : `<span class="chip na" title="Atlas entry not written yet">${esc(l.replace(/\[\[|\]\]/g, ""))}</span>`; }).join("")}</div>
@@ -66,8 +67,10 @@ export function chapterView(main: HTMLElement, n: number): () => void {
       <a href="#story" class="rc-all"><span class="rc-k">Story</span><b>All chapters</b></a></nav>`;
   main.replaceChildren(page);
   main.scrollTop = 0;
-  if (planned || e.meta.animation !== "electron") return () => {};
-  return mountElectron(page);
+  if (planned) return () => {};
+  if (e.meta.animation === "electron") return mountElectron(page);
+  if (e.meta.animation === "dipole3d") return mountDipole(page, String(e.meta.camera ?? "antenna") as Focus);
+  return () => {};
 }
 
 function notes(e: Entry, key: string) {
@@ -102,4 +105,41 @@ function mountElectron(page: HTMLElement) {
   if (still.matches) { anim.tick(1.3, false); return () => anim.destroy(); }
   const stop = loop((dt) => anim.tick(dt, true));
   return () => { stop(); anim.destroy(); };
+}
+
+function dipoleFigure(cam: string) {
+  const views: [Focus, string][] = [["cable", "Inside the cable"], ["antenna", "The antenna"], ["space", "The space around it"]];
+  return `<figure class="rc-fig"><div class="rc-stage rc-3d"><div class="rc-gl" aria-label="3D view of a coax cable feeding a half-wave dipole, its electrons, and the wave leaving it. Drag to turn, scroll to zoom."></div>
+    <div class="rc-cap"><span class="hot">orange</span>: electric field (and positive charge) · <span class="obs">blue</span>: magnetic field (and crowded electrons) · dots: electrons</div>
+    <canvas class="rc-ray" aria-hidden="true"></canvas></div>
+    <div class="rc-try"><span class="rc-k hot">Look</span>${views.map(([k, t]) => `<button class="rc-btn" data-cam="${k}" aria-pressed="${k === cam}">${t}</button>`).join("")}
+      <span class="rc-k" style="margin-left:8px">Show</span>${([["electrons", "Electrons"], ["cable", "Cable fields"], ["shells", "Wave"], ["cut", "Cut away"]] as const).map(([k, t]) => `<button class="rc-btn" data-show="${k}" aria-pressed="true">${t}</button>`).join("")}
+      <p class="rc-real">One cycle here takes 3 seconds; at 2.4 GHz it takes 0.42 ns, so time is slowed about 7 billion times. The electrons' motion is magnified several trillion times: in a real Wi-Fi antenna each moves less than an atom's width. Near the antenna the real field is more tangled than the spheres show; from about a wavelength out it settles into them.</p></div></figure>`;
+}
+
+function mountDipole(page: HTMLElement, cam: Focus) {
+  const host = page.querySelector<HTMLElement>(".rc-gl")!, col = colour(host);
+  const hex = (n: string) => { const m = col(n).match(/[\d.]+/g)!.map(Number); return `#${m.slice(0, 3).map((x) => Math.round(x).toString(16).padStart(2, "0")).join("")}`; };
+  let sc: ReturnType<typeof dipole3d>;
+  try { sc = dipole3d(host, { e: hex("--b-ctl"), h: hex("--b-obs"), ink: hex("--ink"), bg: hex("--bg"), mut: hex("--mut") }); }
+  catch { host.innerHTML = '<p class="rc-real" style="padding:20px">This view needs WebGL, which this browser has turned off.</p>'; return () => {}; }
+  sc.focus(cam);
+  const ray = page.querySelector<HTMLCanvasElement>(".rc-ray")!, g = ray.getContext("2d")!;
+  const drawRay = () => {
+    const dpr = Math.min(2, devicePixelRatio || 1), W = ray.clientWidth, H = ray.clientHeight;
+    if (ray.width !== W * dpr) { ray.width = W * dpr; ray.height = H * dpr; }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    g.fillStyle = col("--panel", 0.85); g.fillRect(0, 0, W, H); g.strokeStyle = col("--line"); g.strokeRect(0.5, 0.5, W - 1, H - 1);
+    g.fillStyle = col("--mut"); g.font = "11px system-ui"; g.fillText("Electric field along one ray, 0 to 4 wavelengths", 8, 14);
+    g.strokeStyle = col("--line"); g.beginPath(); g.moveTo(8, H / 2 + 6); g.lineTo(W - 8, H / 2 + 6); g.stroke();
+    g.strokeStyle = col("--b-ctl"); g.lineWidth = 1.6; g.beginPath();
+    for (let x = 0; x <= W - 16; x++) { const r = 0.3 + (x / (W - 16)) * 3.7, y = H / 2 + 6 - sc.eAlongRay(r) * (H / 2 - 16); x ? g.lineTo(8 + x, y) : g.moveTo(8 + x, y); }
+    g.stroke();
+  };
+  page.querySelectorAll<HTMLButtonElement>("[data-cam]").forEach((b) => b.addEventListener("click", () => { sc.focus(b.dataset.cam as Focus); page.querySelectorAll("[data-cam]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }));
+  page.querySelectorAll<HTMLButtonElement>("[data-show]").forEach((b) => b.addEventListener("click", () => { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(on)); sc.set(b.dataset.show as "electrons", on); }));
+  const onResize = () => sc.resize(); addEventListener("resize", onResize);
+  if (still.matches) { sc.step(0.75); drawRay(); return () => { sc.destroy(); removeEventListener("resize", onResize); }; }
+  const stop = loop((dt) => { sc.step(dt); drawRay(); });
+  return () => { stop(); sc.destroy(); removeEventListener("resize", onResize); };
 }
