@@ -52,7 +52,9 @@ export function chapterView(main: HTMLElement, n: number): () => void {
   const all = chapters(), e = all.find((x) => Number(x.meta.chapter) === n);
   if (!e) return storyIndex(main);
   const next = all.find((x) => Number(x.meta.chapter) === n + 1), S = e.sections;
-  const progress = `<div class="rc-progress" aria-label="Chapter ${n} of ${all.length}">${all.map((x) => `<a href="#story/${x.meta.chapter}" class="${Number(x.meta.chapter) === n ? "now" : Number(x.meta.chapter) < n ? "done" : ""}" aria-label="Chapter ${x.meta.chapter}"></a>`).join("")}</div>`;
+  // chapter rail: fixed at the side on wide screens, a sticky strip on phones; the current chapter fills as you read
+  const progress = `<nav class="rc-progress" aria-label="Chapter ${n} of ${all.length}">${all.map((x) => { const c = Number(x.meta.chapter);
+    return `<a href="#story/${c}" class="${c === n ? "now" : c < n ? "done" : ""}"${c === n ? ' aria-current="page"' : ""}><i>${c}</i><span>${esc(x.title)}</span></a>`; }).join("")}</nav>`;
   const page = el("article", "rc-page rc-chapter");
   const planned = e.meta.status === "planned";
   page.innerHTML = `${progress}
@@ -70,11 +72,14 @@ export function chapterView(main: HTMLElement, n: number): () => void {
       <a href="#story" class="rc-all"><span class="rc-k">Story</span><b>All chapters</b></a></nav>`;
   main.replaceChildren(page);
   main.scrollTop = 0;
-  if (planned) return () => {};
-  if (e.meta.animation === "electron") return mountElectron(page);
+  const onScroll = () => { const max = main.scrollHeight - main.clientHeight; page.style.setProperty("--read", String(max > 0 ? Math.min(1, main.scrollTop / max) : 1)); };
+  main.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  const unScroll = () => main.removeEventListener("scroll", onScroll);
+  if (planned) return unScroll;
+  if (e.meta.animation === "electron") { const stop = mountElectron(page); return () => { unScroll(); stop(); }; }
   const figs = [...page.querySelectorAll<HTMLElement>(".rc-fig[data-d3]")];
-  if (figs.length) { const stops = figs.map((f) => mountDipole(f, f.dataset.d3 as Focus, f.dataset.lab as Lab | undefined)); return () => stops.forEach((x) => x()); }
-  return () => {};
+  if (figs.length) { const stops = figs.map((f) => mountDipole(f, f.dataset.d3 as Focus, f.dataset.lab as Lab | undefined)); return () => { unScroll(); stops.forEach((x) => x()); }; }
+  return unScroll;
 }
 
 function notes(e: Entry, key: string) {
