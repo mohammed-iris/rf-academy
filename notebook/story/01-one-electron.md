@@ -10,56 +10,63 @@ links: ["[[Electric field]]", "[[Electromagnetic wave]]", "[[Speed of light]]"]
 
 ## Question
 
-What happens if you take a single electron and shake it?
+What happens if you shake a single electron?
 
 ## Opening
 
-Every electron carries an electric field that reaches outward without end, thinning with distance but never quite
-vanishing. Hold the electron still and its field lines point straight out in every direction at once, like the
-spines of a sea urchin: a sphere of lines with no favourite plane. The animation can show all of them, or one flat
-slice through the sphere, which is easier to read.
+An electron is about as simple as nature gets. It has no size anyone has been able to measure, a mass of
+9.1 × 10⁻³¹ kg, and one unit of negative charge. Yet it reaches across the universe. Its electric field fills all of
+space and fades with the square of distance. One metre away it pulls with 1.4 billionths of a volt per metre; a
+kilometre away, a million times less. Nothing ever switches it off.
 
-Now give it one sharp shake. The distant parts of the field cannot know about the shake yet. The news travels
-outward at the speed of light, so the field lines bend, and the bend races away as a growing shell.
+This field does not travel anywhere. It simply sits around the electron. While the electron stays still, the field
+points straight out on every side.
 
-There is a second field. A charge that moves also makes a magnetic field, wrapped in rings around the line it moves
-along: strongest out to the side, zero straight ahead. Hold the electron still and the rings vanish. So the shake
-sends out two ripples at once, one electric and one magnetic, travelling together.
+Now move the electron. The field cannot change everywhere at once, because nothing in physics travels faster than
+light. Close to the electron, the field already points from the new position. Far away, it still points from the
+old one. In between lies a thin shell where the field lines are forced sideways to join the two patterns. That
+sideways field is radiation, and the shell races outward at 299 792 458 metres per second.
 
 ## After
 
-Look closely at the shell. The electric part points along the shake, the magnetic part points across it, and both
-stand at right angles to the way the ripple is heading. Neither can travel alone: the changing electric field keeps
-the magnetic one going, and the changing magnetic field keeps the electric one going. That pair is light, and it is
-radio. At 2.4 GHz both flip direction 2.4 billion times a second, in step, as they cross your living room.
+Here is the fact that makes radio possible. The still field fades as 1/r². The sideways field in the shell fades
+only as 1/r. Ten metres out, the radiated part has dropped tenfold while the still part has dropped a hundredfold. A
+kilometre out, it is a thousandfold against a millionfold. Go far enough and nothing of the electron reaches you
+except the ripple from its shake.
 
-Glide the electron at a steady speed and nothing leaves it: the field simply travels along. Only a change in motion
-sends out a ripple. Shake it back and forth, again and again, and a train of ripples streams away. That train is a
-wave.
+The ripple is never only electric. A moving charge also makes a magnetic field that circles its path. In the shell
+the two travel locked together: at right angles to each other and to the direction of travel, each one's change
+renewing the other.
 
-Shake it 100 million times a second and you have FM radio, with waves 3 metres long. Shake it 2.4 billion times a
-second and you have your Wi-Fi, with waves 12.5 centimetres long. Shake it about 550 trillion times a second and it
-is green light, with waves half a millionth of a metre long. They are the same thing, just at different sizes.
+Shake the electron again and again and the shells follow one another out as a wave. Shake it 100 million times a
+second and the wave is FM radio, its crests 3 m apart. Shake it 2.4 billion times a second and it is your Wi-Fi,
+crests 12.5 cm apart. About 550 trillion times a second and it is green light. Same physics, different sizes.
 
 ## Turning point
 
-**1865 · James Clerk Maxwell**
+**1820, 1865 and 1887 · Ørsted, Maxwell and Hertz**
 
-In London, Maxwell set out the equations linking electricity and magnetism and found they allowed a ripple that carries itself through empty space. Its speed came out equal to the measured speed of light, and he wrote that "light is an electromagnetic disturbance propagated through the field according to electromagnetic laws." Over 1886 to 1888, Heinrich Hertz made sparks jump in his laboratory in Karlsruhe and detected the invisible waves across the room, as Maxwell had predicted.
+In 1820 in Copenhagen, Hans Christian Ørsted saw a compass needle swing beside a wire carrying current: moving
+charge makes magnetism. In 1865 James Clerk Maxwell set out the equations linking electricity and magnetism, found
+they allow a self-sustaining wave, and calculated its speed. It matched the measured speed of light, and he wrote
+that "light is an electromagnetic disturbance propagated through the field according to electromagnetic laws."
+Between 1886 and 1888 in Karlsruhe, Heinrich Hertz made sparks jump across a gap and detected the invisible waves
+across his laboratory.
 
 ## Takeaway
 
-When a charge changes its motion, an electric ripple and a magnetic ripple spread outward together, at right angles,
-at the speed of light. A radio wave is nothing more than that pair.
+When a charge changes its motion, its field cannot update everywhere at once. The update travels outward at the
+speed of light as an electric and magnetic ripple that fades only as 1/r. That ripple is radio.
 
 ## The number
 
-**299 792 458 m/s**
+**1.4 × 10⁻⁹ V/m**
 
-The speed of light in a vacuum, exact by definition. In the 0.42 ns your 2.4 GHz Wi-Fi takes for one shake, the
-ripple travels 12.5 cm: one wavelength.
+The electric field of one electron, one metre away. A kilometre away the still field is a million times weaker; the
+radiated ripple only a thousand times.
 
 ## References
 
-- Purcell and Morin, *Electricity and Magnetism*, ch. 5: fields of moving charges.
+- Purcell and Morin, *Electricity and Magnetism*, ch. 5: the fields of moving charges.
 - Feynman, *Lectures on Physics* vol. I, ch. 28: electromagnetic radiation.
+- Maxwell, "A Dynamical Theory of the Electromagnetic Field", *Phil. Trans. R. Soc.*, 1865.

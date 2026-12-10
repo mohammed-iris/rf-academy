@@ -14,40 +14,41 @@ How can your phone make sense of a Wi-Fi signal of about 60 picowatts (−72 dBm
 
 ## Opening
 
-Your router sends about 100 milliwatts, a fraction of a small torch. Fifty metres away, through one wall, your phone
-receives about 4 billionths of a watt. Farther still, at the edge of the house, it can still read a signal of 60
-picowatts: sixty millionths of a millionth of a watt.
+Your router transmits about 100 mW. At 50 m through one wall, your phone receives about 4 nW: four billionths of a
+watt. At the edge of coverage, it can still decode 60 pW. The receiver's job is to find that faint, structured signal
+in a background of random noise.
 
 ## After
 
-The difficulty is not the weakness alone. It is the noise. Every warm object, including the receiver itself, hisses
-with random radio energy from its jostling atoms. Over a 20 MHz Wi-Fi channel, that hiss is about −95 dBm inside a
-typical phone. A signal must stand clearly above it to be understood.
+That noise comes from heat. Electrons in any conductor above absolute zero jitter randomly, and that jitter is a
+voltage. At room temperature it delivers −174 dBm in every hertz of bandwidth. Over a 20 MHz Wi-Fi channel that adds
+up to −101 dBm, and the phone's own electronics add about 6 dB more: a floor near −95 dBm.
 
-How far above depends on how much the signal is trying to say. Simple symbols, a few strengths far apart, can be
-read when the signal is barely louder than the hiss. Dense ones, like 64 distinct steps in 64-QAM, need the signal
-hundreds of times stronger than the noise. So your phone adapts: close to the router it uses dense symbols and fast
-rates; far away it falls back to simple ones and slows down, but stays connected.
+A signal is readable only if it stands far enough above that floor. Simple symbols, such as two phases far apart, can
+be read at a signal-to-noise ratio of a few decibels. 64-QAM packs 64 points close together and needs about 25 dB, a
+signal some 300 times stronger than the noise. So the phone and router negotiate constantly: dense symbols and high
+rates when close, sparse symbols and low rates when far. The link slows down rather than dropping.
 
 ## Turning point
 
 **1928 · Johnson and Nyquist**
 
-At Bell Labs, John B. Johnson measured a faint hiss from every resistor, growing with temperature, and Harry Nyquist explained it: the random jostling of electrons in warm matter. That hiss sets the floor that every receiver, from your phone to a radio telescope, must hear above.
+At Bell Labs, John B. Johnson measured a faint noise voltage across every resistor that rose with temperature. His
+colleague Harry Nyquist derived it from thermodynamics: the random motion of electrons in warm matter. That limit,
+kTB, sets the floor of every receiver, from your phone to a radio telescope.
 
 ## Takeaway
 
-A receiver's real enemy is noise, the hiss of warm matter. The signal must stand above it, and the more the signal
-carries, the higher it must stand. Phones trade speed for distance automatically.
+A receiver must lift the signal above thermal noise, −174 dBm per hertz at room temperature. The denser the symbols,
+the more margin they need, so links trade speed for distance.
 
 ## The number
 
 **−174 dBm/Hz**
 
-The thermal noise of anything at room temperature, in each hertz of bandwidth. Over a 20 MHz Wi-Fi channel it adds up
-to about −101 dBm, before the receiver adds its own.
+Thermal noise at room temperature, per hertz of bandwidth. Over 20 MHz: −101 dBm, before the receiver adds its own.
 
 ## References
 
-- Johnson, J. B., and Nyquist, H., 1928: thermal noise in conductors.
-- IEEE 802.11-2020: receiver minimum sensitivity per modulation and coding scheme.
+- Johnson, J. B., "Thermal Agitation of Electricity in Conductors", *Phys. Rev.*, 1928; Nyquist, H., same journal and year.
+- IEEE 802.11-2020: receiver minimum input sensitivity per modulation and coding scheme.
