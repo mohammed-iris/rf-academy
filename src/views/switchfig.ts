@@ -46,10 +46,18 @@ export function mountSwitch(fig: HTMLElement): () => void {
   const ref = () => { let r = refs.get(cfg.z0); if (!r) { r = steady({ z0: cfg.z0, cableLen: CABLE_LEN }); refs.set(cfg.z0, r); } return r; }; // the radiating antenna's steady values set the scale
   let sim = new SwitchOn(cfg), tArr = -1, stepNow = -1, held = -1, playing = false, speed = 0.5, pauseAtSteps = true;
   const at = (k: number) => Math.max(0, Math.min(sim.V.length - 1, k));
+  // smooth motion: the picture is drawn between the last two simulation steps (frac of the way) and between
+  // neighbouring cells, so the wave glides instead of jumping a cell at a time
+  let prev = { V: new Float64Array(sim.V.length), I: new Float64Array(sim.I.length), Q: new Float64Array(sim.Q.length) }, acc = 0;
+  const pick = (cur: Float64Array, old: Float64Array, f: number) => {
+    const n = cur.length, x = Math.max(0, Math.min(n - 1, f)), k = Math.min(n - 2, Math.floor(x)), w = x - k;
+    const a = old[k] + (cur[k] - old[k]) * acc, b = old[k + 1] + (cur[k + 1] - old[k + 1]) * acc;
+    return a + (b - a) * w;
+  };
   const drive: Drive = {
-    time: () => sim.t,
-    cable(x) { const k = at(Math.round(sim.nC + x / (sim.vf * sim.dt))), z = sim.z0; return { v: sim.V[k] / 2, i: (sim.I[Math.min(k, sim.I.length - 1)] * z) / 2, q: (sim.Q[Math.min(k, sim.I.length - 1)] * z * Math.PI) }; },
-    ant(u) { const r = ref(), j = Math.min(sim.nA - 1, Math.round(u / sim.dt)), k = sim.nC + j; return { v: sim.V[k + 1] / r.vAntMax, i: sim.I[k] / r.iAntMax, q: (sim.Q[k] * 2 * Math.PI) / r.iAntMax }; },
+    time: () => sim.t - (1 - acc) * sim.dt,
+    cable(x) { const f = sim.nC + x / (sim.vf * sim.dt), z = sim.z0; return { v: pick(sim.V, prev.V, f) / 2, i: (pick(sim.I, prev.I, f - 0.5) * z) / 2, q: pick(sim.Q, prev.Q, f - 0.5) * z * Math.PI }; },
+    ant(u) { const r = ref(), f = sim.nC + u / sim.dt; return { v: pick(sim.V, prev.V, f) / r.vAntMax, i: pick(sim.I, prev.I, f - 0.5) / r.iAntMax, q: (pick(sim.Q, prev.Q, f - 0.5) * 2 * Math.PI) / r.iAntMax }; },
     shell: (r) => (sim.radiating ? Math.min(1, sim.envAt(sim.t - r) / ref().iFeed) : 0),
     get phase() { return ref().phi; },
   };
@@ -136,17 +144,19 @@ export function mountSwitch(fig: HTMLElement): () => void {
   view.addBinding(colours, "pal", { label: "colours", options: Object.fromEntries(Object.entries(PALETTES).map(([k, p]) => [p.label, k])) })
     .on("change", (ev) => { pal = ev.value as Palette; sc.setPalette(pal); try { localStorage.setItem("rc-palette", pal); } catch { /* fine */ } });
 
-  function restart() { sim = new SwitchOn(cfg); tArr = -1; stepNow = -1; held = -1; go.hidden = true; playing = !still.matches; trace.length = 0; ref(); showStep(0); }
+  function restart() { sim = new SwitchOn(cfg); prev = { V: new Float64Array(sim.V.length), I: new Float64Array(sim.I.length), Q: new Float64Array(sim.Q.length) }; acc = 0; tArr = -1; stepNow = -1; held = -1; go.hidden = true; playing = !still.matches; trace.length = 0; ref(); showStep(0); }
   // the scope keeps the last few cycles of the waves at the feed
   const trace: { t: number; b: number; l: number; s: number; f: number }[] = [];
   function advance(cycles: number) {
-    const n = Math.round(cycles / sim.dt);
-    for (let k = 0; k < n; k++) {
+    acc += cycles / sim.dt;
+    for (let k = 0; acc >= 1; k++) {
+      acc -= 1;
+      prev.V.set(sim.V); prev.I.set(sim.I); prev.Q.set(sim.Q);
       sim.step();
       if (tArr < 0 && Math.abs(sim.V[sim.nC]) > 0.02) tArr = sim.t;
       if (k % 2 === 0) { const f = sim.feed; trace.push({ t: sim.t, b: f.bounce, l: f.leak, s: f.back, f: f.fwd }); }
       const st = stepOf();
-      if (st !== stepNow) { stepNow = st; showStep(st); if (pauseAtSteps && st > 0) { held = st; playing = false; go.hidden = false; break; } }
+      if (st !== stepNow) { stepNow = st; showStep(st); if (pauseAtSteps && st > 0) { held = st; playing = false; go.hidden = false; acc = 1; break; } }
     }
     while (trace.length && trace[0].t < sim.t - 3) trace.shift();
   }
