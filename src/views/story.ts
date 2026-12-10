@@ -57,9 +57,10 @@ export function chapterView(main: HTMLElement, n: number): () => void {
     <h1 class="rc-q">${esc(plain(S.Question))}</h1>
     ${planned ? `<p class="rc-lede">This chapter is still being written. Until then, explore it here:</p><p><a class="rc-btn hot" href="${esc(String(e.meta.see ?? "#bench"))}">Explore now</a></p>` : `
     <div class="rc-grid"><div class="rc-nar">${md(S.Opening)}</div>${notes(e, "The number")}</div>
-    ${e.meta.animation === "electron" ? electronFigure() : ""}
+    ${e.meta.animation === "electron" ? electronFigure() : `<a class="rc-soon" href="${esc(String(e.meta.see ?? "#bench"))}"><span class="rc-k">Animation in progress</span><b>See it now in the bench →</b></a>`}
+    ${S["Turning point"] ? `<section class="rc-turn"><span class="rc-k hot">Turning point</span>${md(S["Turning point"])}</section>` : ""}
     <div class="rc-grid"><div class="rc-nar">${md(S.After)}<div class="rc-take"><span class="rc-k hot">Takeaway</span>${md(S.Takeaway)}</div></div>
-      <aside class="rc-notes"><span class="rc-k">Go deeper</span><div class="rc-chips">${e.links.map((l) => { const t = vault.resolve(l); return t ? `<a class="chip" href="#${esc(t.id)}">${esc(t.title)}</a>` : `<span class="chip na" title="Atlas entry not written yet">${esc(l.replace(/\[\[|\]\]/g, ""))}</span>`; }).join("")}</div>
+      <aside class="rc-notes">${e.links.length ? `<span class="rc-k">Go deeper</span>` : ""}<div class="rc-chips">${e.links.map((l) => { const t = vault.resolve(l); return t ? `<a class="chip" href="#${esc(t.id)}">${esc(t.title)}</a>` : `<span class="chip na" title="Atlas entry not written yet">${esc(l.replace(/\[\[|\]\]/g, ""))}</span>`; }).join("")}</div>
       ${S.References ? `<span class="rc-k">References</span><div class="rc-refs">${md(S.References)}</div>` : ""}</aside></div>`}
     <nav class="rc-next">${next ? `<a href="#story/${n + 1}"><span class="rc-k">Next · Chapter ${n + 1}</span><b>${esc(next.title)}</b></a>` : `<a href="#bench"><span class="rc-k">The end of the story</span><b>Open the bench</b></a>`}
       <a href="#story" class="rc-all"><span class="rc-k">Story</span><b>All chapters</b></a></nav>`;

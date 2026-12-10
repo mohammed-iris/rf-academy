@@ -39,6 +39,12 @@ Shake it 100 million times a second and you have FM radio, with waves 3 metres l
 second and you have your Wi-Fi, with waves 12.5 centimetres long. Shake it about 550 trillion times a second and it
 is green light, with waves half a millionth of a metre long. They are the same thing, just at different sizes.
 
+## Turning point
+
+**1865 · James Clerk Maxwell**
+
+In London, Maxwell wrote four relations between electricity and magnetism and found they allowed a ripple that carries itself through empty space. He worked out its speed and found it equal to the speed of light. "Light itself," he concluded, is such a wave. Twenty years later, in 1887, Heinrich Hertz made sparks jump in his laboratory in Karlsruhe and detected the invisible waves across the room, exactly as Maxwell had predicted.
+
 ## Takeaway
 
 When a charge changes its motion, an electric ripple and a magnetic ripple spread outward together, at right angles,
