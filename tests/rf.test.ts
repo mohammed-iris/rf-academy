@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dipoleCm, mismatch } from "../src/antenna";
+import { dipoleCm, mismatch } from "../src/antennaPage";
 import { fspl, fresnelM, microwave, satellite, wifi, type WifiIn } from "../src/rf";
 
 const w: WifiIn = { ghz: 5, widthMHz: 80, apDbm: 20, clientDbm: 14, metres: 3, walls: 0, wallType: "drywall", streams: 2, neighbours: 0 };

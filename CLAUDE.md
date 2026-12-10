@@ -14,14 +14,20 @@ docker compose up -d --build
 ```
 
 CI runs typecheck, tests and build on every push and PR. `.github/workflows/pages.yml` deploys to GitHub Pages on push to main
-(mock-ups at the root, app at `/app/` until the notebook app replaces the mock-ups). Docker is kept for local use.
+(the app at the root, mock-ups under `/mockups/`). Docker is kept for local use.
 
 ## Layout
 
 - `src/units.ts`, `src/rf.ts`, `src/mcs.ts`: pure RF maths. No DOM. Every formula has a reference-value test in `tests/`.
 - `src/draw.ts`: canvas drawing only; it draws what the maths returns.
-- `src/lessons.ts`, `src/main.ts`: current lessons and UI (to become entries, see DESIGN.md).
-- `notebook/` (planned): the Obsidian vault, one Markdown file per entry.
+- `src/antenna.ts`: antenna maths (short monopole, pieces adding up). Tested like `rf.ts`.
+- `src/vault.ts`: parses entries (front matter, `## ` sections, `[[wikilinks]]`, backlinks). Pure and tested.
+  `src/notebook.ts` loads `notebook/**/*.md` at build time.
+- `src/main.ts`: app shell and hash routes: `#spectrum`, `#band-vhf`, `#<entry id>`, `#wifi|microwave|satellite`.
+- `src/views/`: spectrum home, entry page, the first-version lessons. `src/animations/`: one module per animation,
+  named by an entry's `animation:` front matter.
+- `src/lessons.ts`, `src/draw.ts`: first-version lessons, shown under the shell until they become entries.
+- `notebook/`: the entries, one Markdown file each (Obsidian-compatible).
 
 ## Rules
 
