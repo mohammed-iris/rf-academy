@@ -7,6 +7,8 @@ import { vault } from "../notebook";
 import { linkify, type Entry } from "../vault";
 import { el, esc, loop, still } from "./format";
 import { markSeen, seen } from "../tour";
+import { dipole as dipoleCalc, lineMatch } from "../chain";
+import { drawLine, drawPolar } from "../bench-draw";
 
 const md = (text: string) => marked.parse(linkify(text ?? "", vault), { async: false }) as string;
 export const chapters = () => vault.entries.filter((e) => e.meta.level === "story").sort((a, b) => Number(a.meta.chapter) - Number(b.meta.chapter));
@@ -60,6 +62,7 @@ export function chapterView(main: HTMLElement, n: number): () => void {
     <div class="rc-grid"><div class="rc-nar">${md(S.Opening)}</div>${notes(e, "The number")}</div>
     ${e.meta.animation === "electron" ? electronFigure() : e.meta.animation === "dipole3d" ? dipoleFigure(String(e.meta.camera ?? "antenna")) : `<a class="rc-soon" href="${esc(String(e.meta.see ?? "#bench"))}"><span class="rc-k">Animation in progress</span><b>See it now in the bench →</b></a>`}
     ${S["Turning point"] ? `<section class="rc-turn"><span class="rc-k hot">Turning point</span>${md(S["Turning point"])}</section>` : ""}
+    ${e.meta.lab === "length" || e.meta.lab === "load" ? dipoleFigure(e.meta.lab === "length" ? "antenna" : "cable", e.meta.lab) : ""}
     <div class="rc-grid"><div class="rc-nar">${md(S.After)}<div class="rc-take"><span class="rc-k hot">Takeaway</span>${md(S.Takeaway)}</div></div>
       <aside class="rc-notes">${e.links.length ? `<span class="rc-k">Go deeper</span>` : ""}<div class="rc-chips">${e.links.map((l) => { const t = vault.resolve(l); return t ? `<a class="chip" href="#${esc(t.id)}">${esc(t.title)}</a>` : `<span class="chip na" title="Atlas entry not written yet">${esc(l.replace(/\[\[|\]\]/g, ""))}</span>`; }).join("")}</div>
       ${S.References ? `<span class="rc-k">References</span><div class="rc-refs">${md(S.References)}</div>` : ""}</aside></div>`}
@@ -69,7 +72,8 @@ export function chapterView(main: HTMLElement, n: number): () => void {
   main.scrollTop = 0;
   if (planned) return () => {};
   if (e.meta.animation === "electron") return mountElectron(page);
-  if (e.meta.animation === "dipole3d") return mountDipole(page, String(e.meta.camera ?? "antenna") as Focus);
+  const figs = [...page.querySelectorAll<HTMLElement>(".rc-fig[data-d3]")];
+  if (figs.length) { const stops = figs.map((f) => mountDipole(f, f.dataset.d3 as Focus, f.dataset.lab as Lab | undefined)); return () => stops.forEach((x) => x()); }
   return () => {};
 }
 
@@ -107,30 +111,56 @@ function mountElectron(page: HTMLElement) {
   return () => { stop(); anim.destroy(); };
 }
 
-function dipoleFigure(cam: string) {
+type Lab = "length" | "load";
+const LENGTHS: [number, string][] = [[0.1, "λ/10"], [0.5, "λ/2"], [1, "λ"], [1.5, "3λ/2"], [2, "2λ"]];
+const LOADS: [number, string][] = [[0, "Short"], [25, "25 Ω"], [50, "50 Ω"], [73, "73 Ω dipole"], [150, "150 Ω"], [300, "300 Ω"], [Infinity, "Open"]];
+// impedance slider: 0..100 maps to 5 Ω..1 kΩ on a log scale
+const zOf = (v: number) => 5 * 200 ** (v / 100), vOf = (z: number) => (100 * Math.log(z / 5)) / Math.log(200);
+
+function labRow(lab: Lab) {
+  if (lab === "length")
+    return `<div class="rc-lab"><label class="rc-rate"><span class="rc-k hot">Length</span><input type="range" min="0.05" max="2.5" step="0.01" value="0.5" data-lab-in aria-label="Antenna length in wavelengths"><output data-lab-out></output></label>
+      <div class="rc-presets">${LENGTHS.map(([v, t]) => `<button class="rc-btn sm" data-lab-p="${v}" aria-pressed="${v === 0.5}">${t}</button>`).join("")}</div>
+      <dl class="rc-reads" data-lab-reads></dl></div>`;
+  return `<div class="rc-lab"><label class="rc-rate"><span class="rc-k hot">Antenna impedance</span><input type="range" min="0" max="100" step="0.5" value="${vOf(73).toFixed(1)}" data-lab-in aria-label="Antenna impedance"><output data-lab-out></output></label>
+      <div class="rc-presets">${LOADS.map(([v, t]) => `<button class="rc-btn sm" data-lab-p="${v}" aria-pressed="${v === 73}">${t}</button>`).join("")}</div>
+      <dl class="rc-reads" data-lab-reads></dl></div>`;
+}
+
+function dipoleFigure(cam: string, lab?: Lab) {
   const views: [Focus, string][] = [["cable", "Inside the cable"], ["antenna", "The antenna"], ["space", "The space around it"]];
-  return `<figure class="rc-fig"><div class="rc-stage rc-3d"><div class="rc-gl" aria-label="3D view of a coax cable feeding a half-wave dipole, its electrons, and the wave leaving it. Drag to turn, scroll to zoom."></div>
+  const head = lab === "length" ? `<div class="rc-fighead"><span class="rc-k hot">Try it</span><b>Change the antenna's length</b><span>Watch the current, the charge and the wave. Past one wavelength the doughnut splits into lobes.</span></div>`
+    : lab === "load" ? `<div class="rc-fighead"><span class="rc-k hot">Try it</span><b>Change what the cable sees at the end</b><span>A 50 Ω cable meets an antenna. Any other impedance turns part of the wave back, and the two waves make a ripple that stays in place.</span></div>` : "";
+  const real = lab === "length" ? `<p class="rc-real">The pattern and feed resistance are for a thin wire with a sinusoidal current, the standard textbook model (Balanis, <i>Antenna Theory</i>, ch. 4). The cable is hidden here: away from λ/2 the antenna also adds reactance, so a real cable would not be matched.</p>`
+    : lab === "load" ? `<p class="rc-real">Here the antenna is treated as a plain resistance you choose; a real antenna's impedance is set by its length and shape (chapter 3). Spokes: voltage between core and shield. Rings: current. The line above the cable traces the largest voltage each point reaches. At 2.4 GHz in RG-58 (velocity factor 0.66) the quiet spots are 4.1 cm apart.</p>`
+    : `<p class="rc-real">One cycle here takes 3 seconds; at 2.4 GHz it takes 0.42 ns, so time is slowed about 7 billion times. The electrons' motion is magnified several trillion times: in a real Wi-Fi antenna each moves less than an atom's width. Near the antenna the real field is more tangled than the spheres show; from about a wavelength out it settles into them.</p>`;
+  return `<figure class="rc-fig${lab ? " rc-labfig" : ""}" data-d3="${cam}"${lab ? ` data-lab="${lab}"` : ""}>${head}<div class="rc-stage rc-3d"><div class="rc-gl" aria-label="3D view of a coax cable feeding a half-wave dipole, its electrons, and the wave leaving it. Drag to turn, scroll to zoom."></div>
     <div class="rc-cap"><span class="d3e">■ electric field</span> (and positive charge) · <span class="d3h">■ magnetic field</span> (and crowded electrons) · dots: electrons</div>
-    <canvas class="rc-ray" aria-hidden="true"></canvas></div>
+    <canvas class="rc-ray${lab === "length" ? " polar" : ""}" aria-hidden="true"></canvas></div>
+    ${lab ? labRow(lab) : ""}
     <div class="rc-try"><span class="rc-k hot">Look</span>${views.map(([k, t]) => `<button class="rc-btn" data-cam="${k}" aria-pressed="${k === cam}">${t}</button>`).join("")}
       <span class="rc-k" style="margin-left:8px">Show</span>${([["electrons", "Electrons"], ["cable", "Cable fields"], ["shells", "Wave"], ["cut", "Cut away"]] as const).map(([k, t]) => `<button class="rc-btn" data-show="${k}" aria-pressed="true">${t}</button>`).join("")}
       <span class="rc-k" style="margin-left:8px">Colours</span>${Object.entries(PALETTES).map(([k, p]) => `<button class="rc-btn" data-pal="${k}">${p.label}</button>`).join("")}
-      <p class="rc-real">One cycle here takes 3 seconds; at 2.4 GHz it takes 0.42 ns, so time is slowed about 7 billion times. The electrons' motion is magnified several trillion times: in a real Wi-Fi antenna each moves less than an atom's width. Near the antenna the real field is more tangled than the spheres show; from about a wavelength out it settles into them.</p></div></figure>`;
+      ${real}</div></figure>`;
 }
 
-function mountDipole(page: HTMLElement, cam: Focus) {
+function mountDipole(page: HTMLElement, cam: Focus, lab?: Lab) {
   const host = page.querySelector<HTMLElement>(".rc-gl")!, col = colour(host);
   const hex = (n: string) => { const m = col(n).match(/[\d.]+/g)!.map(Number); return `#${m.slice(0, 3).map((x) => Math.round(x).toString(16).padStart(2, "0")).join("")}`; };
   let sc: ReturnType<typeof dipole3d>;
   try { sc = dipole3d(host, { e: hex("--b-ctl"), h: hex("--b-obs"), ink: hex("--ink"), bg: hex("--bg"), mut: hex("--mut") }); }
   catch { host.innerHTML = '<p class="rc-real" style="padding:20px">This view needs WebGL, which this browser has turned off.</p>'; return () => {}; }
   sc.focus(cam);
+  if (lab === "length") sc.set("cable", false);
+  if (lab === "load") sc.setLoad(lineMatch(50, 73).gamma, lineMatch(50, 73).phase);
+  const lab2 = lab ? mountLab(page, lab, sc) : null;
   let pal: Palette = "ember"; try { const v = localStorage.getItem("rc-palette"); if (v && v in PALETTES) pal = v as Palette; } catch { /* fine */ }
   const setPal = (k: Palette) => { pal = k; sc.setPalette(k); page.querySelectorAll("[data-pal]").forEach((x) => x.setAttribute("aria-pressed", String((x as HTMLElement).dataset.pal === k))); try { localStorage.setItem("rc-palette", k); } catch { /* fine */ } };
   setPal(pal);
   page.querySelectorAll<HTMLButtonElement>("[data-pal]").forEach((b) => b.addEventListener("click", () => setPal(b.dataset.pal as Palette)));
   const ray = page.querySelector<HTMLCanvasElement>(".rc-ray")!, g = ray.getContext("2d")!;
   const drawRay = () => {
+    if (lab2) return lab2.draw(col);
     const dpr = Math.min(2, devicePixelRatio || 1), W = ray.clientWidth, H = ray.clientHeight;
     if (ray.width !== W * dpr) { ray.width = W * dpr; ray.height = H * dpr; }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
@@ -142,9 +172,53 @@ function mountDipole(page: HTMLElement, cam: Focus) {
     g.stroke();
   };
   page.querySelectorAll<HTMLButtonElement>("[data-cam]").forEach((b) => b.addEventListener("click", () => { sc.focus(b.dataset.cam as Focus); page.querySelectorAll("[data-cam]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }));
-  page.querySelectorAll<HTMLButtonElement>("[data-show]").forEach((b) => b.addEventListener("click", () => { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(on)); sc.set(b.dataset.show as "electrons", on); }));
+  page.querySelectorAll<HTMLButtonElement>("[data-show]").forEach((b) => {
+    if (lab === "length" && b.dataset.show === "cable") b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(on)); sc.set(b.dataset.show as "electrons", on); });
+  });
   const onResize = () => sc.resize(); addEventListener("resize", onResize);
-  if (still.matches) { sc.step(0.75); drawRay(); return () => { sc.destroy(); removeEventListener("resize", onResize); }; }
+  if (still.matches) { const redraw = () => { sc.step(0); drawRay(); }; lab2?.onChange(redraw); sc.step(0.75); drawRay(); return () => { sc.destroy(); removeEventListener("resize", onResize); }; }
   const stop = loop((dt) => { sc.step(dt); drawRay(); });
   return () => { stop(); sc.destroy(); removeEventListener("resize", onResize); };
+}
+
+/** The "Try it" row under a lab figure: slider, presets, readouts and the 2D graph in the corner. */
+function mountLab(fig: HTMLElement, lab: Lab, sc: ReturnType<typeof dipole3d>) {
+  const input = fig.querySelector<HTMLInputElement>("[data-lab-in]")!, out = fig.querySelector<HTMLOutputElement>("[data-lab-out]")!;
+  const reads = fig.querySelector<HTMLElement>("[data-lab-reads]")!, plot = fig.querySelector<HTMLCanvasElement>(".rc-ray")!;
+  const presets = [...fig.querySelectorAll<HTMLButtonElement>("[data-lab-p]")];
+  let after: () => void = () => {}, z = 73, lWl = 0.5, m = lineMatch(50, 73);
+  const row = (k: string, v: string) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  const pct = (x: number) => (x < 0.001 ? "0%" : x < 0.1 ? `${(x * 100).toFixed(1)}%` : `${Math.round(x * 100)}%`);
+  function apply() {
+    if (lab === "length") {
+      sc.setLength(lWl);
+      const d = dipoleCalc(lWl), cm = (12.5 * lWl).toFixed(lWl < 0.2 ? 2 : 1);
+      out.textContent = `${lWl.toFixed(2)} λ`;
+      const r = !isFinite(d.rFeed) || d.rFeed > 2000 ? "very high (over 2 kΩ)" : d.rFeed < 10 ? `${d.rFeed.toFixed(1)} Ω` : `${Math.round(d.rFeed)} Ω`;
+      reads.innerHTML = row("At 2.4 GHz Wi-Fi", `${cm} cm long`) + row("Feed resistance", r) + row("Gain", `${d.gainDbi.toFixed(1)} dBi`) + row("Lobes, side view", `${d.lobes}`) + row("Strongest toward", d.peakTiltDeg < 1 ? "the horizon" : `${Math.round(d.peakTiltDeg)}° off the horizon`);
+      presets.forEach((b) => b.setAttribute("aria-pressed", String(Math.abs(Number(b.dataset.labP) - lWl) < 0.005)));
+    } else {
+      m = isFinite(z) ? lineMatch(50, z) : { ...lineMatch(50, 1e12), gamma: 1, phase: 0, vswr: Infinity, returnLossDb: 0, mismatchLossDb: Infinity, delivered: 0 };
+      sc.setLoad(m.gamma, m.phase);
+      out.textContent = z === 0 ? "short circuit" : !isFinite(z) ? "open circuit" : `${z < 100 ? z.toFixed(0) : Math.round(z)} Ω`;
+      reads.innerHTML = row("Reflected, amplitude |Γ|", m.gamma.toFixed(2)) + row("VSWR", isFinite(m.vswr) ? m.vswr.toFixed(2) : "∞") + row("Power turned back", pct(m.gamma ** 2)) + row("Reaches the antenna", pct(m.delivered)) + row("Return loss", isFinite(m.returnLossDb) ? `${m.returnLossDb.toFixed(1)} dB` : "∞ (no reflection)");
+      presets.forEach((b) => { const v = Number(b.dataset.labP); b.setAttribute("aria-pressed", String(v === z || (!isFinite(v) && !isFinite(z)))); });
+    }
+    after();
+  }
+  input.addEventListener("input", () => { if (lab === "length") lWl = Number(input.value); else { const v = Number(input.value); z = v <= 0 ? 0 : v >= 100 ? Infinity : zOf(v); } apply(); });
+  presets.forEach((b) => b.addEventListener("click", () => {
+    const v = Number(b.dataset.labP);
+    if (lab === "length") { lWl = v; input.value = String(v); } else { z = v; input.value = String(v === 0 ? 0 : !isFinite(v) ? 100 : vOf(v)); }
+    apply();
+  }));
+  apply();
+  return {
+    onChange(fn: () => void) { after = fn; },
+    draw(col: (n: string, a?: number) => string) {
+      if (lab === "length") drawPolar(plot, col, lWl, false);
+      else drawLine(plot, col, m.gamma, m.phase, 1.6 / 0.66, sc.phase(), "stand") // the 1.6 λ cable, in wavelengths inside it;
+    },
+  };
 }

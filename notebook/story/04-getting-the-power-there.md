@@ -6,6 +6,7 @@ chapter: 4
 status: draft
 animation: dipole3d
 camera: cable
+lab: load
 see: "#standing-waves"
 next: story-5
 ---

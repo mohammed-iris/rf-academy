@@ -6,6 +6,7 @@ chapter: 3
 status: draft
 animation: dipole3d
 camera: antenna
+lab: length
 see: "#bench/antenna"
 next: story-4
 ---

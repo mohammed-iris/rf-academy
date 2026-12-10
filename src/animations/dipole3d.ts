@@ -2,16 +2,21 @@
 // inside the cable, and the radiated wave as surfaces of constant phase spreading outward. three.js (WebGL).
 //
 // Physics (λ = 1 scene unit; time slowed so one cycle takes PERIOD seconds):
-// - Antenna current: standing wave I(y,t) = cos(ky)·cos(ωt) on |y| ≤ λ/4 (largest at the feed, zero at the tips).
-// - Charge from continuity, ∂ρ/∂t = −∂I/∂y: ρ(y,t) = sin(ky)·sin(ωt). The tips charge up alternately.
-// - Electron displacement along the wire: ξ = ∫v dt with v ∝ −I, so ξ ∝ −cos(ky)·sin(ωt). Real displacement at
-//   2.4 GHz is about 10⁻¹⁵ m; here it is magnified to be seen, and the page says so.
-// - Cable: TEM wave in the gap, radial E and circular H, travelling toward the antenna at v = VF·c:
-//   V(x,t) ∝ cos(ωt − kx/VF).
-// - Space: far-field E ∝ sinθ·cos(ωt − kr)/r, along θ; H along φ, in phase. Crest surfaces are spheres
-//   kr − ωt = mπ, drawn with brightness ∝ sinθ/r: the doughnut is not drawn, it emerges.
+// - Antenna of total length L (default λ/2), arms |y| ≤ h = L/2. Standing current I(y,t) = sin(k(h − |y|))·cos(ωt):
+//   zero at the tips; for L = λ/2 this is cos(ky), largest at the feed.
+// - Charge from continuity, ∂ρ/∂t = −∂I/∂y: ρ(y,t) = sign(y)·cos(k(h − |y|))·sin(ωt). The tips charge up alternately.
+// - Electron displacement along the wire: ξ = ∫v dt with v ∝ −I, so ξ ∝ −sin(k(h − |y|))·sin(ωt). Real displacement
+//   at 2.4 GHz is about 10⁻¹⁵ m; here it is magnified to be seen, and the page says so.
+// - Cable: TEM wave in the gap, radial E and circular H. Forward wave toward the antenna at v = VF·c plus the wave
+//   reflected by the load, Γ = |Γ|e^{jφ}, with d the distance back from the antenna and β = k/VF:
+//   V ∝ cos(ωt + βd) + |Γ|cos(ωt − βd + φ),  I ∝ cos(ωt + βd) − |Γ|cos(ωt − βd + φ).
+//   The antenna then receives (1 − |Γ|²) of the power, so its current and the radiated field scale by √(1 − |Γ|²).
+// - Space: far-field E ∝ F(θ)·cos(ωt − kr)/r along θ, F(θ) = [cos(πL·cosθ) − cos(πL)]/sinθ (L in wavelengths);
+//   H along φ, in phase. Crest surfaces are spheres kr − ωt = mπ, drawn with brightness ∝ |F(θ)|/r and colour by the
+//   sign of F: the doughnut, and for longer antennas the lobes, are not drawn, they emerge.
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { dipolePattern } from "../chain";
 
 export type Focus = "cable" | "antenna" | "space";
 /** Colour palettes: e = electric field (and positive charge), h = magnetic field (and crowded electrons),
@@ -22,7 +27,7 @@ export const PALETTES = {
   gold: { label: "Gold and violet", e: "#ffd166", h: "#a78bfa", n: "#7a6a3a" },
 } as const;
 export type Palette = keyof typeof PALETTES;
-const TAU = Math.PI * 2, K = TAU, PERIOD = 3, VF = 0.66, ARM = 0.25, WIRE_R = 0.006;
+const TAU = Math.PI * 2, K = TAU, PERIOD = 3, VF = 0.66, WIRE_R = 0.006, BETA = K / VF;
 const CABLE = { r1: 0.012, r2: 0.04, x0: -1.6 }; // core and shield radii (enlarged to be seen), cable start
 
 export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: string; bg: string; mut: string }) {
@@ -47,13 +52,17 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
 
   // ---- the antenna: two copper arms with a feed gap, tinted by charge ----
   const copper = new THREE.MeshStandardMaterial({ color: 0xc8843f, metalness: 0.8, roughness: 0.35, transparent: true, opacity: 0.35 });
-  const SEG = 40, arms: THREE.Mesh[] = [];
-  for (const s of [1, -1]) {
-    const g = new THREE.CylinderGeometry(WIRE_R, WIRE_R, ARM - 0.01, 16, SEG, true);
-    g.translate(0, s * (0.005 + (ARM - 0.01) / 2), 0);
+  let L = 0.5, arm = 0.25, iNorm = 1, fMax = 1, f90 = 1; // length in λ, one arm, current and pattern normalisers
+  const arms: THREE.Mesh[] = [];
+  const armGeo = (s: number) => {
+    const g = new THREE.CylinderGeometry(WIRE_R, WIRE_R, arm - 0.01, 16, Math.max(24, Math.round(arm * 160)), true);
+    g.translate(0, s * (0.005 + (arm - 0.01) / 2), 0);
     g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
-    const m = new THREE.Mesh(g, copper.clone()); (m.material as THREE.MeshStandardMaterial).vertexColors = true;
-    arms.push(m); scene.add(m);
+    return g;
+  };
+  for (const s of [1, -1]) {
+    const m = new THREE.Mesh(armGeo(s), copper.clone()); (m.material as THREE.MeshStandardMaterial).vertexColors = true;
+    m.userData.s = s; arms.push(m); scene.add(m);
   }
 
   // ---- electrons: a cloud inside each arm and in the cable core ----
@@ -61,7 +70,7 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
   for (let i = 0; i < N; i++) {
     const inCable = i % 3 === 0, a = Math.random() * TAU, rr = Math.sqrt(Math.random());
     if (inCable) { where[i] = 1; base.set([CABLE.x0 + Math.random() * (-CABLE.x0 - 0.02), rr * CABLE.r1 * 0.9 * Math.cos(a), rr * CABLE.r1 * 0.9 * Math.sin(a)], i * 3); }
-    else { const y = (Math.random() < 0.5 ? 1 : -1) * (0.006 + Math.random() * (ARM - 0.012)); base.set([rr * WIRE_R * 0.85 * Math.cos(a), y, rr * WIRE_R * 0.85 * Math.sin(a)], i * 3); }
+    else { const u = (Math.random() < 0.5 ? 1 : -1) * Math.random(); base.set([rr * WIRE_R * 0.85 * Math.cos(a), u, rr * WIRE_R * 0.85 * Math.sin(a)], i * 3); } // u: signed fraction along an arm
   }
   const epos = new Float32Array(N * 3);
   const egeo = new THREE.BufferGeometry(); egeo.setAttribute("position", new THREE.BufferAttribute(epos, 3));
@@ -84,12 +93,29 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
     const ring = new THREE.Mesh(new THREE.TorusGeometry((CABLE.r1 + CABLE.r2) / 2, 0.0016, 6, 40), new THREE.MeshBasicMaterial({ color: H, transparent: true, opacity: 0.5 }));
     ring.rotation.y = Math.PI / 2; ring.position.x = CABLE.x0 + ((i + 0.5) / ST) * len; ring.userData.x = ring.position.x; coax.add(ring); rings.push(ring);
   }
+  // standing-wave envelope over the cable: the largest voltage each point ever reaches, |1 + Γe^{−j2βd}|
+  let gam = 0, gph = 0, feed = 1; // |Γ|, its phase, and √(1 − |Γ|²): the share of field that reaches the antenna
+  const EN = 240, envPos = new Float32Array(EN * 3 * 2);
+  const env = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: WHITE, transparent: true, opacity: 0.7 }));
+  env.geometry.setAttribute("position", new THREE.BufferAttribute(envPos, 3)); coax.add(env);
+  const envAt = (d: number) => Math.hypot(1 + gam * Math.cos(gph - 2 * BETA * d), gam * Math.sin(gph - 2 * BETA * d));
+  function buildEnvelope() {
+    for (let i = 0; i < EN; i++) {
+      const x = CABLE.x0 + (i / (EN - 1)) * len, y = CABLE.r2 + 0.008 + (0.03 * envAt(-x)) / (1 + gam);
+      // two line pieces per point: the curve on top, and a short tick down to the shield every few points
+      envPos.set([x, y, 0, x, i % 6 === 0 ? CABLE.r2 + 0.004 : y, 0], i * 6);
+    }
+    env.geometry.attributes.position.needsUpdate = true;
+  }
+  // join neighbours: rebuild as a strip of segments
+  const envIdx: number[] = []; for (let i = 0; i < EN - 1; i++) envIdx.push(2 * i, 2 * i + 2); for (let i = 0; i < EN; i += 6) envIdx.push(2 * i, 2 * i + 1);
+  env.geometry.setIndex(envIdx); buildEnvelope();
 
   // ---- radiated wave: crest spheres, brightness ∝ sinθ / r (the doughnut emerges) ----
   const clipA = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0), clipB = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
   const shellMat = (sign: number) => new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide, clipping: true, clippingPlanes: [clipA, clipB], clipIntersection: true,
-    uniforms: { col: { value: sign > 0 ? E : INK }, rad: { value: 1 }, amp: { value: 1 } },
+    uniforms: { col: { value: sign > 0 ? E : INK }, col2: { value: sign > 0 ? INK : E }, rad: { value: 1 }, amp: { value: 1 }, len: { value: 0.5 }, fmax: { value: 1 }, r0: { value: 0.12 } },
     vertexShader: `#include <clipping_planes_pars_vertex>
       varying vec3 vP; varying vec3 vN; varying vec3 vV; varying float vD;
       void main(){ vP = position; vec4 mvPosition = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mvPosition.xyz); vD = length(mvPosition.xyz);
@@ -97,14 +123,16 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
       #include <clipping_planes_vertex>
       }`,
     fragmentShader: `#include <clipping_planes_pars_fragment>
-      uniform vec3 col; uniform float rad; uniform float amp; varying vec3 vP; varying vec3 vN; varying vec3 vV; varying float vD;
+      uniform vec3 col; uniform vec3 col2; uniform float rad; uniform float amp; uniform float len; uniform float fmax; uniform float r0;
+      varying vec3 vP; varying vec3 vN; varying vec3 vV; varying float vD;
       void main(){
         #include <clipping_planes_fragment>
-        float s = length(vP.xz) / max(length(vP), 1e-4);          // sin(theta), theta from the wire (y axis)
-        float a = amp * s * min(1.0, 0.7 / rad) * smoothstep(0.12, 0.35, rad);   // field strength: sin(theta) / r
+        float r = max(length(vP), 1e-4), c = vP.y / r, s = length(vP.xz) / r;   // cos and sin of theta, theta from the wire
+        float F = (cos(3.14159265 * len * c) - cos(3.14159265 * len)) / max(s, 1e-3) / fmax;  // dipole pattern, signed
+        float a = amp * abs(F) * min(1.0, 0.7 / rad) * smoothstep(r0, r0 + 0.23, rad);   // field strength: |F(theta)| / r
         float rim = 0.35 + 0.65 * pow(1.0 - abs(dot(vN, vV)), 2.0);              // edges read as a surface
         float near = smoothstep(0.08, 0.7, vD);                                    // surfaces right by the camera step aside
-        gl_FragColor = vec4(col, clamp(a * rim, 0.0, 1.0) * 0.8 * near);
+        gl_FragColor = vec4(F >= 0.0 ? col : col2, clamp(a * rim, 0.0, 1.0) * 0.8 * near);
       }`,
   });
   const SH = 10, shells: THREE.Mesh[] = [];
@@ -133,7 +161,8 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
     space: [[2.6, 1.5, 3.4], [0, 0, 0]],
   };
   let view: Focus = "antenna";
-  function focus(f: Focus) { view = f; const [p, at] = FOCUS[f]; goal = { p: new THREE.Vector3(...p), at: new THREE.Vector3(...at) }; }
+  function focus(f: Focus) { view = f; const [p, at] = FOCUS[f], k = f === "antenna" ? Math.max(1, L * 2.2) : f === "space" ? Math.max(1, L * 0.9) : 1; goal = { p: new THREE.Vector3(...p).multiplyScalar(k), at: new THREE.Vector3(...at) }; }
+  const vAt = (x: number, wt: number) => { const d = -x; return (Math.cos(wt + BETA * d) + gam * Math.cos(wt - BETA * d + gph)) / (1 + gam); };
   function resize() { const w = host.clientWidth || 300, h = host.clientHeight || 200; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 
   function step(dt: number) {
@@ -142,45 +171,51 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
     // antenna charge tint: orange where electrons are missing (+), blue where they crowd (−)
     for (const m of arms) {
       const p = m.geometry.attributes.position as THREE.BufferAttribute, c = m.geometry.attributes.color as THREE.BufferAttribute;
-      for (let i = 0; i < p.count; i++) { const rho = Math.sin(K * p.getY(i)) * sw, col = rho >= 0 ? E : H, a = Math.min(1, Math.abs(rho)); c.setXYZ(i, 0.3 + (col.r - 0.3) * a, 0.3 + (col.g - 0.3) * a, 0.3 + (col.b - 0.3) * a); }
+      for (let i = 0; i < p.count; i++) { const y = p.getY(i), rho = Math.sign(y) * Math.cos(K * (arm - Math.abs(y))) * sw * feed, col = rho >= 0 ? E : H, a = Math.min(1, Math.abs(rho)); c.setXYZ(i, 0.3 + (col.r - 0.3) * a, 0.3 + (col.g - 0.3) * a, 0.3 + (col.b - 0.3) * a); }
       c.needsUpdate = true; (m.material as THREE.MeshStandardMaterial).opacity = 0.55;
     }
     // electrons: magnified displacement along the conductor
     for (let i = 0; i < N; i++) {
       const x = base[i * 3], y = base[i * 3 + 1], z = base[i * 3 + 2];
-      if (where[i] === 0) { const d = -0.012 * Math.cos(K * y) * sw; let ny = y + d; if (Math.abs(ny) > ARM - 0.003) ny = Math.sign(ny) * (ARM - 0.003); if (Math.abs(ny) < 0.006) ny = Math.sign(y) * 0.006; epos.set([x, ny, z], i * 3); }
-      else { const d = -0.012 * Math.sin(wt - (K * x) / VF); epos.set([x + d, y, z], i * 3); }
+      if (where[i] === 0) {
+        const y0 = Math.sign(y) * (0.006 + Math.abs(y) * (arm - 0.012)), d = (-0.012 * feed * Math.sin(K * (arm - Math.abs(y0))) * sw) / iNorm;
+        let ny = y0 + d; if (Math.abs(ny) > arm - 0.003) ny = Math.sign(ny) * (arm - 0.003); if (Math.abs(ny) < 0.006) ny = Math.sign(y0) * 0.006; epos.set([x, ny, z], i * 3);
+      } else if (!show.cable) epos.set([0, -50, 0], i * 3); // cable hidden: its electrons go with it
+      else { const dd = -x, d = (-0.012 * (Math.sin(wt + BETA * dd) - gam * Math.sin(wt - BETA * dd + gph))) / (1 + gam); epos.set([x + d, y, z], i * 3); }
     }
     egeo.attributes.position.needsUpdate = true; electrons.visible = show.electrons;
     // cable: radial E spokes, length and sign follow V(x,t); H rings brighten with the current in phase
     let o = 0;
     for (let i = 0; i < ST; i++) {
-      const x = CABLE.x0 + ((i + 0.5) / ST) * len, v = Math.cos(wt - (K * x) / VF), col = v >= 0 ? E : INK;
+      const x = CABLE.x0 + ((i + 0.5) / ST) * len, v = vAt(x, wt), col = v >= 0 ? E : INK;
       for (let j = 0; j < SP; j++) {
         const a = (j / SP) * TAU, cy = Math.cos(a), cz = Math.sin(a), r0 = CABLE.r1 + 0.002, r1 = r0 + (CABLE.r2 - CABLE.r1 - 0.004) * Math.abs(v);
         spokePos.set([x, r0 * cy, r0 * cz, x, r1 * cy, r1 * cz], o * 6); spokeCol.set([col.r, col.g, col.b, col.r, col.g, col.b], o * 6); o++;
       }
     }
     spokes.geometry.attributes.position.needsUpdate = true; spokes.geometry.attributes.color.needsUpdate = true;
-    for (const r of rings) { const v = Math.cos(wt - (K * r.userData.x) / VF); (r.material as THREE.MeshBasicMaterial).opacity = 0.12 + 0.75 * Math.abs(v); }
-    coax.visible = show.cable;
+    for (const r of rings) { const d = -r.userData.x, cur = (Math.cos(wt + BETA * d) - gam * Math.cos(wt - BETA * d + gph)) / (1 + gam); (r.material as THREE.MeshBasicMaterial).opacity = 0.12 + 0.75 * Math.abs(cur); }
+    coax.visible = show.cable; env.visible = gam > 0.004;
     // crest spheres: kr − ωt = mπ  →  r = (m + ωt/π)/2·λ, sign alternates with m
     const shift = ((wt / Math.PI) % 2 + 2) % 2;
     shells.forEach((s, m) => {
       const r = (m + shift) / 2; s.scale.setScalar(r);
       const mat = s.material as THREE.ShaderMaterial; mat.uniforms.rad.value = r;
       const pos = m % 2 === 0; // cos(kr − ωt) = (−1)^m
-      mat.uniforms.col.value = pos ? E : INK;
-      mat.uniforms.amp.value = view === "cable" ? 0.18 : view === "antenna" ? 0.4 : 1; // close views: the shells step back
+      mat.uniforms.col.value = pos ? E : INK; mat.uniforms.col2.value = pos ? INK : E;
+      mat.uniforms.len.value = L; mat.uniforms.fmax.value = fMax; mat.uniforms.r0.value = Math.max(0.12, arm * 0.9); // far field only beyond the wire
+      mat.uniforms.amp.value = feed * (view === "cable" ? 0.18 : view === "antenna" ? 0.28 : 1); // close views: the shells step back
       s.visible = show.shells && r > 0.12 && r < 5;
       mat.clipIntersection = true; mat.clippingPlanes = show.cut ? [clipA, clipB] : [];
     });
     // arrows on the crest nearest 1.2 λ along +x: E along θ (vertical there), H along φ, travel along r
-    const mA = Math.round(2 * 1.2 - shift), rA = (mA + shift) / 2, pos = new THREE.Vector3(rA, 0, 0), sgn = mA % 2 === 0 ? -1 : 1; // E = E_θ θ̂, θ̂ = −ŷ on the equator
+    const rr0 = Math.max(1.2, arm + 0.5), mA = Math.round(2 * rr0 - shift), rA = (mA + shift) / 2, pos = new THREE.Vector3(rA, 0, 0), sgn = (mA % 2 === 0 ? -1 : 1) * Math.sign(f90 || 1); // E = E_θ θ̂, θ̂ = −ŷ on the equator
     // E × H points outward, along the direction of travel
     aim(aE, pos, new THREE.Vector3(0, sgn, 0)); aim(aH, pos, new THREE.Vector3(0, 0, sgn)); aim(aT, pos, new THREE.Vector3(1, 0, 0));
     arrowAt.copy(pos); arrowSign = sgn;
-    [aE, aH, aT].forEach((a) => (a.visible = show.shells && view !== "cable"));
+    const aOn = show.shells && view !== "cable" && Math.abs(f90) * feed > 0.12; // no arrows where the wave is (nearly) zero
+    [aE, aH].forEach((a) => a.scale.setScalar(Math.max(0.35, Math.abs(f90) * feed)));
+    [aE, aH, aT].forEach((a) => (a.visible = aOn));
     if (goal) { camera.position.lerp(goal.p, 0.06); controls.target.lerp(goal.at, 0.06); if (camera.position.distanceTo(goal.p) < 0.003) goal = null; }
     controls.update();
     renderer.render(scene, camera);
@@ -196,23 +231,38 @@ export function dipole3d(host: HTMLElement, cols: { e: string; h: string; ink: s
   }
   controls.addEventListener("start", () => { goal = null; });
   const arrowAt = new THREE.Vector3(1.2, 0, 0); let arrowSign = 1;
+  const aShow = () => show.shells && view !== "cable" && Math.abs(f90) * feed > 0.12;
   const vec = (x: number, y: number, z: number) => () => new THREE.Vector3(x, y, z);
   tag("Electric field E (between core and shield)", "e", vec(-0.5, CABLE.r2 + 0.01, 0), () => show.cable && view === "cable");
   tag("Magnetic field H (rings round the core)", "h", vec(-0.3, -CABLE.r2 - 0.012, 0), () => show.cable && view === "cable");
   tag("Electrons in the core", "", vec(-0.75, 0, CABLE.r1), () => show.electrons && view === "cable");
   tag("Shield (cut away)", "", vec(-1.0, CABLE.r2 * 0.7, -CABLE.r2 * 0.7), () => show.cable && view === "cable");
-  tag("Antenna: electrons slosh along it", "", vec(0, ARM + 0.02, 0), () => view !== "space");
+  tag("Antenna: electrons slosh along it", "", () => new THREE.Vector3(0, arm + 0.02, 0), () => view !== "space");
+  tag("Standing-wave envelope: quiet spots every half wavelength", "", vec(-0.9, CABLE.r2 + 0.05, 0), () => show.cable && view === "cable" && gam > 0.004);
   tag("Feed point", "", vec(0, -0.03, 0), () => view === "antenna");
-  tag("E", "e", () => arrowAt.clone().add(new THREE.Vector3(0, 0.2 * arrowSign, 0)), () => show.shells && view !== "cable");
-  tag("H", "h", () => arrowAt.clone().add(new THREE.Vector3(0, 0, 0.2 * arrowSign)), () => show.shells && view !== "cable");
-  tag("travel", "", () => arrowAt.clone().add(new THREE.Vector3(0.22, 0, 0)), () => show.shells && view !== "cable");
+  tag("E", "e", () => arrowAt.clone().add(new THREE.Vector3(0, 0.2 * arrowSign, 0)), aShow);
+  tag("H", "h", () => arrowAt.clone().add(new THREE.Vector3(0, 0, 0.2 * arrowSign)), aShow);
+  tag("travel", "", () => arrowAt.clone().add(new THREE.Vector3(0.22, 0, 0)), aShow);
   tag("Wave crest", "e", () => new THREE.Vector3(0, 1.0, 0.9), () => show.shells && view === "space");
   resize();
   return {
     step, resize, focus,
     set(k: keyof typeof show, v: boolean) { show[k] = v; },
     /** E along the +x ray at distance r (far-field shape, for the graph overlay). */
-    eAlongRay: (r: number) => Math.cos(K * r - (TAU * t) / PERIOD) * Math.min(1, 0.35 / Math.max(r, 0.05)),
+    eAlongRay: (r: number) => feed * f90 * Math.cos(K * r - (TAU * t) / PERIOD) * Math.min(1, 0.35 / Math.max(r, 0.05)),
+    /** Total antenna length in wavelengths (0.05 to 2.5): rebuilds the wire and the pattern. */
+    setLength(lWl: number) {
+      L = Math.min(2.5, Math.max(0.05, lWl)); arm = L / 2;
+      iNorm = K * arm < Math.PI / 2 ? Math.sin(K * arm) : 1;
+      fMax = 0; for (let i = 1; i < 720; i++) fMax = Math.max(fMax, Math.abs(dipolePattern((i * Math.PI) / 720, L)));
+      f90 = dipolePattern(Math.PI / 2, L) / (fMax || 1);
+      for (const m of arms) { m.geometry.dispose(); m.geometry = armGeo(m.userData.s); }
+      if (view !== "cable") focus(view);
+    },
+    /** Reflection at the antenna, Γ = gamma·e^{j·phase}: sets the standing wave on the cable and the power that gets through. */
+    setLoad(gamma: number, phase: number) { gam = Math.min(1, Math.max(0, gamma)); gph = phase; feed = Math.sqrt(Math.max(0, 1 - gam * gam)); buildEnvelope(); },
+    /** The current clock phase ωt, so 2D graphs can follow the 3D scene. */
+    phase: () => (TAU * t) / PERIOD,
     setPalette(pl: Palette) {
       const P = PALETTES[pl]; E.set(P.e); H.set(P.h); INK.set(P.n);
       for (const r2 of rings) (r2.material as THREE.MeshBasicMaterial).color.copy(H);
