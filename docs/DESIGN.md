@@ -225,3 +225,13 @@ plain sentence with a real number, and usually one action (pick Wi-Fi, open Feed
 walk the receiver away). Story chapters pulse the first "Try this" button until it is pressed. The top-bar switch
 picks Beginner (plain names first with the technical term beside them, "?" on explained values, advanced settings
 hidden) or Engineer (everything). The choice and "seen" flags are kept in the browser (`src/tour.ts`).
+
+## 3D scene: cable, antenna, space (December 2026)
+
+`src/animations/dipole3d.ts` (three.js, bundled): a camera flies from inside the coax to the antenna to the space
+around it. Shown physically: electrons in the copper sloshing (standing current cos(ky)·cos(ωt), magnified and
+labelled so), charge piling up at the tips (continuity), the TEM wave in the cable gap (radial E spokes and H rings
+travelling at VF·c), and the radiated wave as crest spheres kr − ωt = mπ whose brightness follows sinθ / r, so the
+doughnut appears by itself. Arrows ride one crest (E along θ, H along φ, travel outward) and a small graph shows E
+along one ray. Used by story chapters 2 to 4 (front matter `animation: dipole3d`, `camera: cable | antenna | space`).
+Limits: the near field is drawn as the far-field spheres (stated on the page); time slowed about 7 billion times.

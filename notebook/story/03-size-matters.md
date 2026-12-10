@@ -4,6 +4,8 @@ title: Size matters
 level: story
 chapter: 3
 status: draft
+animation: dipole3d
+camera: antenna
 see: "#bench/antenna"
 next: story-4
 ---

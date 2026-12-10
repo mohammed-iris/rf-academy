@@ -225,3 +225,6 @@ h2{font-size:22px;line-height:1.2;margin:32px 0 12px;font-weight:600}
 .obs{color:var(--b-obs)}
 .rc-soon{display:flex;flex-direction:column;gap:6px;margin-top:20px;padding:22px;border:1px dashed var(--line);border-radius:16px;color:var(--ink);text-decoration:none;background:var(--panel)}.rc-soon b{font:500 20px var(--serif)}.rc-soon:hover{border-color:var(--b-ctl)}
 .rc-turn{margin-top:28px;max-width:680px;border-left:3px solid var(--b-ctl);padding:4px 0 4px 20px}.rc-turn p{font:400 18px/1.6 var(--serif);margin:8px 0 0}.rc-turn strong{font:600 13px "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.04em;color:var(--b-ctl)}
+.rc-3d{height:clamp(340px,62vh,600px)}.rc-gl{position:absolute;inset:0}.rc-gl canvas{cursor:grab;touch-action:none}
+.rc-stage canvas.rc-ray{position:absolute;inset:auto 14px 14px auto;width:min(320px,50%);height:84px;border-radius:8px;cursor:default}
+@media(max-width:600px){.rc-stage canvas.rc-ray{inset:auto 10px 10px 10px;width:auto;height:70px}}

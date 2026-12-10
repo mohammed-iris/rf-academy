@@ -4,6 +4,8 @@ title: Many electrons
 level: story
 chapter: 2
 status: draft
+animation: dipole3d
+camera: antenna
 see: "#rubber-duck-antenna"
 next: story-3
 ---
