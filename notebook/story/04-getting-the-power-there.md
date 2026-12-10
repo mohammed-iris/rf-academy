@@ -31,8 +31,8 @@ trough they cancel. The result is a pattern that seems to stand still on the cab
 every half wavelength. Engineers measure it as the voltage standing wave ratio, VSWR.
 
 A half-wave dipole of 73 Ω on a 50 Ω cable has a VSWR of about 1.5. About 4% of the power comes back; 96% goes out.
-Most radios are content up to 2 : 1, where about 11% returns. Beyond that, the reflected power heats the radio
-instead of reaching your phone.
+Most radios are content up to 2 : 1, where about 11% returns. Beyond that, many radios turn their power down to
+protect themselves, and less reaches your phone.
 
 ## Turning point
 

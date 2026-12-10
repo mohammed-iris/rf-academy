@@ -45,7 +45,7 @@ is green light, with waves half a millionth of a metre long. They are the same t
 
 **1865 · James Clerk Maxwell**
 
-In London, Maxwell wrote four relations between electricity and magnetism and found they allowed a ripple that carries itself through empty space. He worked out its speed and found it equal to the speed of light. "Light itself," he concluded, is such a wave. Twenty years later, in 1887, Heinrich Hertz made sparks jump in his laboratory in Karlsruhe and detected the invisible waves across the room, exactly as Maxwell had predicted.
+In London, Maxwell set out the equations linking electricity and magnetism and found they allowed a ripple that carries itself through empty space. Its speed came out equal to the measured speed of light, and he wrote that "light is an electromagnetic disturbance propagated through the field according to electromagnetic laws." Over 1886 to 1888, Heinrich Hertz made sparks jump in his laboratory in Karlsruhe and detected the invisible waves across the room, as Maxwell had predicted.
 
 ## Takeaway
 

@@ -15,7 +15,7 @@ When does a wire become an antenna?
 ## Opening
 
 Pick up any copper wire. It looks still, solid, finished. But inside it is a crowd: in every cubic centimetre of
-copper, about a hundred thousand billion billion electrons are free to wander, a restless sea held in place by the
+copper, about 85 thousand billion billion electrons (8.5 × 10²²) are free to wander, a restless sea held in place by the
 metal around it.
 
 Push on that sea from one end, with the radio connected to the wire, and the whole crowd shifts together. Not one
@@ -39,7 +39,7 @@ where the phones and laptops are, not up at the ceiling.
 
 **1820 and 1831 · Ørsted and Faraday**
 
-In 1820, during a lecture in Copenhagen, Hans Christian Ørsted saw a compass needle swing when he switched on a current: moving electric charge makes magnetism. In 1831, Michael Faraday showed the reverse, that changing magnetism drives current. Faraday, who never trained in mathematics, pictured both as lines of force filling space. Those lines are the field lines in these animations.
+In 1820 in Copenhagen, Hans Christian Ørsted saw a compass needle swing when he switched on a current, by most accounts during a lecture: moving electric charge makes magnetism. In 1831, Michael Faraday showed the reverse, that changing magnetism drives current. Faraday, who had almost no training in mathematics, pictured both as lines of force filling space. Those lines are the field lines in these animations.
 
 ## Takeaway
 

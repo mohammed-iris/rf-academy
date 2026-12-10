@@ -24,9 +24,9 @@ By the time your Wi-Fi has travelled 10 m it has thinned a million times over, a
 walls. Plasterboard takes a few decibels; concrete takes ten or more; your own body takes a few. Each wall cuts what is
 left by another large fraction, which is why one more room can be the difference between a strong signal and none.
 
-Medium-wave AM plays by other rules. Its 300 m waves hug the ground by day. At night, the layer of the upper
-atmosphere that absorbs them fades away, and a higher layer of charged air, about 300 km up, bounces them back to
-Earth hundreds or thousands of kilometres away. That is why you can hear distant AM stations only after sunset.
+Medium-wave AM plays by other rules. Its 300 m waves hug the ground by day. At night, the lowest layer of the upper
+atmosphere, which absorbs them by day, fades away, and a layer of charged air about 100 km up bounces them back to
+Earth hundreds of kilometres away, sometimes more than a thousand. That is why you can hear distant AM stations only after sunset.
 
 ## Turning point
 
@@ -50,3 +50,4 @@ takes another 6 dB.
 
 - Friis, H. T., "A note on a simple transmission formula", *Proc. IRE*, 1946: free-space path loss.
 - Rappaport, *Wireless Communications*, ch. 4: path loss, walls and the ionosphere.
+- ITU-R P.1147: sky-wave field strength from 150 to 1 700 kHz (night-time reflection from the ionosphere's E region, near 100 km).

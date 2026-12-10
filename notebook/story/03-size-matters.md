@@ -17,9 +17,10 @@ Why is a Wi-Fi antenna about 6 cm long, and an AM radio mast taller than a build
 Push a child on a swing. Push at random and you fight the swing; push in time with its own rhythm and a small
 push sends it soaring. Every swing has a natural rhythm, set by the length of its ropes.
 
-A wire has one too. When the radio shakes the electrons at one end, the push runs along the wire, reaches the tip,
-and comes back. If the trip out and back takes exactly one cycle of the wave, every new push arrives just as the last
-one returns, and the electrons swing hardest. That happens when the wire is half a wavelength long.
+A wire has one too. The radio pushes the electrons from the middle, and the push runs out along the wire at nearly
+the speed of light, reaches the tips and turns back, so the electrons slosh from one tip to the other and back. If one
+full slosh, tip to tip and back again, takes exactly one cycle of the wave, every new push from the radio arrives in
+time with the slosh, and the electrons swing hardest. That happens when the wire is half a wavelength long.
 
 ## After
 
@@ -36,7 +37,7 @@ shaking in opposite directions, and the doughnut splits into several lobes point
 
 **1901 · Guglielmo Marconi**
 
-On 12 December 1901, in Newfoundland, Marconi heard three faint clicks, the letter S in Morse code, sent from Cornwall across the Atlantic. His antennas were huge wires sized to long waves. Getting transmitter and receiver to the same rhythm, tuning, made it possible to share the air between stations; Oliver Lodge had patented a way to do it in 1897.
+On 12 December 1901, in Newfoundland, Marconi reported hearing three faint clicks, the letter S in Morse code, sent from Cornwall across the Atlantic. His antennas were huge wires sized to long waves. Getting transmitter and receiver to the same rhythm, tuning, made it possible to share the air between stations; Oliver Lodge had patented a way to do it in 1897.
 
 ## Takeaway
 
