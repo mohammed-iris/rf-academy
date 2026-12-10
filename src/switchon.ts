@@ -40,6 +40,8 @@ export class SwitchOn {
   I: Float64Array;
   /** charge carried through each cell lately (∫I dt, slowly forgotten): how far the electrons there have moved */
   Q: Float64Array;
+  /** recent peak of |I| in each cell (fades over about 1.5 cycles): the envelope, which settles into the standing wave */
+  Ienv: Float64Array;
   feed: FeedWaves = { fwd: 0, bounce: 0, leak: 0, back: 0 };
   /** amplitude of the antenna current at the feed, one value per step from switch-on (for the radiated wave) */
   env: number[] = [];
@@ -54,7 +56,7 @@ export class SwitchOn {
     this.gammaJ = (this.za - this.z0) / (this.za + this.z0);
     this.alpha = this.radiating ? Math.atanh(Math.min(0.999, this.rin / this.za)) / arm : 0; // tanh(αh) = Rin / Za
     const n = this.nC + this.nA + 1, dt = this.dt;
-    this.V = new Float64Array(n); this.I = new Float64Array(n - 1); this.Q = new Float64Array(n - 1);
+    this.V = new Float64Array(n); this.I = new Float64Array(n - 1); this.Q = new Float64Array(n - 1); this.Ienv = new Float64Array(n - 1);
     this.L = new Float64Array(n - 1); this.Rc = new Float64Array(n - 1); this.C = new Float64Array(n);
     for (let k = 0; k < n - 1; k++) {
       const ant = k >= this.nC, z = ant ? this.za : this.z0;
@@ -74,6 +76,7 @@ export class SwitchOn {
       const a = L[k] / dt, r = Rc[k] / 2;
       I[k] = ((a - r) * I[k] + (V[k] - V[k + 1])) / (a + r);
       this.Q[k] = this.Q[k] * (1 - dt / 2) + I[k] * dt;  // forget over ~2 cycles so no offset builds up
+      this.Ienv[k] = Math.max(Math.abs(I[k]), this.Ienv[k] * (1 - dt / 1.5));
     }
     // radio end: source behind a resistance Z0 (semi-implicit), so returning waves are absorbed
     const vs = (this.source(this.t) + this.source(this.t + dt)) / 2, g = 1 / this.z0, c0 = C[0] / dt;
@@ -114,6 +117,6 @@ export function steady(cfg: SwitchCfg) {
   let vMax = 0, iMax = 0;
   const probe = new SwitchOn(cfg).run(39);
   for (let k = 0; k < 1 / probe.dt; k++) { probe.step(); for (let j = probe.nC; j < probe.V.length; j++) vMax = Math.max(vMax, Math.abs(probe.V[j])); for (let j = probe.nC; j < probe.I.length; j++) iMax = Math.max(iMax, Math.abs(probe.I[j])); }
-  const q = s.quad("I");
-  return { gamma: s.amp("back") / s.amp("fwd"), iFeed: q.a, phi: q.phi, vAntMax: vMax, iAntMax: iMax };
+  const q = s.quad("I"), ienv = Array.from(probe.Ienv.subarray(probe.nC, probe.nC + probe.nA));
+  return { gamma: s.amp("back") / s.amp("fwd"), iFeed: q.a, phi: q.phi, vAntMax: vMax, iAntMax: iMax, ienv };
 }

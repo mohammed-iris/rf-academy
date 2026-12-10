@@ -43,7 +43,7 @@ protect their amplifier.
 ## Switching on
 
 1. **Switch on.** The radio starts its wave. It runs along the cable at two-thirds of the speed of light. At 2.4 GHz
-   this 20 cm cable takes about 1 ns to cross, 2.4 cycles of the wave.
+   this 10 cm cable takes about half a nanosecond to cross, 1.2 cycles of the wave.
 2. **The first bounce.** At the feed the 50 Ω cable meets the antenna's arms. To a wave arriving for the first time
    the arms look like about 450 Ω, so the step is large: 64% of the first wave's power bounces straight back toward
    the radio.
