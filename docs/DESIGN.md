@@ -193,9 +193,16 @@ perspective view plus orthogonal views and a slicer.
   entry and bench preset.
 - Physics is written once in `src/` and shared by entries, story chapters and the bench.
 
+### Status
+
+Built (`#bench`, `src/views/bench.ts`, `src/animations/bench3d.ts`, `src/bench-draw.ts`): the four stages with live
+side columns, chain check, power budget, shared clock with speed, snapshot A / B compare, explain mode (hover any
+underlined value), the 3D view with layers, top-cut and side-cut rails, zoom detail and click-to-probe.
+Limits for now: dipole and monopole physics only (rubber duck modelled as a λ/4 whip; Yagi and patch listed as
+coming later); antenna reactance is not modelled when the load is linked; waveforms are illustrative.
+
 ### Next milestones
 
-1. Port the Antenna Length Lab (`docs/mockups/antenna-length-lab.html`) to `src/animations/` on `src/chain.ts`.
-2. `#bench` route with the four stages, chain check and power budget.
-3. Signal-stage graphs (waveform, spectrum, constellation) and the feed-line ripple on the shared clock.
-4. Story entries for each chapter; roadmap moved into the app with links to entries.
+1. Antenna reactance (thin-wire model) so a dipole cut long or short shows its real mismatch.
+2. Yagi and patch patterns.
+3. Story entries for each chapter, each with "Open in the bench"; roadmap moved into the app with links.

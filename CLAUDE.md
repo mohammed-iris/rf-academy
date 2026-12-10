@@ -25,7 +25,8 @@ CI runs typecheck, tests and build on every push and PR. `.github/workflows/page
   pattern, gain and feed resistance, antenna suitability, link budget). Tested in `tests/chain.test.ts`.
 - `src/vault.ts`: parses entries (front matter, `## ` sections, `[[wikilinks]]`, backlinks). Pure and tested.
   `src/notebook.ts` loads `notebook/**/*.md` at build time.
-- `src/main.ts`: app shell and hash routes: `#spectrum`, `#band-vhf`, `#<entry id>`, `#wifi|microwave|satellite`.
+- `src/main.ts`: app shell and hash routes: `#spectrum`, `#band-vhf`, `#<entry id>`, `#wifi|microwave|satellite`,
+  `#bench` (`#bench/feed` etc.). The bench is `src/views/bench.ts` + `src/animations/bench3d.ts` + `src/bench-draw.ts`.
 - `src/views/`: spectrum home, entry page, the first-version lessons. `src/animations/`: one module per animation,
   named by an entry's `animation:` front matter.
 - `src/lessons.ts`, `src/draw.ts`: first-version lessons, shown under the shell until they become entries.
