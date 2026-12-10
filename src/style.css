@@ -295,3 +295,15 @@ h2{font-size:22px;line-height:1.2;margin:32px 0 12px;font-weight:600}
 .d3-call.left b{left:auto;right:18px}.d3-call.left b::after{left:auto;right:-7px;transform:rotate(45deg);transform-origin:left center}
 @keyframes d3pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--b-ctl) 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
 @media (prefers-reduced-motion:reduce){.d3-call i{animation:none}}
+/* lab figures: the 3D view takes the full width and most of the screen; text and controls sit underneath */
+.rc-labfig .rc-labbody,.rc-switch .rc-labbody{grid-template-columns:minmax(0,1fr)}
+.rc-labfig .rc-3d{height:clamp(400px,78vh,820px)}
+.rc-labfig .rc-labbody>.rc-pane{border-left:0;border-top:1px solid var(--line);max-height:none;overflow:visible}
+.rc-labfig .rc-pane .tp-rotv_c{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 12px;align-items:start}
+.rc-switch .rc-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);align-items:start;border-left:0;border-top:1px solid var(--line);max-height:none;overflow:visible}
+.rc-switch .rc-now{margin:10px}
+.rc-switch .rc-side .rc-pane{padding:10px 10px 10px 0}
+@media(max-width:820px){.rc-switch .rc-side{grid-template-columns:minmax(0,1fr)}.rc-switch .rc-side .rc-pane{padding:0 10px 10px}.rc-labfig .rc-3d{height:clamp(340px,70vh,560px)}}
+/* keep the switch-on text and its Continue button on screen under the view */
+.rc-switch .rc-3d{height:clamp(380px,calc(100vh - 330px),760px)}
+.rc-labfig:not(.rc-switch) .rc-3d{height:clamp(400px,70vh,760px)}
