@@ -7,6 +7,7 @@ status: draft
 animation: dipole3d
 camera: cable
 lab: load
+switchon: true
 see: "#standing-waves"
 next: story-5
 ---
@@ -38,6 +39,28 @@ wavelength. The ratio of its loudest to quietest points is the VSWR, here 1.46.
 
 Most radios accept up to a VSWR of 2, where 11% of the power returns. Beyond that, many radios turn their power down to
 protect their amplifier.
+
+## Switching on
+
+1. **Switch on.** The radio starts its wave. It runs along the cable at two-thirds of the speed of light. At 2.4 GHz
+   this 20 cm cable takes about 1 ns to cross, 2.4 cycles of the wave.
+2. **The first bounce.** At the feed the 50 Ω cable meets the antenna's arms. To a wave arriving for the first time
+   the arms look like about 450 Ω, so the step is large: 64% of the first wave's power bounces straight back toward
+   the radio.
+3. **Into the arms.** The other 36% runs out along both arms at nearly the speed of light and reaches the tips a
+   quarter of a cycle later.
+4. **Reflection at the tips.** At the open tips the current has nowhere to go. It turns back toward the feed and adds
+   to the next wave coming out. A standing wave starts to build on the antenna.
+5. **The leak cancels the bounce.** Some of the antenna's wave leaks back out through the feed into the cable. It is
+   opposite in sign to the bounce, so the two start to cancel. Each cycle the antenna's wave grows, the leak grows,
+   and less goes back to the radio.
+6. **Steady state.** About 4 cycles after the first wave arrives, under 2 ns at 2.4 GHz, the radiation takes out each cycle as much as the
+   radio puts in. The cable carries a travelling wave and the antenna a standing wave. On 73 Ω cable the bounce and
+   the leak cancel completely. On 50 Ω cable they cancel only in part: 19% of the wave, 3.5% of its power, still
+   returns.
+7. **Without the leak.** An antenna that could not radiate would have nothing to carry the energy away. Its standing
+   wave grows until the leak and the bounce together send the whole wave back, and the cable fills with a standing
+   wave of its own.
 
 ## Turning point
 

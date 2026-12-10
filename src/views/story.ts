@@ -10,6 +10,7 @@ import { markSeen, seen } from "../tour";
 import { dipole as dipoleCalc, lineMatch } from "../chain";
 import { drawLine, drawPolar } from "../bench-draw";
 import { Pane } from "tweakpane";
+import { mountSwitch, switchFigure, switchSteps } from "./switchfig";
 import * as Essentials from "@tweakpane/plugin-essentials";
 import type { ButtonGridApi, RadioGridApi } from "@tweakpane/plugin-essentials";
 
@@ -68,6 +69,7 @@ export function chapterView(main: HTMLElement, n: number): () => void {
     ${e.meta.animation === "electron" ? electronFigure() : e.meta.animation === "dipole3d" ? dipoleFigure(String(e.meta.camera ?? "antenna")) : `<a class="rc-soon" href="${esc(String(e.meta.see ?? "#bench"))}"><span class="rc-k">Animation in progress</span><b>See it now in the bench →</b></a>`}
     ${S["Turning point"] ? `<section class="rc-turn"><span class="rc-k hot">Turning point</span>${md(S["Turning point"])}</section>` : ""}
     ${e.meta.lab === "length" || e.meta.lab === "load" ? dipoleFigure(e.meta.lab === "length" ? "antenna" : "cable", e.meta.lab) : ""}
+    ${e.meta.switchon && S["Switching on"] ? switchFigure(switchSteps(S["Switching on"])) : ""}
     <div class="rc-grid"><div class="rc-nar">${md(S.After)}<div class="rc-take"><span class="rc-k hot">Takeaway</span>${md(S.Takeaway)}</div></div>
       <aside class="rc-notes">${e.links.length ? `<span class="rc-k">Go deeper</span>` : ""}<div class="rc-chips">${e.links.map((l) => { const t = vault.resolve(l); return t ? `<a class="chip" href="#${esc(t.id)}">${esc(t.title)}</a>` : `<span class="chip na" title="Atlas entry not written yet">${esc(l.replace(/\[\[|\]\]/g, ""))}</span>`; }).join("")}</div>
       ${S.References ? `<span class="rc-k">References</span><div class="rc-refs">${md(S.References)}</div>` : ""}</aside></div>`}
@@ -81,7 +83,8 @@ export function chapterView(main: HTMLElement, n: number): () => void {
   if (planned) return unScroll;
   if (e.meta.animation === "electron") { const stop = mountElectron(page); return () => { unScroll(); stop(); }; }
   const figs = [...page.querySelectorAll<HTMLElement>(".rc-fig[data-d3]")];
-  if (figs.length) { const stops = figs.map((f) => mountDipole(f, f.dataset.d3 as Focus, f.dataset.lab as Lab | undefined)); return () => { unScroll(); stops.forEach((x) => x()); }; }
+  const sw = page.querySelector<HTMLElement>(".rc-switch"), swStop = sw ? mountSwitch(sw) : () => {};
+  if (figs.length) { const stops = [swStop, ...figs.map((f) => mountDipole(f, f.dataset.d3 as Focus, f.dataset.lab as Lab | undefined))]; return () => { unScroll(); stops.forEach((x) => x()); }; }
   return unScroll;
 }
 
