@@ -11,7 +11,7 @@ const TAU = Math.PI * 2, C = 1.1; // scene units per second (slowed light)
 
 export function electron(cv: HTMLCanvasElement, col: Col) {
   const g = cv.getContext("2d")!;
-  let az = 0.55, el = 0.32, t = 0, start = 0, motion: Motion = "shake", rate = 0.6, plane = true, repeat = true;
+  let az = 0.55, el = 0.32, t = 0, start = 0, motion: Motion = "shake", rate = 0.6, plane = true, repeat = true, mag = true;
   const dirs: [number, number, number][] = [];
   const n = 26, golden = Math.PI * (3 - Math.sqrt(5));
   for (let i = 0; i < n; i++) { const z = 1 - (2 * (i + 0.5)) / n, r = Math.sqrt(1 - z * z), a = golden * i; dirs.push([r * Math.cos(a), r * Math.sin(a), z]); }
@@ -52,16 +52,44 @@ export function electron(cv: HTMLCanvasElement, col: Col) {
     }).sort((a, b) => b.dep - a.dep);
     for (const L of lines) {
       g.beginPath(); L.pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
-      g.strokeStyle = col("--b-obs", Math.min(0.95, Math.max(0.25, 1.4 - (L.dep - 5) * 0.6))); g.lineWidth = 1.6; g.stroke();
+      g.strokeStyle = col("--b-ctl", Math.min(0.9, Math.max(0.2, 1.3 - (L.dep - 5) * 0.6))); g.lineWidth = 1.5; g.stroke();
+    }
+    // magnetic field: rings around the line of motion (the x axis). Near the charge it follows the velocity,
+    // B ∝ v sinθ / r²; in the ripple it follows the acceleration, B ∝ a sinθ / (c r). Both use the retarded time.
+    const acc = (u: number) => (xv(u + 0.005)[1] - xv(u - 0.005)[1]) / 0.01;
+    if (mag) for (const x0 of [-0.9, -0.3, 0.3, 0.9]) for (const rho of [0.35, 0.8, 1.3, 1.9]) {
+      const R = Math.hypot(x0, rho), tr = s - R / C, sn = rho / R;
+      const b = (xv(tr)[1] * sn) / (R * R) * 0.35 + (acc(tr) * sn) / (C * R) * 0.12, v = Math.tanh(b * 2.2), a = Math.abs(v);
+      if (a < 0.04) continue;
+      g.beginPath();
+      for (let i = 0; i <= 40; i++) { const an = (i / 40) * TAU, p = pr(x0, rho * Math.cos(an), rho * Math.sin(an)); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }
+      g.strokeStyle = col("--b-obs", 0.15 + 0.75 * a); g.lineWidth = 1 + 1.6 * a; g.stroke();
+      const sd = v > 0 ? 1 : -1, an = 0.6, p0 = pr(x0, rho * Math.cos(an), rho * Math.sin(an)), p1 = pr(x0, rho * Math.cos(an + 0.25 * sd), rho * Math.sin(an + 0.25 * sd));
+      const dx = p1[0] - p0[0], dy = p1[1] - p0[1], dl = Math.hypot(dx, dy) || 1, ux = dx / dl, uy = dy / dl, h = 6;
+      g.beginPath(); g.moveTo(p1[0] + ux * h, p1[1] + uy * h); g.lineTo(p1[0] - ux * h - uy * h, p1[1] - uy * h + ux * h); g.lineTo(p1[0] - ux * h + uy * h, p1[1] - uy * h - ux * h); g.closePath();
+      g.fillStyle = col("--b-obs", 0.3 + 0.7 * a); g.fill();
     }
     // the travelling shell after a single shake
     if (motion === "shake" && s > 0) {
       const r = C * (s - 0.4); // the shell sits where the news of the mid-shake has reached
-      if (r > 0.1 && r < 4) { const c0 = pr(0, 0, 0), e = pr(r * ca, -r * sa, 0); g.beginPath(); g.arc(c0[0], c0[1], Math.hypot(e[0] - c0[0], e[1] - c0[1]), 0, TAU); g.setLineDash([5, 6]); g.strokeStyle = col("--b-ctl", 0.6); g.lineWidth = 1.5; g.stroke(); g.setLineDash([]); }
+      if (r > 0.1 && r < 4) {
+        const c0 = pr(0, 0, 0), e = pr(r * ca, -r * sa, 0); g.beginPath(); g.arc(c0[0], c0[1], Math.hypot(e[0] - c0[0], e[1] - c0[1]), 0, TAU); g.setLineDash([5, 6]); g.strokeStyle = col("--ink", 0.45); g.lineWidth = 1.5; g.stroke(); g.setLineDash([]);
+        // on the shell, out to the side of the shake (direction n = −y): E along the shake, B = n × E across it,
+        // both square to the direction of travel
+        if (r < 2.6) {
+          const P = pr(0, -r, 0), arrow = (d: [number, number, number], c: string, t: string) => {
+            const Q = pr(d[0] * 0.5, -r + d[1] * 0.5, d[2] * 0.5); g.beginPath(); g.moveTo(P[0], P[1]); g.lineTo(Q[0], Q[1]); g.strokeStyle = c; g.lineWidth = 3; g.stroke();
+            const dx = Q[0] - P[0], dy = Q[1] - P[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
+            g.beginPath(); g.moveTo(Q[0] + ux * 6, Q[1] + uy * 6); g.lineTo(Q[0] - ux * 5 - uy * 5, Q[1] - uy * 5 + ux * 5); g.lineTo(Q[0] - ux * 5 + uy * 5, Q[1] - uy * 5 - ux * 5); g.closePath(); g.fillStyle = c; g.fill();
+            g.font = '600 12px "IBM Plex Sans", system-ui, sans-serif'; g.fillText(t, Q[0] + 8, Q[1] + 4);
+          };
+          arrow([-1, 0, 0], col("--b-ctl"), "E"); arrow([0, 0, -1], col("--b-obs"), "B"); arrow([0, -0.8, 0], col("--ink", 0.6), "travel");
+        }
+      }
     }
     // the electron
     const [x] = xv(s), e = pr(x, 0, 0);
-    g.beginPath(); g.arc(e[0], e[1], 9, 0, TAU); g.fillStyle = col("--b-ctl"); g.fill();
+    g.beginPath(); g.arc(e[0], e[1], 9, 0, TAU); g.fillStyle = col("--ink"); g.fill();
     g.fillStyle = col("--bg"); g.fillRect(e[0] - 4, e[1] - 1, 8, 2);
   }
 
@@ -78,6 +106,7 @@ export function electron(cv: HTMLCanvasElement, col: Col) {
     set(m: Motion, again = false) { motion = m; repeat = again; start = t; draw(); },
     setRate(r: number) { rate = r; },
     setPlane(p: boolean) { plane = p; draw(); },
+    setMag(m: boolean) { mag = m; draw(); },
     side(on: boolean) { el = on ? 0 : 0.32; az = on ? 0 : 0.55; draw(); },
     destroy() { cv.removeEventListener("pointerdown", down); cv.removeEventListener("pointermove", move); cv.removeEventListener("pointerup", up); cv.removeEventListener("pointercancel", up); },
   };

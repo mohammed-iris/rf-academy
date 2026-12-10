@@ -20,7 +20,16 @@ vanishing. Hold the electron still and its field lines point straight out, calm 
 Now give it one sharp shake. The distant parts of the field cannot know about the shake yet. The news travels
 outward at the speed of light, so the field lines bend, and the bend races away as a growing shell.
 
+There is a second field. A charge that moves also makes a magnetic field, wrapped in rings around the line it moves
+along: strongest out to the side, zero straight ahead. Hold the electron still and the rings vanish. So the shake
+sends out two ripples at once, one electric and one magnetic, travelling together.
+
 ## After
+
+Look closely at the shell. The electric part points along the shake, the magnetic part points across it, and both
+stand at right angles to the way the ripple is heading. Neither can travel alone: the changing electric field keeps
+the magnetic one going, and the changing magnetic field keeps the electric one going. That pair is light, and it is
+radio. At 2.4 GHz both flip direction 2.4 billion times a second, in step, as they cross your living room.
 
 Glide the electron at a steady speed and nothing leaves it: the field simply travels along. Only a change in motion
 sends out a ripple. Shake it back and forth, again and again, and a train of ripples streams away. That train is a
@@ -32,8 +41,8 @@ is green light, with waves half a millionth of a metre long. They are the same t
 
 ## Takeaway
 
-When a charge changes its motion, ripples of electric and magnetic field spread outward at the speed of light. A
-radio wave is nothing more than that.
+When a charge changes its motion, an electric ripple and a magnetic ripple spread outward together, at right angles,
+at the speed of light. A radio wave is nothing more than that pair.
 
 ## The number
 

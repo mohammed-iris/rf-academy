@@ -222,3 +222,4 @@ h2{font-size:22px;line-height:1.2;margin:32px 0 12px;font-weight:600}
 .rc-tip{font-size:12px;font-weight:600;color:var(--b-ctl)}
 
 .mode-beginner .bx-prm{grid-template-columns:150px minmax(0,1fr) 78px}.mode-beginner .bx-prm .te{display:block;font-size:11px}
+.obs{color:var(--b-obs)}
