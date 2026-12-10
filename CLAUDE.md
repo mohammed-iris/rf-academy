@@ -34,7 +34,7 @@ CI runs typecheck, tests and build on every push and PR. `.github/workflows/page
 - `src/vault.ts`: parses entries (front matter, `## ` sections, `[[wikilinks]]`, backlinks). Pure and tested.
   `src/notebook.ts` loads `notebook/**/*.md` at build time.
 - `src/main.ts`: app shell and hash routes: `#home` (default, Radio home), `#story`, `#story/<n>`, `#spectrum` (Atlas), `#band-vhf`, `#<entry id>`, `#wifi|microwave|satellite`,
-  `#bench` (`#bench/feed` etc.). The bench is `src/views/bench.ts` + `src/animations/bench3d.ts` + `src/bench-draw.ts`.
+  `#bench` (`#bench/feed` etc.). The bench is `src/views/bench.ts` (its 3D view is the core scene) + `src/bench-draw.ts` (side graphs).
 - `src/views/`: spectrum home, entry page, the first-version lessons. `src/animations/`: one module per animation,
   named by an entry's `animation:` front matter.
 - `src/lessons.ts`, `src/draw.ts`: first-version lessons, shown under the shell until they become entries.
