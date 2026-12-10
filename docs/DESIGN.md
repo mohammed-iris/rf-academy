@@ -195,7 +195,7 @@ perspective view plus orthogonal views and a slicer.
 
 ### Status
 
-Built (`#bench`, `src/views/bench.ts`, `src/animations/bench3d.ts`, `src/bench-draw.ts`): the four stages with live
+Built (`#bench`, `src/views/bench.ts`, `src/bench-draw.ts`): the four stages with live
 side columns, chain check, power budget, shared clock with speed, snapshot A / B compare, explain mode (hover any
 underlined value), the 3D view with layers, top-cut and side-cut rails, zoom detail and click-to-probe.
 Limits for now: dipole and monopole physics only (rubber duck modelled as a λ/4 whip; Yagi and patch listed as
