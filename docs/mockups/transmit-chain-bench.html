@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transmit Chain Bench (mock-up)</title>
+<!-- Static mock-up of the Transmit Chain Bench, exported from the design canvas. Click a stage to switch the side column. Values are illustrative. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+.stage-card{flex:1;min-width:0;height:74px;text-align:left;cursor:pointer;border-radius:9px;padding:8px 12px;color:#e8eef4;font-family:Inter,sans-serif;background:#121a23;border:1px solid #26323f}
+.stage-card.sel{background:#2a2118;border-color:#ffa24a;box-shadow:inset 0 0 0 1px #ffa24a}
+[data-panel][hidden]{display:none}
+
+body{margin:0;font-family:Inter,sans-serif}
+.mono{font-family:'IBM Plex Mono',monospace}
+.sec{font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9aabbb}
+.chip{border:1px solid #26323f;border-radius:6px;padding:5px 0;text-align:center;font:500 12px Inter,sans-serif;color:#e8eef4;background:#18222d}
+.on{border-color:#ffa24a;background:#2a2118;color:#ffa24a}
+.dis{color:#6f8093;border-style:dashed;background:#121a23}
+.card{background:#18222d;border:1px solid #26323f;border-radius:8px;padding:8px 10px;font:400 12px/1.5 Inter,sans-serif;color:#e8eef4}
+.prm{display:grid;grid-template-columns:118px 1fr 92px;align-items:center;gap:8px;height:34px;font:500 12px Inter,sans-serif;color:#9aabbb}
+.prm b{font:500 12px 'IBM Plex Mono',monospace;color:#e8eef4;background:#18222d;border:1px solid #26323f;border-radius:5px;padding:4px 7px;text-align:right}
+.trk{position:relative;height:4px;border-radius:2px;background:#26323f}
+.trk i{position:absolute;top:-6px;width:14px;height:14px;border-radius:50%;background:#ffa24a;border:2px solid #121a23}
+.met{background:#18222d;border:1px solid #26323f;border-radius:8px;padding:6px 9px}
+.met span{display:block;font:500 10px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#9aabbb}
+.met b{font:500 16px 'IBM Plex Mono',monospace;color:#e8eef4;font-weight:500}
+.scope{background:#0b1118;border:1px solid #26323f;border-radius:8px;padding:6px 8px}
+.lay{display:flex;align-items:center;gap:8px;font:500 12px Inter,sans-serif;color:#e8eef4;height:24px}
+.lay i{width:10px;height:10px;border-radius:3px;flex:none}
+</style>
+</head>
+<body>
+<div style="width:1440px;height:900px;background:#0b1118;color:#e8eef4;display:flex;flex-direction:column;overflow:hidden">
+
+<!-- title bar -->
+<div style="height:48px;flex:none;display:flex;align-items:center;gap:16px;padding:0 16px;background:#121a23;border-bottom:1px solid #26323f">
+<div style="width:20px;height:20px;border-radius:5px;background:#ffa24a"></div>
+<div style="font:700 15px 'Space Grotesk',sans-serif">RF Academy</div>
+<div style="font:400 13px Inter,sans-serif;color:#9aabbb">Labs &nbsp;/&nbsp; <span style="color:#e8eef4">Transmit Chain Bench</span></div>
+<div style="flex-grow:1"></div>
+<div style="display:flex;gap:4px;font:500 13px Inter,sans-serif"><div style="padding:6px 14px;border-radius:6px;background:#26323f">Lab</div><div style="padding:6px 14px;color:#9aabbb">Theory</div><div style="padding:6px 14px;color:#9aabbb">Quiz</div></div>
+<div style="width:1px;height:22px;background:#26323f"></div>
+<div style="display:flex;border:1px solid #26323f;border-radius:6px;overflow:hidden;font:500 12px Inter,sans-serif"><div style="padding:6px 10px;background:#2a2118;color:#ffa24a">A &#10003; Dipole</div><div style="padding:6px 10px;color:#9aabbb;border-left:1px solid #26323f">B: empty</div><div style="padding:6px 10px;color:#e8eef4;border-left:1px solid #26323f">Compare</div></div>
+<div class="chip on" style="padding:6px 12px">? Explain: on</div>
+<div class="chip" style="padding:6px 12px">Units: SI</div>
+</div>
+
+<!-- chain bar -->
+<div style="height:96px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid #26323f;background:#0e151c">
+<button type="button" data-stage="signal" class="stage-card">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="sec" style="color:#ffa24a">1 &nbsp;Signal</span><span style="font:400 11px Inter,sans-serif;color:#9aabbb">Source</span></div>
+<div style="font:500 14px 'Space Grotesk',sans-serif;margin-top:4px">2.437 GHz &middot; OFDM 64-QAM</div>
+<div class="mono" style="font-size:11px;color:#9aabbb;margin-top:2px">20 MHz wide &middot; +20 dBm (100 mW)</div>
+</button>
+<div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:none"><div style="width:8px;height:8px;border-radius:50%;background:#7be0a0"></div><div style="color:#9aabbb">&rarr;</div></div>
+<button type="button" data-stage="feed" class="stage-card">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="sec" style="color:#ffa24a">2 &nbsp;Feed Line</span><span style="font:400 11px Inter,sans-serif;color:#9aabbb">Transmission line</span></div>
+<div style="font:500 14px 'Space Grotesk',sans-serif;margin-top:4px">LMR-400 &middot; 50 &Omega; &middot; 1.2 m</div>
+<div class="mono" style="font-size:11px;color:#9aabbb;margin-top:2px">VSWR 1.46 : 1 &middot; 96% delivered</div>
+</button>
+<div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:none"><div style="width:8px;height:8px;border-radius:50%;background:#7be0a0"></div><div style="color:#9aabbb">&rarr;</div></div>
+<button type="button" data-stage="antenna" class="stage-card">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="sec" style="color:#ffa24a">3 &nbsp;Antenna</span><span style="font:400 11px Inter,sans-serif;color:#9aabbb">Radiator</span></div>
+<div style="font:500 14px 'Space Grotesk',sans-serif;margin-top:4px">Half-wave dipole &middot; 6.1 cm</div>
+<div class="mono" style="font-size:11px;color:#9aabbb;margin-top:2px">73 &Omega; &middot; 2.15 dBi &middot; vertical</div>
+</button>
+<div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:none"><div style="width:8px;height:8px;border-radius:50%;background:#7be0a0"></div><div style="color:#9aabbb">&rarr;</div></div>
+<button type="button" data-stage="path" class="stage-card">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="sec" style="color:#ffa24a">4 &nbsp;Path &amp; Receiver</span><span style="font:400 11px Inter,sans-serif;color:#9aabbb">Link</span></div>
+<div style="font:500 14px 'Space Grotesk',sans-serif;margin-top:4px">50 m &middot; indoor office</div>
+<div class="mono" style="font-size:11px;color:#9aabbb;margin-top:2px">Rx &minus;54.1 dBm &middot; margin 17.9 dB</div>
+</button>
+<div style="flex:none;width:170px;display:flex;flex-direction:column;gap:4px;padding-left:8px;border-left:1px solid #26323f">
+<span class="sec">Chain check</span>
+<div style="font:600 13px Inter,sans-serif;color:#7be0a0">All stages compatible</div>
+<div class="mono" style="font-size:11px;color:#9aabbb">EIRP +21.9 dBm &middot; 155 mW</div>
+</div>
+</div>
+
+<div style="flex-grow:1;min-height:0;display:flex">
+
+<!-- main 3D view -->
+<div style="position:relative;flex-grow:1;min-width:0;background:radial-gradient(ellipse at 48% 48%,#14202c 0%,#0b1118 78%)">
+<svg width="100%" height="100%" viewBox="0 0 1060 728" preserveAspectRatio="xMidYMid meet" style="position:absolute;left:0;top:0" aria-label="Perspective view: wavefronts, magnetic rings and radiation pattern around the dipole">
+<g fill="none" stroke-width="2">
+<ellipse cx="500" cy="360" rx="80" ry="28" stroke="#ffa24a" stroke-opacity=".85"/><ellipse cx="500" cy="360" rx="150" ry="52" stroke="#4cc2e8" stroke-opacity=".6"/><ellipse cx="500" cy="360" rx="225" ry="78" stroke="#ffa24a" stroke-opacity=".45"/><ellipse cx="500" cy="360" rx="300" ry="104" stroke="#4cc2e8" stroke-opacity=".3"/><ellipse cx="500" cy="360" rx="380" ry="132" stroke="#ffa24a" stroke-opacity=".2"/><ellipse cx="500" cy="360" rx="460" ry="160" stroke="#4cc2e8" stroke-opacity=".12"/>
+</g>
+<path d="M330 360 C330 470 670 470 670 360 M330 360 C330 250 670 250 670 360" fill="#ffa24a" fill-opacity=".09" stroke="#ffa24a" stroke-opacity=".75"/>
+<path d="M500 300 C430 330 430 390 500 420 C570 390 570 330 500 300" fill="#0b1118" fill-opacity=".6" stroke="#ffa24a" stroke-opacity=".5"/>
+<ellipse cx="500" cy="300" rx="110" ry="38" fill="none" stroke="#4cc2e8" stroke-width="2.4"/><ellipse cx="500" cy="420" rx="110" ry="38" fill="none" stroke="#4cc2e8" stroke-width="2.4"/>
+<path d="M608 302 l-10 -8 l-2 12 z M392 298 l10 8 l2 -12 z M608 422 l-10 -8 l-2 12 z" fill="#4cc2e8"/>
+<ellipse cx="500" cy="360" rx="200" ry="200" fill="none" stroke="#e8eef4" stroke-opacity=".25" stroke-dasharray="2 6"/>
+<polyline points="500,360 560,360 560,690" fill="none" stroke="#9aabbb" stroke-width="7" stroke-linejoin="round"/>
+<polyline points="500,360 560,360 560,690" fill="none" stroke="#ffa24a" stroke-width="2" stroke-dasharray="10 8" stroke-linejoin="round"/>
+<line x1="500" y1="292" x2="500" y2="428" stroke="#e8eef4" stroke-width="5" stroke-linecap="round"/>
+<circle cx="500" cy="360" r="5" fill="#0b1118" stroke="#e8eef4" stroke-width="2"/>
+<line x1="516" y1="296" x2="610" y2="250" stroke="#e8eef4" stroke-opacity=".45"/>
+</svg>
+<div class="mono" style="position:absolute;left:612px;top:232px;font-size:11px;color:#c9d4de;background:#0b1118c0;border:1px solid #26323f;border-radius:4px;padding:2px 7px">Half-wave dipole &middot; 6.1 cm &middot; 0.50 &lambda;</div>
+<div class="mono" style="position:absolute;left:574px;top:640px;font-size:11px;color:#9aabbb">feed line: forward wave</div>
+<div class="mono" style="position:absolute;left:700px;top:520px;font-size:11px;color:#9aabbb">near / far field boundary 2D&sup2;/&lambda;</div>
+
+<div style="position:absolute;left:50%;bottom:62px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#121a23e8;border:1px solid #26323f;border-radius:8px;padding:6px 10px;font:400 12px 'IBM Plex Mono',monospace;white-space:nowrap">
+<span class="sec" style="margin-right:4px">Power budget</span>
+<span>Tx +20.0</span><span style="color:#9aabbb">&rarr;</span><span style="color:#9aabbb">line &minus;0.08</span><span style="color:#9aabbb">&rarr;</span><span style="color:#ffa24a;text-decoration:underline dotted">mismatch &minus;0.16</span><span style="color:#9aabbb">&rarr;</span><span style="color:#7be0a0">antenna +2.15</span><span style="color:#9aabbb">&rarr;</span><span style="color:#e8eef4;font-weight:500">EIRP +21.9 dBm</span>
+</div>
+<div style="position:absolute;left:50%;bottom:108px;transform:translateX(-40px);width:280px;background:#e8eef4;color:#0b1118;border-radius:8px;padding:8px 10px;font:400 12px/1.45 Inter,sans-serif">
+<div style="font-weight:600">Mismatch loss</div>Power the antenna reflects back down the line instead of radiating.
+<div style="font:500 11px 'IBM Plex Mono',monospace;margin-top:4px">= &minus;10 log&#8321;&#8320;(1 &minus; |&Gamma;|&sup2;) = 0.16 dB</div>
+</div>
+<div style="position:absolute;right:40px;top:46%;display:flex;flex-direction:column;align-items:center;gap:4px">
+<svg width="28" height="40" viewBox="0 0 28 40" aria-hidden="true"><line x1="14" y1="4" x2="14" y2="30" stroke="#e8eef4" stroke-width="3"/><rect x="4" y="30" width="20" height="8" rx="2" fill="#26323f" stroke="#9aabbb"/></svg>
+<span class="mono" style="font-size:11px;color:#9aabbb">Rx at 50 m &rarr;</span>
+</div>
+<div style="position:absolute;left:14px;top:14px;width:184px;background:#121a23e8;border:1px solid #26323f;border-radius:8px;padding:10px 12px">
+<div class="sec" style="margin-bottom:4px">Layers</div>
+<div class="lay"><i style="background:#ffa24a"></i>Wavefronts</div>
+<div class="lay"><i style="background:#4cc2e8"></i>H-field rings</div>
+<div class="lay"><i style="background:#ffa24a;opacity:.5"></i>Radiation pattern</div>
+<div class="lay"><i style="border:1px solid #9aabbb"></i>E-field probe</div>
+<div class="lay"><i style="border:1px dashed #9aabbb"></i>Near / far field regions</div>
+<div class="lay"><i style="border:1px solid #9aabbb"></i>Slice planes</div>
+</div>
+<div style="position:absolute;right:14px;top:14px;display:flex;align-items:center;gap:6px;background:#121a23e8;border:1px solid #26323f;border-radius:8px;padding:5px 8px">
+<div class="chip" style="width:26px;padding:3px 0">&minus;</div><div class="mono" style="font-size:12px;width:40px;text-align:center">1.0&times;</div><div class="chip" style="width:26px;padding:3px 0">+</div>
+<div style="width:1px;height:18px;background:#26323f"></div>
+<div class="chip" style="padding:3px 8px;font-size:11px">Slow motion 1/10&#8313;</div>
+</div>
+<div style="position:absolute;left:14px;right:14px;bottom:12px;display:flex;align-items:center;gap:10px;background:#121a23e8;border:1px solid #26323f;border-radius:8px;padding:6px 10px">
+<div class="chip" style="width:30px;padding:3px 0">&#10074;&#10074;</div>
+<div class="sec">Shared clock</div>
+<div class="trk" style="flex-grow:1"><i style="left:36%"></i></div>
+<div class="mono" style="font-size:12px;width:250px">132&deg; &middot; t = 0.15 ns &middot; signal, line and view in step</div>
+</div>
+</div>
+
+<!-- side column -->
+<div style="width:380px;flex:none;background:#121a23;border-left:1px solid #26323f;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;overflow:hidden">
+
+<div data-panel="signal">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="display:grid;grid-template-columns:1fr 1fr;border:1px solid #26323f;border-radius:7px;overflow:hidden;font:500 12px Inter,sans-serif">
+<div style="padding:7px 0;text-align:center;color:#9aabbb">Carrier only (CW)</div>
+<div style="padding:7px 0;text-align:center;background:#e8eef4;color:#0b1118">Carrier + modulation</div>
+</div>
+<div>
+<div class="sec" style="margin-bottom:6px">Band presets</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px">
+<div class="chip">MW AM</div><div class="chip">Shortwave</div><div class="chip">FM radio</div><div class="chip">UHF PMR</div>
+<div class="chip on">Wi-Fi 2.4</div><div class="chip">Wi-Fi 5</div><div class="chip">L-band sat</div><div class="chip">X-band</div>
+</div>
+</div>
+<div>
+<div class="sec" style="margin-bottom:2px">Carrier</div>
+<div class="prm">Frequency f<div class="trk"><i style="left:62%"></i></div><b>2.437 GHz</b></div>
+<div class="prm">Wavelength &lambda;<div class="trk"><i style="left:38%"></i></div><b>12.30 cm</b></div>
+<div class="prm">Power<div class="trk"><i style="left:55%"></i></div><b>+20 dBm</b></div>
+<div class="prm">Phase &phi;<div class="trk"><i style="left:0%"></i></div><b>0&deg;</b></div>
+<div class="card" style="margin-top:6px"><span style="color:#ffa24a;font-weight:600">UHF &middot; 2.4 GHz ISM band.</span> Wi-Fi channel 6. Travels line of sight; walls and people absorb it.</div>
+</div>
+<div>
+<div class="sec" style="margin-bottom:6px">Modulation</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px">
+<div class="chip">AM</div><div class="chip">FM</div><div class="chip">BPSK</div><div class="chip">QPSK</div>
+<div class="chip">16-QAM</div><div class="chip">64-QAM</div><div class="chip on">OFDM</div><div class="chip">FSK</div>
+</div>
+<div class="card" style="margin-top:6px">Recommended for Wi-Fi 2.4: <span style="color:#ffa24a">OFDM, 64-QAM subcarriers, 20 MHz</span> (802.11n). 52 data subcarriers, up to 72 Mbit/s.</div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 92px;gap:8px">
+<div class="scope"><div class="sec" style="font-size:10px">Waveform &middot; time</div><svg width="100%" height="54" viewBox="0 0 240 54" preserveAspectRatio="none" aria-hidden="true"><path d="M0 27 L6 12 L12 40 L18 8 L24 44 L30 18 L36 34 L42 6 L48 46 L54 20 L60 30 L66 10 L72 42 L78 16 L84 38 L90 4 L96 48 L102 22 L108 28 L114 12 L120 40 L126 14 L132 36 L138 8 L144 44 L150 24 L156 30 L162 10 L168 42 L174 18 L180 36 L186 6 L192 46 L198 20 L204 32 L210 12 L216 40 L222 16 L228 34 L234 10 L240 27" fill="none" stroke="#ffa24a" stroke-width="1.5"/></svg></div>
+<div class="scope"><div class="sec" style="font-size:10px">Symbols</div><svg width="76" height="54" viewBox="0 0 76 54" aria-hidden="true"><defs><pattern id="qam" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.4" fill="#4cc2e8"/></pattern></defs><rect x="10" y="0" width="56" height="56" fill="url(#qam)"/></svg></div>
+</div>
+<div class="scope"><div style="display:flex;justify-content:space-between"><span class="sec" style="font-size:10px">Spectrum &middot; frequency</span><span class="mono" style="font-size:10px;color:#9aabbb">2.427 &ndash; 2.447 GHz</span></div><svg width="100%" height="54" viewBox="0 0 340 54" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 L110 48 L130 40 L140 12 L200 12 L210 40 L230 48 L340 50" fill="#4cc2e8" fill-opacity=".22" stroke="#4cc2e8" stroke-width="1.5"/><line x1="170" y1="4" x2="170" y2="54" stroke="#ffa24a" stroke-dasharray="3 3"/></svg></div>
+</div>
+</div>
+
+<div data-panel="feed">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div>
+<div class="sec" style="margin-bottom:6px">Cable presets</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px">
+<div class="chip">RG-58 &middot; 50 &Omega;</div><div class="chip on">LMR-400 &middot; 50 &Omega;</div><div class="chip">RG-213 &middot; 50 &Omega;</div>
+<div class="chip">RG-6 &middot; 75 &Omega;</div><div class="chip">Ladder &middot; 450 &Omega;</div><div class="chip">Custom</div>
+</div>
+</div>
+<div>
+<div class="sec" style="margin-bottom:2px">Line</div>
+<div class="prm">Impedance Z&#8320;<div class="trk"><i style="left:20%"></i></div><b>50 &Omega;</b></div>
+<div class="prm">Length<div class="trk"><i style="left:30%"></i></div><b>1.20 m</b></div>
+<div class="prm">Velocity factor<div class="trk"><i style="left:85%"></i></div><b>0.85</b></div>
+</div>
+<div>
+<div style="display:flex;justify-content:space-between;align-items:center"><span class="sec">Load: antenna impedance</span><span style="font:500 11px Inter,sans-serif;color:#ffa24a">linked to antenna</span></div>
+<div class="prm">Resistance R<div class="trk"><i style="left:36%"></i></div><b>73 &Omega;</b></div>
+<div class="prm">Reactance X<div class="trk"><i style="left:50%"></i></div><b>+0 j&Omega;</b></div>
+</div>
+<div class="scope">
+<div style="display:flex;justify-content:space-between;align-items:center"><span class="sec" style="font-size:10px">Wave on the line</span><div style="display:flex;gap:4px"><div class="chip" style="padding:2px 6px;font-size:10px">Travelling</div><div class="chip" style="padding:2px 6px;font-size:10px">Standing</div><div class="chip on" style="padding:2px 6px;font-size:10px">Both</div></div></div>
+<svg width="100%" height="70" viewBox="0 0 340 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 35 Q15 8 30 35 T60 35 T90 35 T120 35 T150 35 T180 35 T210 35 T240 35 T270 35 T300 35 T330 35 L340 35" fill="none" stroke="#ffa24a" stroke-width="2"/><path d="M0 35 Q15 50 30 35 T60 35 T90 35 T120 35 T150 35 T180 35 T210 35 T240 35 T270 35 T300 35 T330 35 L340 35" fill="none" stroke="#4cc2e8" stroke-width="1.5"/><path d="M0 14 Q42 22 85 14 T170 14 T255 14 T340 14 M0 56 Q42 48 85 56 T170 56 T255 56 T340 56" fill="none" stroke="#e8eef4" stroke-opacity=".45" stroke-dasharray="4 3"/></svg>
+<div style="height:14px;border-radius:7px;margin-top:4px;background:repeating-linear-gradient(90deg,#ffa24a 0 6px,#3a2a18 6px 26px,#ffa24a66 26px 32px,#3a2a18 32px 52px)"></div>
+<div class="mono" style="font-size:10px;color:#9aabbb;margin-top:4px">source &larr;&nbsp; forward orange &middot; reflected blue &middot; envelope dashed &nbsp;&rarr; antenna</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+<div class="met"><span>VSWR</span><b style="color:#ffa24a">1.46</b></div>
+<div class="met"><span>|&Gamma;| reflection</span><b>0.19</b></div>
+<div class="met"><span>Return loss</span><b>14.6 dB</b></div>
+<div class="met"><span>Mismatch loss</span><b>0.16 dB</b></div>
+<div class="met"><span>Line loss</span><b>0.08 dB</b></div>
+<div class="met"><span>Delivered</span><b>96.4%</b></div>
+</div>
+<div class="card"><span style="color:#7be0a0;font-weight:600">Good match.</span> Under 2 : 1 suits most radios. A dipole is balanced and coax is not, so fit a 1 : 1 balun at the feed.</div>
+</div>
+</div>
+
+<div data-panel="antenna">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div>
+<div style="display:flex;justify-content:space-between"><span class="sec">Popular antennas</span><span style="font:500 11px Inter,sans-serif;color:#9aabbb">for 2.437 GHz</span></div>
+<div style="display:flex;flex-direction:column;gap:5px;margin-top:6px">
+<div class="card on" style="display:flex;justify-content:space-between;color:#ffa24a">Router dipole &middot; half-wave<span class="mono" style="font-size:11px">2.15 dBi</span></div>
+<div class="card" style="display:flex;justify-content:space-between">Rubber duck &middot; helical whip<span class="mono" style="font-size:11px;color:#9aabbb">0 dBi</span></div>
+<div class="card" style="display:flex;justify-content:space-between">Patch &middot; ceiling access point<span class="mono" style="font-size:11px;color:#9aabbb">6 dBi</span></div>
+<div class="card" style="display:flex;justify-content:space-between">Yagi-Uda &middot; 7 element<span class="mono" style="font-size:11px;color:#9aabbb">11 dBi</span></div>
+<div class="card dis" style="display:flex;justify-content:space-between">AM broadcast mast &middot; &lambda;/4<span style="font-size:11px">needs MW carrier</span></div>
+</div>
+</div>
+<div>
+<div class="sec" style="margin-bottom:2px">Geometry</div>
+<div class="prm">Electrical length<div class="trk"><i style="left:24%"></i></div><b>0.500 &lambda;</b></div>
+<div class="prm">Physical length<div class="trk"><i style="left:24%"></i></div><b>6.15 cm</b></div>
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:4px">
+<div class="chip mono">&lambda;/4</div><div class="chip mono on">&lambda;/2</div><div class="chip mono">5&lambda;/8</div><div class="chip mono">&lambda;</div><div class="chip mono">3&lambda;/2</div>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+<div class="met"><span>Feed impedance</span><b>73 &Omega;</b></div>
+<div class="met"><span>Peak gain</span><b>2.15 dBi</b></div>
+<div class="met"><span>Beamwidth</span><b>78&deg;</b></div>
+<div class="met"><span>Polarisation</span><b>Vertical</b></div>
+<div class="met"><span>Bandwidth</span><b>~10%</b></div>
+<div class="met"><span>Lobes</span><b>1</b></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<div class="scope"><div class="sec" style="font-size:10px">Side pattern (E-plane)</div><svg width="100%" height="90" viewBox="0 0 150 90" aria-hidden="true"><circle cx="75" cy="45" r="40" fill="none" stroke="#26323f"/><circle cx="75" cy="45" r="20" fill="none" stroke="#26323f"/><line x1="75" y1="5" x2="75" y2="85" stroke="#26323f"/><path d="M75 45 C95 18 125 22 115 45 C125 68 95 72 75 45 C55 72 25 68 35 45 C25 22 55 18 75 45" fill="#ffa24a" fill-opacity=".25" stroke="#ffa24a" stroke-width="1.5"/></svg></div>
+<div class="scope"><div class="sec" style="font-size:10px">Top pattern (H-plane)</div><svg width="100%" height="90" viewBox="0 0 150 90" aria-hidden="true"><circle cx="75" cy="45" r="40" fill="none" stroke="#26323f"/><circle cx="75" cy="45" r="20" fill="none" stroke="#26323f"/><circle cx="75" cy="45" r="38" fill="#4cc2e8" fill-opacity=".2" stroke="#4cc2e8" stroke-width="1.5"/></svg></div>
+</div>
+</div>
+</div>
+
+<div data-panel="path">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div>
+<div class="sec" style="margin-bottom:6px">Environment</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px">
+<div class="chip">Free space</div><div class="chip on">Office</div><div class="chip">Urban</div><div class="chip">Rural</div>
+</div>
+</div>
+<div>
+<div class="sec" style="margin-bottom:2px">Path</div>
+<div class="prm">Distance<div class="trk"><i style="left:22%"></i></div><b>50 m</b></div>
+<div class="prm">Walls<div class="trk"><i style="left:20%"></i></div><b>1 &middot; 4 dB</b></div>
+</div>
+<div>
+<div class="sec" style="margin-bottom:2px">Receiver</div>
+<div class="prm">Antenna gain<div class="trk"><i style="left:30%"></i></div><b>2.15 dBi</b></div>
+<div class="prm">Sensitivity<div class="trk"><i style="left:45%"></i></div><b>&minus;72 dBm</b></div>
+<div style="font:400 11px Inter,sans-serif;color:#9aabbb">Sensitivity preset from the Signal stage: 64-QAM at 54 Mbit/s</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+<div class="met"><span>Free-space loss</span><b>74.2 dB</b></div>
+<div class="met"><span>Received</span><b style="color:#ffa24a">&minus;54.1 dBm</b></div>
+<div class="met"><span>Link margin</span><b style="color:#7be0a0">17.9 dB</b></div>
+</div>
+<div class="scope">
+<div style="display:flex;justify-content:space-between"><span class="sec" style="font-size:10px">Received power vs distance</span><span class="mono" style="font-size:10px;color:#9aabbb">1 m &ndash; 1 km</span></div>
+<svg width="100%" height="110" viewBox="0 0 340 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10 C60 30 120 50 180 64 S300 86 340 92" fill="none" stroke="#ffa24a" stroke-width="2"/><line x1="0" y1="80" x2="340" y2="80" stroke="#ff6b6b" stroke-dasharray="4 3"/><line x1="76" y1="0" x2="76" y2="110" stroke="#e8eef4" stroke-opacity=".5" stroke-dasharray="3 3"/><circle cx="76" cy="38" r="4" fill="#ffa24a"/></svg>
+<div class="mono" style="font-size:10px;color:#9aabbb">dot = you (50 m) &middot; red line = sensitivity &middot; link fails near 390 m</div>
+</div>
+<div class="card"><span style="color:#7be0a0;font-weight:600">Link works.</span> 17.9 dB to spare at 50 m (free-space loss 74.2 dB plus one wall 4 dB). Each doubling of distance costs 6 dB in free space; walls cost more.</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- status bar -->
+<div style="height:28px;flex:none;display:flex;align-items:center;gap:20px;padding:0 16px;background:#121a23;border-top:1px solid #26323f;font:400 12px 'IBM Plex Mono',monospace;color:#9aabbb">
+<span><span id="status"></span></span><span style="flex-grow:1"></span><span>Hover any value to explain it &middot; click a stage to edit it &middot; drag the view to turn &middot; scroll to zoom</span>
+</div>
+</div>
+<script>
+(function(){
+  var S={signal:'Editing Signal: carrier and modulation',feed:'Editing Feed Line: cable, load and standing wave',antenna:'Editing Antenna: type, length and pattern',path:'Editing Path & Receiver: distance, environment and link margin'};
+  function pick(s){
+    document.querySelectorAll('.stage-card').forEach(function(b){b.classList.toggle('sel',b.dataset.stage===s);b.setAttribute('aria-pressed',b.dataset.stage===s);});
+    document.querySelectorAll('[data-panel]').forEach(function(p){p.hidden=p.dataset.panel!==s;});
+    document.getElementById('status').textContent=S[s];
+    try{history.replaceState(null,'','#'+s);}catch(e){}
+  }
+  document.querySelectorAll('.stage-card').forEach(function(b){b.addEventListener('click',function(){pick(b.dataset.stage);});});
+  function fromHash(){var h=location.hash.slice(1); pick(S[h]?h:'signal');} addEventListener('hashchange',fromHash); fromHash();
+})();
+</script>
+</body>
+</html>

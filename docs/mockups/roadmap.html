@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RF Engineer Roadmap</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap">
+<style>
+/* Layout: one column road. A vertical line links numbered module cards because the order is the point. */
+:root{
+  --bg:#eef2f5; --panel:#ffffff; --ink:#13202b; --muted:#566878; --line:#d3dce4; --soft:#e6edf2;
+  --accent:#d95f0e; --cool:#0f6fa0; --ok:#1b7f4b;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1117; --panel:#121a22; --ink:#e7eef4; --muted:#91a3b2; --line:#26323d; --soft:#1a242d;
+    --accent:#ffa24a; --cool:#4cc2e8; --ok:#4fd08a; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1117; --panel:#121a22; --ink:#e7eef4; --muted:#91a3b2; --line:#26323d; --soft:#1a242d;
+  --accent:#ffa24a; --cool:#4cc2e8; --ok:#4fd08a; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-block:22px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(1.6rem,4.5vw,2.2rem);letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:500;font-size:1.12rem;margin:0}
+.sub{margin:6px 0 0;color:var(--muted);max-width:62ch}
+a{color:var(--cool)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--cool);outline-offset:2px}
+
+.summary{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px}
+.sumtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px}
+.pct{font-family:var(--mono);font-size:2rem;font-variant-numeric:tabular-nums;color:var(--accent);line-height:1}
+.cnt{font-size:.85rem;color:var(--muted)}
+.bar{height:10px;border-radius:5px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.bar > i{display:block;height:100%;width:0;background:var(--accent);transition:width .35s ease}
+.next{font-size:.92rem}
+.next b{font-weight:500}
+.status{font-size:.78rem;color:var(--muted);min-height:1.2em}
+
+ol.road{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;position:relative}
+ol.road > li{position:relative;padding-left:46px;min-width:0}
+ol.road > li::before{content:"";position:absolute;left:15px;top:34px;bottom:-16px;width:2px;background:var(--line)}
+ol.road > li:last-child::before{display:none}
+.node{position:absolute;left:0;top:6px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+  font:500 .85rem var(--mono);background:var(--panel);border:2px solid var(--line);color:var(--muted)}
+li.is-done .node{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+li.is-now .node{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 4px var(--soft)}
+li.is-part .node{border-color:var(--cool);color:var(--cool)}
+
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+li.is-now details{border-color:var(--accent)}
+summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+.stitle{display:flex;flex-direction:column;min-width:0}
+.stitle span{font-size:.8rem;color:var(--muted)}
+.pill{font:500 .72rem var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+li.is-done .pill{color:var(--ok);border-color:var(--ok)}
+li.is-now .pill{color:var(--accent);border-color:var(--accent)}
+li.is-part .pill{color:var(--cool);border-color:var(--cool)}
+.body{padding:0 14px 14px;display:grid;gap:12px}
+.topics{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.topics label{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:8px;cursor:pointer}
+.topics label:hover{background:var(--soft)}
+.topics input{margin-top:3px;width:18px;height:18px;accent-color:var(--accent);flex:none}
+.topics input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.meta{display:grid;gap:8px;font-size:.88rem}
+.meta div{padding:10px 12px;border-radius:8px;background:var(--soft)}
+.meta b{display:block;font:500 .72rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.src{font-size:.78rem;color:var(--muted)}
+.note{font-size:.85rem;color:var(--muted);max-width:66ch}
+.note p{margin:0 0 8px}
+@media (prefers-reduced-motion: reduce){.bar > i{transition:none}}
+</style>
+</head>
+<body>
+
+
+<main class="wrap">
+  <header>
+    <h1>RF Engineer Roadmap</h1>
+    <p class="sub">One sequence built from the Harvey Mudd, Georgia Tech and MIT syllabi, with a hands-on task for every module. Tick topics as you learn them.</p>
+  </header>
+
+  <section class="summary" aria-label="Overall progress">
+    <div class="sumtop"><span class="pct" id="pct">0%</span><span class="cnt" id="cnt"></span></div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="barOuter"><i id="bar"></i></div>
+    <div class="next" id="next"></div>
+    <div class="status" id="status" aria-live="polite"></div>
+  </section>
+
+  <ol class="road" id="road"></ol>
+
+  <section class="note">
+    <p>Pace is a rough guide: the modules add up to about 34 weeks at around 5 hours a week. A few topics were ticked from what you have already built in RF Academy. Untick any that do not match what you know.</p>
+    <p class="src">Sources: <a href="https://pages.hmc.edu/mspencer/e157/fa24" target="_blank" rel="noopener">Harvey Mudd E157 lectures</a>, <a href="https://ece.gatech.edu/courses/course_outline/ECE4350" target="_blank" rel="noopener">Georgia Tech ECE 4350 outline</a>, <a href="https://ocw.mit.edu/courses/6-776-high-speed-communication-circuits-spring-2005/pages/syllabus/" target="_blank" rel="noopener">MIT OCW 6.776 syllabus</a>. Reference books named in the modules are the standard texts for each area.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  var MODULES = [
+    { t:'Decibels, phasors and frequency', w:1, src:'All three syllabi',
+      topics:['Decibels: dB, dBm, dBW and dBi','Phasors and complex impedance','Resonance and quality factor (Q)','Frequency, wavelength and bandwidth','Time view and spectrum view of a signal'],
+      lab:'Build a small decibel and wavelength calculator for RF Academy and use it on real Wi-Fi and radar numbers.', radar:'Radar datasheets quote power in dBm and gain in dB. This module makes them readable.' },
+    { t:'Waves and radiation from first principles', w:3, src:'Georgia Tech ECE 4350, Harvey Mudd lectures 15 to 17',
+      topics:['Radiation from an accelerating charge','Maxwell’s equations in words and pictures','Plane waves, polarization and the Poynting vector','Reflection and refraction at a boundary','Near field, far field and radiation patterns'],
+      lab:'Finish the story page that starts with a single electron and ends with the donut-shaped fields in top and side views.', book:'Ulaby, Fundamentals of Applied Electromagnetics' },
+    { t:'Transmission lines', w:3, src:'Harvey Mudd lectures 2 to 4, Georgia Tech topics 2 to 3',
+      topics:['Telegrapher’s equations and characteristic impedance (Z0)','Reflection coefficient and return loss','Standing waves and SWR','Input impedance of a terminated line','Loss, dispersion and cable choice','Pulses and time-domain reflectometry (TDR)'],
+      lab:'Pulse bouncing along a line with an adjustable load. Compare the time view with the SWR view.', book:'Pozar, Microwave Engineering, chapter 2', radar:'Waveguide and coax runs to the antenna are transmission lines. A bad match shows up as reflected power.' },
+    { t:'Smith chart and impedance matching', w:3, src:'Harvey Mudd lectures 5 to 7, Georgia Tech topics 4 to 5',
+      topics:['Reading impedance and admittance on the chart','Moving along a line toward the generator and toward the load','Quarter-wave transformer','Single and double stub matching','L-network and lumped-element matching','Narrowband and broadband matching'],
+      lab:'Interactive Smith chart: drag a load, add series and shunt parts, watch the path walk to the centre.', book:'Pozar, Microwave Engineering, chapters 2 and 5' },
+    { t:'Antennas and radiation patterns', w:4, src:'Harvey Mudd lectures 16 to 18, Georgia Tech topics 24 to 28',
+      topics:['Dipole and monopole versus length','Pattern, directivity and gain in dBi','Radiation resistance, efficiency and conjugate match','Polarization and bandwidth','Friis transmission equation','Linear arrays and beam steering','Common types: patch, horn, Yagi and parabolic dish'],
+      lab:'Use the Antenna Length Lab, then build an array animation where the phase between elements steers the beam.', labLink:{href:'https://claude.ai/artifact/VhV4HSEDRa154n7hfSSrqN',text:'Open Antenna Length Lab'}, book:'Balanis, Antenna Theory', radar:'Radar beamwidth and gain come straight from the antenna pattern.' },
+    { t:'S-parameters, filters and passive parts', w:4, src:'Harvey Mudd lectures 8 to 12, Georgia Tech topics 20 to 23',
+      topics:['Z, Y, ABCD and S-parameters','Measuring S-parameters with a vector network analyzer (VNA)','Calibration: short, open, load, through','Filters: low-pass, band-pass and insertion loss','Couplers, dividers and circulators','Power flow and available gain','Resonators and quality factor'],
+      lab:'S-parameter explorer for a filter. Then measure a real 2.4 GHz antenna or filter with a low-cost NanoVNA.', book:'Pozar, Microwave Engineering, chapters 4 and 6' },
+    { t:'Amplifiers, linearity and mixers', w:4, src:'Harvey Mudd lectures 13 and 19 to 23, MIT 6.776',
+      topics:['Amplifier gain and stability','Compression and the 1 dB point (P1dB)','Intermodulation and the third-order intercept (IP3)','Mixers and frequency conversion','Oscillators, phase noise and phase-locked loops','Power amplifiers: efficiency and adjacent-channel leakage'],
+      lab:'Two-tone simulator that shows compression and the intermodulation products on a spectrum view.', book:'Razavi, RF Microelectronics', radar:'Transmitter power stages and receiver front ends both live or die on linearity.' },
+    { t:'Noise and receiver design', w:3, src:'Harvey Mudd lectures 21 to 22, MIT 6.776',
+      topics:['Thermal noise and the kTB noise floor','Noise figure and noise temperature','Cascaded noise figure (Friis formula for noise)','Receiver sensitivity and dynamic range','Receiver types: superheterodyne, direct conversion and SDR','Filtering, image rejection and automatic gain control'],
+      lab:'Cascade calculator: add stages (LNA, filter, mixer) and watch total noise figure and sensitivity change.', book:'Razavi, RF Microelectronics', radar:'Receiver sensitivity decides how small a target the radar can see.' },
+    { t:'Modulation, propagation and link budgets', w:5, src:'Harvey Mudd lecture 24, Georgia Tech topics 7 to 10',
+      topics:['AM, FM and phase modulation','Digital modulation: BPSK, QPSK and QAM','Constellations, error vector magnitude and bit error rate','Bandwidth, the Shannon limit and OFDM','Propagation: free space, multipath, fading and Fresnel zones','Link budget for Wi-Fi, a microwave hop and a satellite link'],
+      lab:'The QAM transmitter, channel and receiver simulator, then one link-budget page each for Wi-Fi, microwave and satellite.', book:'Rappaport, Wireless Communications' },
+    { t:'Measurement practice and radar systems', w:4, src:'Harvey Mudd lecture 23 and 25, plus radar texts',
+      topics:['Spectrum analyzer: resolution bandwidth, sweep time and noise floor','VNA and power-meter measurements','Calibration and traceability','Radar equation, pulse width, repetition rate and range resolution','Radar transmitter and receiver health checks','Grounding, shielding and board layout','Capstone: write a health-check procedure for an X-band radar'],
+      lab:'Get a low-cost spectrum analyzer or an RTL-SDR and look at real signals. Then write the radar health-check capstone.', book:'Skolnik, Introduction to Radar Systems', radar:'This is the module that turns operator knowledge into calibration and troubleshooting skill.' }
+  ];
+  /* Topics already covered by what has been built in RF Academy. Shown ticked until the viewer changes them. */
+  var SEED = { 'm1.t0':1, 'm2.t2':1, 'm4.t0':1, 'm4.t1':1 };
+
+  var state = {}, i, j, key;
+  for (key in SEED) state[key] = true;
+  var $ = function(id){ return document.getElementById(id); };
+  var road = $('road'), total = 0;
+  MODULES.forEach(function(m){ total += m.topics.length; });
+
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  var cards = [];
+  MODULES.forEach(function(m, mi){
+    var li = el('li'); var node = el('span','node', String(mi+1)); li.appendChild(node);
+    var d = document.createElement('details');
+    var s = document.createElement('summary');
+    var st = el('span','stitle'); st.appendChild(el('strong','', m.t)); var meta = el('span','', ''); st.appendChild(meta);
+    var pill = el('span','pill',''); s.appendChild(st); s.appendChild(pill); d.appendChild(s);
+    var body = el('div','body'); var ul = el('ul','topics');
+    m.topics.forEach(function(tp, ti){
+      var id = 'm'+mi+'.t'+ti, lab = el('label'), cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.id = 'cb-'+id.replace('.','-'); cb.dataset.id = id;
+      cb.addEventListener('change', function(){ if (cb.checked) state[id] = true; else delete state[id]; refresh(); scheduleSave(); });
+      lab.appendChild(cb); lab.appendChild(el('span','', tp)); var item = el('li'); item.appendChild(lab); ul.appendChild(item);
+    });
+    body.appendChild(ul);
+    var mt = el('div','meta');
+    var a = el('div'); a.appendChild(el('b','','Hands-on')); a.appendChild(document.createTextNode(m.lab));
+    if (m.labLink){ a.appendChild(document.createTextNode(' ')); var lk = el('a','',m.labLink.text); lk.href = m.labLink.href; lk.target = '_blank'; lk.rel = 'noopener'; a.appendChild(lk); }
+    mt.appendChild(a);
+    if (m.radar){ var r = el('div'); r.appendChild(el('b','','Why it matters for radar')); r.appendChild(document.createTextNode(m.radar)); mt.appendChild(r); }
+    body.appendChild(mt);
+    body.appendChild(el('div','src','Taken from: '+m.src+(m.book?'. Reference: '+m.book:'')+'.'));
+    d.appendChild(body); li.appendChild(d); road.appendChild(li);
+    cards.push({ li:li, d:d, pill:pill, meta:meta, m:m, mi:mi });
+  });
+
+  var openedOnce = false;
+  function counts(mi){ var n = 0, t = MODULES[mi].topics.length; for (var k = 0; k < t; k++) if (state['m'+mi+'.t'+k]) n++; return [n,t]; }
+
+  function refresh(){
+    var done = 0, nowIdx = -1, c;
+    cards.forEach(function(cd){
+      c = counts(cd.mi); done += c[0];
+      if (nowIdx < 0 && c[0] < c[1]) nowIdx = cd.mi;
+    });
+    cards.forEach(function(cd){
+      c = counts(cd.mi);
+      var full = c[0] === c[1], part = c[0] > 0 && !full, isNow = cd.mi === nowIdx;
+      cd.li.className = full ? 'is-done' : (isNow ? 'is-now' : (part ? 'is-part' : ''));
+      cd.pill.textContent = full ? 'Done' : (isNow ? (part ? 'In progress' : 'Next up') : (part ? 'Started' : 'Later'));
+      cd.meta.textContent = c[0] + ' of ' + c[1] + ' topics, about ' + cd.m.w + (cd.m.w === 1 ? ' week' : ' weeks');
+      cd.li.querySelector('.node').textContent = full ? '✓' : String(cd.mi+1);
+      var boxes = cd.li.querySelectorAll('input');
+      for (var q = 0; q < boxes.length; q++) boxes[q].checked = !!state[boxes[q].dataset.id];
+      if (!openedOnce && isNow) cd.d.open = true;
+    });
+    openedOnce = true;
+    var pct = Math.round(done/total*100);
+    $('pct').textContent = pct + '%';
+    $('cnt').textContent = done + ' of ' + total + ' topics';
+    $('bar').style.width = pct + '%'; $('barOuter').setAttribute('aria-valuenow', pct);
+    var nx = $('next'); nx.textContent = '';
+    if (nowIdx < 0){ nx.textContent = 'Every module is ticked. Next step: the radar capstone on real equipment.'; }
+    else {
+      var mm = MODULES[nowIdx], first = null;
+      for (var k = 0; k < mm.topics.length; k++) if (!state['m'+nowIdx+'.t'+k]){ first = mm.topics[k]; break; }
+      nx.appendChild(document.createTextNode('Next up: ')); nx.appendChild(el('b','','Module '+(nowIdx+1)+', '+mm.t)); nx.appendChild(document.createTextNode('. Start with “'+first+'”.'));
+    }
+  }
+
+  /* ---------- saving: shared store when available, this browser otherwise ---------- */
+  var ref = null, mode = 'local', timer = 0, saving = false, again = false, pending = false;
+  function setStatus(t){ $('status').textContent = t; }
+  function localSave(){ try { localStorage.setItem('rf-roadmap-done', JSON.stringify(state)); } catch(e){} }
+  function scheduleSave(){
+    pending = true; setStatus('Saving…'); clearTimeout(timer); timer = setTimeout(save, 500);
+  }
+  function save(){
+    if (mode !== 'db'){ localSave(); pending = false; setStatus('Saved in this browser only'); return; }
+    if (saving){ again = true; return; }
+    saving = true;
+    var snap = {}; for (var k in state) if (state[k]) snap[k] = true;
+    ref.set({ done:snap, savedAt:new Date().toISOString() }).then(function(){
+      saving = false;
+      if (again){ again = false; save(); } else { pending = false; setStatus('Saved'); }
+    }, function(){ saving = false; pending = false; localSave(); setStatus('Could not save to your account, kept in this browser'); });
+  }
+
+  try { var raw = localStorage.getItem('rf-roadmap-done'); if (raw){ var o = JSON.parse(raw); if (o && typeof o === 'object') state = o; } } catch(e){}
+  refresh();
+
+  if (window.claude && window.claude.use){
+    Promise.all([window.claude.use('db'), window.claude.use('user')]).then(function(r){
+      var db = r[0], user = r[1]; if (!db || !user) throw new Error('none');
+      return user.id().then(function(id){
+        if (!id) throw new Error('noid');
+        ref = db.doc('data/users/' + id + '/rf-roadmap'); mode = 'db';
+        ref.onSnapshot(function(snap){
+          if (pending || saving) return;
+          if (snap.exists){ var dn = snap.data().done; if (dn && typeof dn === 'object'){ state = {}; for (var k in dn) if (dn[k]) state[k] = true; refresh(); } }
+          if (!snap.metadata.fromCache) setStatus('Progress is saved to your account');
+        }, function(){ mode = 'local'; setStatus('Saved in this browser only'); });
+      });
+    }).catch(function(){ mode = 'local'; });
+  }
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Antenna Length Lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap">
+<style>
+/* Layout: one screen. The 3D stage takes the space, a narrow sidebar holds the controls, and a strip of sliced views opens under the stage when slicers are on. */
+:root{
+  --bg:#eef2f5; --panel:#ffffff; --ink:#13202b; --muted:#566878; --line:#d3dce4; --soft:#e6edf2;
+  --accent:#d95f0e; --cool:#0f6fa0; --hud:rgba(255,255,255,.84);
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1117; --panel:#121a22; --ink:#e7eef4; --muted:#91a3b2; --line:#26323d; --soft:#1a242d;
+    --accent:#ffa24a; --cool:#4cc2e8; --hud:rgba(18,26,34,.84); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1117; --panel:#121a22; --ink:#e7eef4; --muted:#91a3b2; --line:#26323d; --soft:#1a242d;
+  --accent:#ffa24a; --cool:#4cc2e8; --hud:rgba(18,26,34,.84); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45;
+  padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.app{height:100%;max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.top{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:space-between;flex:none}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(1.25rem,2.6vw,1.6rem);letter-spacing:-.01em;margin:0}
+.sub{margin:0;color:var(--muted);font-size:.85rem}
+button{font-family:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cool);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{font:500 .85rem var(--body);color:var(--muted);background:none;border:0;padding:7px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.main{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:minmax(0,1fr);gap:12px}
+.left{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.stage{position:relative;flex:1 1 0;min-height:240px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#pers{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#pers:active{cursor:grabbing}
+.hud{position:absolute;background:var(--hud);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:.78rem;color:var(--ink);backdrop-filter:blur(3px)}
+.hud.tl{top:10px;left:10px;max-width:min(330px,60%)}
+.hud.tl p{margin:4px 0 0;color:var(--muted)}
+.hud.tl .eq{font:500 .8rem var(--mono);color:var(--ink)}
+.hud.tr{top:10px;right:10px;display:flex;gap:4px;align-items:center;padding:3px}
+.hud.bl{bottom:10px;left:10px;color:var(--muted)}
+.zb{width:28px;height:28px;border:0;border-radius:6px;background:var(--soft);color:var(--ink);font:500 1rem var(--mono);cursor:pointer}
+.zv{min-width:44px;text-align:center;font:500 .78rem var(--mono)}
+.legend{display:flex;flex-wrap:wrap;gap:3px 12px;align-items:center}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.legend .e{background:var(--accent)} .legend .h{background:var(--cool)} .legend .c{background:var(--ink)}
+.slices{flex:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:10px;height:clamp(150px,24vh,200px)}
+.slices[hidden]{display:none}
+.scard{display:grid;grid-template-rows:minmax(0,1fr);overflow:hidden;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:0;min-width:0}
+.scard canvas{height:100%;aspect-ratio:1/1;width:auto;display:block;border-radius:6px;cursor:crosshair}
+.sctl{display:flex;flex-direction:column;gap:4px;min-width:0;overflow:hidden}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-family:var(--display);font-weight:500;font-size:.88rem}
+.lbl output{font-family:var(--mono);font-size:.95rem;color:var(--accent);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips button,.ghost{font:500 .76rem var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 8px;cursor:pointer}
+.chips button[aria-pressed="true"],.ghost[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+.mini{margin:0;font-size:.72rem;color:var(--muted);line-height:1.3}
+.sctl input[type=range]{height:20px}
+@media (max-height:820px){.sub{display:none}}
+.zrow{display:flex;gap:4px;align-items:center;font:500 .76rem var(--mono)}
+.side{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;padding-right:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.panel .lbl{font-size:.95rem}
+.panel .lbl output{font-size:1.2rem}
+.slide{position:relative;padding-bottom:10px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--soft);border:1px solid var(--line)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--soft);border:1px solid var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--accent);margin-top:-8px}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accent);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--accent)}
+.ticks{position:absolute;left:0;right:0;bottom:0;height:7px;pointer-events:none}
+.ticks i{position:absolute;top:0;width:1px;height:7px;background:var(--muted);opacity:.7}
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.presets button{display:flex;flex-direction:column;align-items:center;gap:0;padding:5px 4px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer;font:500 .92rem var(--mono)}
+.presets button small{font:400 .68rem var(--body);color:var(--muted);min-height:1em}
+.presets button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.toggles .ghost{padding:7px 8px;font-size:.82rem}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;min-width:0}
+.stat dt{font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.stat dd{margin:0;font-family:var(--mono);font-size:1.05rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat dd small{display:block;font:400 .68rem var(--body);color:var(--muted)}
+.freq{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted)}
+.freq input{width:84px;font:400 .88rem var(--mono);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 7px}
+.note{margin:0;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--cool);border-radius:8px;font-size:.82rem}
+@media (max-height:780px){.note{display:none}}
+@media (max-width:900px){
+  html,body{height:auto}
+  .app{height:auto}
+  .main{display:flex;flex-direction:column}
+  .stage{flex:none;height:min(104vw,66vh);min-height:300px}
+  .slices{height:auto;grid-template-columns:1fr}
+  .scard{grid-template-columns:1fr}
+  .scard canvas{width:100%;height:auto}
+  .side{overflow:visible}
+  .hud.tl{max-width:72%}
+}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Antenna Length Lab</h1>
+      <p class="sub">Change the wire. Watch the pattern, the fields and the wave change with it.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Antenna type">
+      <button id="mDipole" type="button" aria-pressed="true">Dipole</button>
+      <button id="mMono" type="button" aria-pressed="false">Monopole over ground</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <div class="stage" id="stage">
+        <canvas id="pers" aria-label="Perspective view of the antenna, its radiation pattern and the electric and magnetic field arrows"></canvas>
+        <div class="hud tl" id="info"></div>
+        <div class="hud tr">
+          <button class="zb" id="zOut" type="button" aria-label="Zoom out">−</button>
+          <span class="zv" id="zVal">1.0×</span>
+          <button class="zb" id="zIn" type="button" aria-label="Zoom in">+</button>
+          <button class="ghost" id="zReset" type="button">Reset</button>
+        </div>
+        <div class="hud bl">Drag to turn. Click a dot to see E and H there. Scroll to zoom.</div>
+      </div>
+
+      <div class="slices" id="slices" hidden>
+        <section class="scard">
+          <canvas id="hv" aria-label="Horizontal slice, looking down the wire"></canvas>
+          <div class="sctl">
+            <label class="lbl" for="hs"><span>Horizontal slice</span><output id="hOut" for="hs">0.00 λ</output></label>
+            <input id="hs" type="range" min="-1.5" max="1.5" step="0.005" value="0">
+            <div class="chips" id="hChips"></div>
+            <div class="zrow"><button class="ghost" id="hzOut" type="button" aria-label="Zoom horizontal slice out">−</button><span id="hzVal">1.0×</span><button class="ghost" id="hzIn" type="button" aria-label="Zoom horizontal slice in">+</button></div>
+            <p class="mini" id="hNote"></p>
+          </div>
+        </section>
+        <section class="scard">
+          <canvas id="vv" aria-label="Vertical slice, a flat cut along the wire"></canvas>
+          <div class="sctl">
+            <label class="lbl" for="vs"><span>Vertical slice</span><output id="vOut" for="vs">0.00 λ</output></label>
+            <input id="vs" type="range" min="0" max="1.5" step="0.005" value="0">
+            <div class="chips" id="vChips"></div>
+            <div class="zrow"><button class="ghost" id="vzOut" type="button" aria-label="Zoom vertical slice out">−</button><span id="vzVal">1.0×</span><button class="ghost" id="vzIn" type="button" aria-label="Zoom vertical slice in">+</button></div>
+            <p class="mini" id="vNote"></p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <aside class="side">
+      <section class="panel">
+        <label class="lbl" for="len"><span id="lenLabel">Dipole length</span><output id="lenOut" for="len">0.500 λ</output></label>
+        <div class="slide"><input id="len" type="range" min="0.05" max="2" step="0.001" value="0.5"><div class="ticks" id="ticks"></div></div>
+        <div class="presets" id="presets" role="group" aria-label="Standard antenna lengths"></div>
+      </section>
+
+      <section class="panel toggles" aria-label="View options">
+        <button id="tSlice" class="ghost" type="button" aria-pressed="false">Slicers</button>
+        <button id="tArrows" class="ghost" type="button" aria-pressed="true">Field arrows</button>
+        <button id="rotBtn" class="ghost" type="button" aria-pressed="true">Auto-rotate</button>
+        <button id="play" class="ghost" type="button" aria-pressed="true">Pause waves</button>
+      </section>
+
+      <dl class="stats">
+        <div class="stat"><dt id="sLenT">Total length</dt><dd id="sLen">0.50 λ<small id="sLenS"></small></dd></div>
+        <div class="stat"><dt>Physical size</dt><dd id="sMeters">50 cm<small id="sMetersS"></small></dd></div>
+        <div class="stat"><dt>Feed resistance</dt><dd id="sR">73 Ω<small>ideal thin wire</small></dd></div>
+        <div class="stat"><dt>Gain</dt><dd id="sD">2.15 dBi<small>peak, lossless</small></dd></div>
+        <div class="stat"><dt>Lobes</dt><dd id="sLobes">1<small>rings around wire</small></dd></div>
+        <div class="stat"><dt>Peak direction</dt><dd id="sPeak">90°<small id="sPeakS"></small></dd></div>
+      </dl>
+      <label class="freq" for="freq">Frequency <input id="freq" type="number" min="1" step="any" value="300" inputmode="decimal"> MHz</label>
+      <p class="note" id="note"></p>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function(){
+  var TAU = Math.PI * 2, PERIOD = 2.6;
+  var $ = function(id){ return document.getElementById(id); };
+  function css(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function rgb(h){ h = h.replace('#',''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); var n = parseInt(h,16); return [n>>16&255, n>>8&255, n&255]; }
+  function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+  function sgn(v, d){ return (v > 0 ? '+' : '') + v.toFixed(d); }
+
+  var PRESETS = {
+    dipole: [[0.1,'λ/10','short'],[0.5,'λ/2','half-wave'],[1,'λ','full-wave'],[1.5,'3λ/2',''],[2,'2λ','']],
+    mono:   [[0.1,'λ/10','whip'],[0.25,'λ/4','quarter-wave'],[0.5,'λ/2',''],[0.625,'5λ/8',''],[0.75,'3λ/4',''],[1,'λ','']]
+  };
+  var RANGE = { dipole:[0.05,2], mono:[0.05,1] };
+  var DEFAULT = { dipole:0.5, mono:0.25 };
+
+  var mode = 'dipole', L = 0.5, target = 0.5, phase = 0, last = 0, playing = true, needDraw = true, freqMHz = 300, computedKey = '';
+  var cph = 1, sph = 0;
+  var reduced = false; try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){}
+  var az = 0.7, el = 0.42, zoom = 1, auto = !reduced, dragging = false, showArrows = true, slicers = false;
+  var probe = null, lastProj = [], SLH = 0, SLV = 0.25, zoomH = 1, zoomV = 1, lod = 0;
+  var M = null;
+  if (reduced) playing = false;
+
+  function LT(){ return mode === 'dipole' ? L : 2*L; }
+  function zr(){ return mode === 'dipole' ? [-1.7,1.7] : [0,2.5]; }
+
+  /* ---------- antenna maths ---------- */
+  function Fpat(th, Lt){
+    var s = Math.sin(th); if (s < 1e-6) return 0;
+    var a = Math.PI*Lt;
+    return (Math.cos(a*Math.cos(th)) - Math.cos(a))/s;
+  }
+  function metrics(Lt){
+    var N = 720, arr = new Float64Array(N+1), P = 0, Fm = 0, tm = Math.PI/2, i;
+    for (i = 0; i <= N; i++){ var th = i*Math.PI/N, f = Math.abs(Fpat(th, Lt)); arr[i] = f; if (f > Fm){ Fm = f; tm = th; } }
+    for (i = 0; i <= N; i++) P += arr[i]*arr[i]*Math.sin(i*Math.PI/N)*Math.PI/N;
+    var peaks = 0, peaksUp = 0;
+    for (i = 1; i < N; i++) if (arr[i] > arr[i-1] && arr[i] >= arr[i+1] && arr[i] > 0.02*Fm){ peaks++; if (i*180/N <= 90.5) peaksUp++; }
+    var D = 2*Fm*Fm/P, s2 = Math.pow(Math.sin(Math.PI*Lt), 2);
+    var tmd = tm*180/Math.PI; if (tmd > 90) tmd = 180 - tmd;
+    return { P:P, Fm:Fm, D:D, Rin:(s2 < 1e-4 ? Infinity : 59.96*P/s2), peaks:peaks, peaksUp:peaksUp, tilt:Math.abs(90 - tmd) };
+  }
+
+  /* One table holds the field for every point. It depends only on the distance from the wire (rho) and the height (z). */
+  var NRH = 96, NZ = 112, RHMAX = 2.2;
+  var TAB = { C:new Float32Array(NRH*NZ), S:new Float32Array(NRH*NZ), zlo:-1.7, zhi:1.7, scale:1 };
+  function computeTable(){
+    var Lt = LT(), r = zr(); M = metrics(Lt);
+    TAB.scale = (mode === 'mono' ? Math.SQRT2 : 1)/Math.sqrt(M.P); TAB.zlo = r[0]; TAB.zhi = r[1];
+    var n = Math.max(6, Math.min(48, Math.ceil(Lt/0.05))), dz = Lt/n, zs = new Float64Array(n), cur = new Float64Array(n), k, i, j;
+    for (k = 0; k < n; k++){ zs[k] = -Lt/2 + (k+0.5)*dz; cur[k] = Math.sin(Math.PI*Lt - TAU*Math.abs(zs[k]))*dz; }
+    for (j = 0; j < NZ; j++){
+      var z = TAB.zlo + j/(NZ-1)*(TAB.zhi - TAB.zlo);
+      for (i = 0; i < NRH; i++){
+        var rho = i/(NRH-1)*RHMAX, c = 0, s = 0;
+        for (k = 0; k < n; k++){
+          var d = z - zs[k], R = Math.sqrt(rho*rho + d*d); if (R < 0.04) R = 0.04;
+          var w = cur[k]*(rho/R)/R, a = TAU*R; c += w*Math.cos(a); s += w*Math.sin(a);
+        }
+        TAB.C[j*NRH+i] = c; TAB.S[j*NRH+i] = s;
+      }
+    }
+    computedKey = mode + L.toFixed(4);
+    buildMesh(true); updateReadouts();
+  }
+  function EAt(rho, z){
+    var fr = rho/RHMAX*(NRH-1), fz = (z - TAB.zlo)/(TAB.zhi - TAB.zlo)*(NZ-1);
+    if (fr < 0) fr = 0; if (fr > NRH-1.001) fr = NRH-1.001; if (fz < 0) fz = 0; if (fz > NZ-1.001) fz = NZ-1.001;
+    var i = fr|0, j = fz|0, a = fr - i, b = fz - j, k = j*NRH + i, c = TAB.C, s = TAB.S;
+    var cc = (c[k]*(1-a) + c[k+1]*a)*(1-b) + (c[k+NRH]*(1-a) + c[k+NRH+1]*a)*b;
+    var ss = (s[k]*(1-a) + s[k+1]*a)*(1-b) + (s[k+NRH]*(1-a) + s[k+NRH+1]*a)*b;
+    return (cc*cph + ss*sph)*TAB.scale;
+  }
+  function tint(e, pos, neg, bg, out, o){
+    var v = Math.tanh(e*3), a = Math.abs(v), t = v >= 0 ? pos : neg;
+    out[o] = bg[0] + (t[0]-bg[0])*a; out[o+1] = bg[1] + (t[1]-bg[1])*a; out[o+2] = bg[2] + (t[2]-bg[2])*a; out[o+3] = 255;
+  }
+  function rgbStr(e, pos, neg, bg){
+    var v = Math.tanh(e*3), a = Math.abs(v), t = v >= 0 ? pos : neg;
+    return 'rgb(' + Math.round(bg[0]+(t[0]-bg[0])*a) + ',' + Math.round(bg[1]+(t[1]-bg[1])*a) + ',' + Math.round(bg[2]+(t[2]-bg[2])*a) + ')';
+  }
+
+  /* ---------- 3D pattern mesh ---------- */
+  var NT = 40, NP = 36, PR = 1.0, MESH = { x:null, y:null, z:null, qz:null, ord:null };
+  var PX, PY, PD, QD;
+  function buildMesh(force){
+    var nt = lod >= 1 ? 72 : 40, np = lod >= 1 ? 64 : 36, i, j;
+    var realloc = force || nt !== NT || np !== NP || !MESH.x;
+    NT = nt; NP = np;
+    var Lt = LT(), Fm = M.Fm || 1, end = mode === 'mono' ? Math.PI/2 : Math.PI, n = (NT+1)*(NP+1);
+    if (realloc || !MESH.x || MESH.x.length !== n){
+      MESH.x = new Float32Array(n); MESH.y = new Float32Array(n); MESH.z = new Float32Array(n);
+      PX = new Float32Array(n); PY = new Float32Array(n); PD = new Float32Array(n); QD = new Float32Array(NT*NP);
+      MESH.ord = []; for (i = 0; i < NT*NP; i++) MESH.ord.push(i);
+    }
+    for (i = 0; i <= NT; i++){
+      var th = i/NT*end, r = Math.abs(Fpat(th, Lt))/Fm*PR, st = Math.sin(th), ct = Math.cos(th);
+      for (j = 0; j <= NP; j++){ var ph = j/NP*TAU, id = i*(NP+1)+j; MESH.x[id] = r*st*Math.cos(ph); MESH.y[id] = r*st*Math.sin(ph); MESH.z[id] = r*ct; }
+    }
+  }
+
+  /* ---------- canvases ---------- */
+  var persCv = $('pers'), p3 = persCv.getContext('2d');
+  var hvCv = $('hv'), hctx = hvCv.getContext('2d'), vvCv = $('vv'), vctx = vvCv.getContext('2d');
+  var G2 = 96;
+  var hbuf = document.createElement('canvas'); hbuf.width = hbuf.height = G2; var hb = hbuf.getContext('2d'), himg = hb.createImageData(G2,G2);
+  var vbuf = document.createElement('canvas'); vbuf.width = vbuf.height = G2; var vb = vbuf.getContext('2d'), vimg = vb.createImageData(G2,G2);
+  function sizeCanvas(cv, square){
+    var dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.max(60, Math.round(cv.clientWidth)), h = square ? w : Math.max(60, Math.round(cv.clientHeight));
+    if (cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)){ cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); }
+    return { w:w, h:h, dpr:dpr };
+  }
+  function sliceColors(){ return { pos:rgb(css('--accent')), neg:rgb(css('--cool')), bg:rgb(css('--panel')) }; }
+
+  /* ---------- perspective stage ---------- */
+  function lattice(){
+    var rhos, nphi, zs, i;
+    if (lod === 0){ rhos = [0.55, 1.05]; nphi = 4; zs = mode === 'dipole' ? [-0.8,0,0.8] : [0.25,0.8,1.35]; }
+    else if (lod === 1){ rhos = [0.4,0.8,1.2]; nphi = 6; zs = mode === 'dipole' ? [-1,-0.5,0,0.5,1] : [0.2,0.6,1,1.4,1.8]; }
+    else { rhos = [0.3,0.55,0.8,1.05,1.3]; nphi = 8; zs = mode === 'dipole' ? [-1.2,-0.8,-0.4,0,0.4,0.8,1.2] : [0.1,0.4,0.7,1,1.3,1.6,1.9]; }
+    var out = [];
+    for (var a = 0; a < rhos.length; a++) for (var b = 0; b < nphi; b++) for (i = 0; i < zs.length; i++) out.push([rhos[a], (b + (a%2)*0.5)/nphi*TAU, zs[i]]);
+    return out;
+  }
+
+  function drawStage(){
+    if (!MESH.x) return;
+    var s = sizeCanvas(persCv, false), W = s.w, H = s.h; p3.setTransform(s.dpr,0,0,s.dpr,0,0);
+    var panel = css('--panel'), ink = css('--ink'), muted = css('--muted'), accent = css('--accent'), cool = css('--cool');
+    var col = sliceColors();
+    p3.fillStyle = panel; p3.fillRect(0,0,W,H);
+    var cz = mode === 'dipole' ? 0 : 0.6, ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el);
+    var Fc = 1.75*Math.min(W,H)*zoom, D = 6, cx0 = W/2, cy0 = H/2;
+    function pr(x,y,z){ z -= cz; var x1 = x*ca - y*sa, y1 = x*sa + y*ca, dep = D + y1*ce - z*se, k = Fc/dep; return [cx0 + x1*k, cy0 - (y1*se + z*ce)*k, dep]; }
+    var zb = mode === 'dipole' ? -L/2 : 0, zt = mode === 'dipole' ? L/2 : L, i, j, p;
+    var CS = [], SN = [], NS = 64; for (i = 0; i <= NS; i++){ CS.push(Math.cos(i/NS*TAU)); SN.push(Math.sin(i/NS*TAU)); }
+    function line(a, b, wd, c, dash, alpha){
+      p3.save(); if (dash) p3.setLineDash(dash); p3.strokeStyle = c; p3.lineWidth = wd; p3.globalAlpha = alpha == null ? 1 : alpha; p3.lineCap = 'round';
+      p3.beginPath(); p3.moveTo(a[0],a[1]); p3.lineTo(b[0],b[1]); p3.stroke(); p3.restore();
+    }
+    function circle(r, z, first){ for (var u = 0; u <= NS; u++){ var a = pr(r*CS[u], r*SN[u], z); if (u === 0 && first) p3.moveTo(a[0],a[1]); else p3.lineTo(a[0],a[1]); } }
+    function text(t, x, y, c, bgc, align){
+      p3.font = '500 ' + (lod >= 2 ? 12 : 11) + 'px "IBM Plex Mono", monospace'; p3.textAlign = align || 'left';
+      var w = p3.measureText(t).width, x0 = align === 'right' ? x - w - 8 : (align === 'center' ? x - w/2 - 4 : x - 4);
+      p3.fillStyle = bgc; p3.globalAlpha = 0.85; p3.fillRect(x0, y-11, w+8, 16); p3.globalAlpha = 1;
+      p3.fillStyle = c; p3.fillText(t, align === 'right' ? x - 4 : (align === 'center' ? x : x), y+1);
+    }
+
+    if (mode === 'mono'){
+      line(pr(0,0,0), pr(0,0,-L), 3, ink, [5,5], 0.45);
+      p3.beginPath(); circle(1.6, 0, true); p3.closePath(); p3.fillStyle = muted; p3.globalAlpha = 0.14; p3.fill();
+      p3.globalAlpha = 0.6; p3.strokeStyle = muted; p3.lineWidth = 1; p3.stroke(); p3.globalAlpha = 1;
+    }
+
+    /* pattern solid */
+    var n = (NT+1)*(NP+1);
+    for (i = 0; i < n; i++){ p = pr(MESH.x[i], MESH.y[i], MESH.z[i]); PX[i] = p[0]; PY[i] = p[1]; PD[i] = p[2]; }
+    for (i = 0; i < NT; i++) for (j = 0; j < NP; j++){ var a0 = i*(NP+1)+j; QD[i*NP+j] = (PD[a0] + PD[a0+1] + PD[a0+NP+1] + PD[a0+NP+2])/4; }
+    MESH.ord.sort(function(a,b){ return QD[b] - QD[a]; });
+    p3.fillStyle = accent; p3.strokeStyle = accent; p3.lineWidth = 0.6;
+    var fa = slicers ? 0.06 : 0.2, sa2 = slicers ? 0.3 : 0.4;
+    for (var o = 0; o < MESH.ord.length; o++){
+      var qi = MESH.ord[o], qi_i = (qi/NP)|0, qi_j = qi - qi_i*NP, a = qi_i*(NP+1)+qi_j, b = a+1, c = a+NP+2, d = a+NP+1;
+      p3.beginPath(); p3.moveTo(PX[a],PY[a]); p3.lineTo(PX[b],PY[b]); p3.lineTo(PX[c],PY[c]); p3.lineTo(PX[d],PY[d]); p3.closePath();
+      p3.globalAlpha = fa; p3.fill(); p3.globalAlpha = sa2; p3.stroke();
+    }
+    p3.globalAlpha = 1;
+
+    /* slicer planes, far one first */
+    if (slicers){
+      var zlo = mode === 'dipole' ? -1.5 : 0, zhi = mode === 'dipole' ? 1.5 : 2.2, zmid = (zlo+zhi)/2;
+      var dh = pr(0,0,SLH)[2], dv = pr(0,SLV,zmid)[2];
+      var drawH = function(){
+        var NRING = 40, RD = 1.5, k, u;
+        for (k = 0; k < NRING; k++){
+          var r0 = k/NRING*RD, r1 = (k+1)/NRING*RD, e = EAt((r0+r1)/2, SLH);
+          p3.beginPath(); circle(r1, SLH, true);
+          if (r0 > 0) for (u = NS; u >= 0; u--){ var b2 = pr(r0*CS[u], r0*SN[u], SLH); p3.lineTo(b2[0], b2[1]); }
+          p3.closePath(); p3.fillStyle = rgbStr(e, col.pos, col.neg, col.bg); p3.globalAlpha = 0.62; p3.fill();
+        }
+        p3.globalAlpha = 1; p3.beginPath(); circle(RD, SLH, true); p3.strokeStyle = ink; p3.lineWidth = 1.2; p3.setLineDash([6,4]); p3.stroke(); p3.setLineDash([]);
+        var lp = pr(RD, 0, SLH); text('horizontal slice', lp[0]+8, lp[1], panel, ink);
+      };
+      var drawV = function(){
+        var NX = 36, NZq = 36, ix, iz;
+        for (iz = 0; iz < NZq; iz++) for (ix = 0; ix < NX; ix++){
+          var x0 = -1.5 + ix/NX*3, x1 = -1.5 + (ix+1)/NX*3, z0 = zlo + iz/NZq*(zhi-zlo), z1 = zlo + (iz+1)/NZq*(zhi-zlo);
+          var e = EAt(Math.sqrt(Math.pow((x0+x1)/2,2) + SLV*SLV), (z0+z1)/2);
+          var A = pr(x0,SLV,z0), B = pr(x1,SLV,z0), C = pr(x1,SLV,z1), E2 = pr(x0,SLV,z1), cs = rgbStr(e, col.pos, col.neg, col.bg);
+          p3.beginPath(); p3.moveTo(A[0],A[1]); p3.lineTo(B[0],B[1]); p3.lineTo(C[0],C[1]); p3.lineTo(E2[0],E2[1]); p3.closePath();
+          p3.fillStyle = cs; p3.globalAlpha = 0.62; p3.fill(); p3.strokeStyle = cs; p3.lineWidth = 0.6; p3.stroke();
+        }
+        p3.globalAlpha = 1; var q1 = pr(-1.5,SLV,zlo), q2 = pr(1.5,SLV,zlo), q3 = pr(1.5,SLV,zhi), q4 = pr(-1.5,SLV,zhi);
+        p3.beginPath(); p3.moveTo(q1[0],q1[1]); p3.lineTo(q2[0],q2[1]); p3.lineTo(q3[0],q3[1]); p3.lineTo(q4[0],q4[1]); p3.closePath();
+        p3.strokeStyle = ink; p3.lineWidth = 1.2; p3.setLineDash([6,4]); p3.stroke(); p3.setLineDash([]);
+        text('vertical slice', q4[0]+6, q4[1]+14, panel, ink);
+      };
+      if (dh > dv){ drawH(); drawV(); } else { drawV(); drawH(); }
+
+      /* where the horizontal slice cuts the pattern */
+      var Lt = LT(), Fm = M.Fm || 1, end = mode === 'mono' ? Math.PI/2 : Math.PI, NF = 240, pz = null, prr = null, k2;
+      p3.strokeStyle = ink; p3.lineWidth = 2.2;
+      for (k2 = 0; k2 <= NF; k2++){
+        var th = k2/NF*end, rr = Math.abs(Fpat(th, Lt))/Fm*PR, zz = rr*Math.cos(th), rh = rr*Math.sin(th);
+        if (pz !== null && (pz - SLH)*(zz - SLH) < 0){
+          var f = (SLH - pz)/(zz - pz), ring = prr + (rh - prr)*f;
+          if (ring > 0.02){ p3.beginPath(); circle(ring, SLH, true); p3.stroke(); }
+        }
+        pz = zz; prr = rh;
+      }
+    }
+
+    /* feed line: coax from the feed point to the radio */
+    var cable = mode === 'dipole' ? [[0,0,0],[0.5,0,0],[0.5,0,-1.5]] : [[0,0,0],[0,0,-0.9]];
+    p3.save(); p3.lineCap = 'round'; p3.lineJoin = 'round'; p3.beginPath();
+    cable.forEach(function(c, q){ var a = pr(c[0],c[1],c[2]); if (q) p3.lineTo(a[0],a[1]); else p3.moveTo(a[0],a[1]); });
+    p3.strokeStyle = muted; p3.lineWidth = 6; p3.stroke(); p3.strokeStyle = panel; p3.lineWidth = 2; p3.stroke(); p3.restore();
+    { var cl = pr(cable[cable.length-1][0], 0, cable[cable.length-1][2]); text(lod >= 2 ? 'feed line (coax): centre wire to one arm, shield to the other' : 'feed line (coax)', cl[0]+8, cl[1], ink, panel); }
+    /* wire and feed */
+    line(pr(0,0,zb), pr(0,0,zt), 4.5, ink, null, 1);
+    var fp = pr(0,0,0); p3.fillStyle = panel; p3.strokeStyle = ink; p3.lineWidth = 2; p3.beginPath(); p3.arc(fp[0], fp[1], 5, 0, TAU); p3.fill(); p3.stroke();
+
+    /* current along the wire, more detail when zoomed */
+    var Lt2 = LT(), imax = 1, cph0 = Math.cos(phase);
+    function Iof(z){ return Math.sin(Math.PI*Lt2 - TAU*Math.abs(z)); }
+    if (lod >= 1){
+      var cnt = 9;
+      for (i = 0; i <= cnt; i++){
+        var zq = zb + (zt-zb)*i/cnt, iv = Iof(zq)*cph0;
+        if (Math.abs(iv) < 0.04) continue;
+        var a1 = pr(0.09,0,zq), b1 = pr(0.09,0,zq + 0.32*iv);
+        line(a1, b1, 2, ink, null, 0.8);
+        var dx = b1[0]-a1[0], dy = b1[1]-a1[1], ll = Math.sqrt(dx*dx+dy*dy);
+        if (ll > 4){ var ux = dx/ll, uy = dy/ll, hs = Math.min(7, ll*0.45); line(b1, [b1[0]-ux*hs+uy*hs*0.5, b1[1]-uy*hs-ux*hs*0.5], 2, ink, null, 0.8); line(b1, [b1[0]-ux*hs-uy*hs*0.5, b1[1]-uy*hs+ux*hs*0.5], 2, ink, null, 0.8); }
+      }
+    }
+    if (lod >= 2){
+      var stepT = 0.25, zi;
+      for (zi = Math.ceil(zb/stepT - 1e-6); zi*stepT <= zt + 1e-6; zi++){
+        var zt2 = zi*stepT, ta = pr(-0.05,0,zt2), tb = pr(0.05,0,zt2); line(ta, tb, 1.5, muted, null, 1);
+        if (Math.abs(zt2*2 - Math.round(zt2*2)) < 1e-6 && Math.abs(zt2) > 1e-6) text(sgn(zt2, 2) + ' λ', ta[0]-4, ta[1]+3, muted, panel, 'right');
+      }
+      var ip = [0, zb, zt], lab = ['feed', 'end', 'end'], zlist = [0, zb, zt];
+      for (i = 0; i < 3; i++){ if (i === 0 && mode === 'mono') zlist[0] = 0; var pp = pr(0.2,0,zlist[i]); text('I = ' + sgn(Iof(zlist[i])*cph0, 2), pp[0]+10, pp[1], ink, panel); }
+    }
+
+    /* field display: H circles the wire, E arrows only where you look (slicer planes or a clicked point) */
+    lastProj = [];
+    if (showArrows){
+      var arrowAt = function(X, Y, Z, dir, v, c, wd, ln){
+        var a1 = pr(X,Y,Z), b1 = pr(X + dir[0]*ln*v, Y + dir[1]*ln*v, Z + dir[2]*ln*v);
+        var dx = b1[0]-a1[0], dy = b1[1]-a1[1], ll = Math.sqrt(dx*dx+dy*dy), al = clamp(0.4 + 0.6*Math.abs(v), 0, 1);
+        if (ll < 1.5) return b1;
+        line(a1, b1, wd, c, null, al);
+        var ux = dx/ll, uy = dy/ll, hs = Math.min(10, ll*0.4);
+        line(b1, [b1[0]-ux*hs+uy*hs*0.55, b1[1]-uy*hs-ux*hs*0.55], wd, c, null, al);
+        line(b1, [b1[0]-ux*hs-uy*hs*0.55, b1[1]-uy*hs+ux*hs*0.55], wd, c, null, al);
+        return b1;
+      };
+      /* magnetic field: closed rings around the wire, arrows reverse every half cycle */
+      var hz = mode === 'dipole' ? [-0.6,-0.3,0.3,0.6] : [0.2,0.5,0.8,1.1], hr = lod >= 1 ? [0.25,0.55,0.9,1.3] : [0.5,1.0], ri, zi2, u2;
+      for (ri = 0; ri < hr.length; ri++) for (zi2 = 0; zi2 < hz.length; zi2++){
+        var vh = Math.tanh(EAt(hr[ri], hz[zi2])*3), ah = Math.abs(vh); if (ah < 0.05) continue;
+        p3.save(); p3.globalAlpha = 0.2 + 0.7*ah; p3.strokeStyle = cool; p3.lineWidth = 1.2 + 1.6*ah; p3.beginPath(); circle(hr[ri], hz[zi2], true); p3.stroke(); p3.restore();
+        var sd = vh > 0 ? 1 : -1;
+        for (u2 = 0; u2 < 4; u2++){
+          var an = u2*Math.PI/2 + 0.4, p0 = pr(hr[ri]*Math.cos(an), hr[ri]*Math.sin(an), hz[zi2]), p1 = pr(hr[ri]*Math.cos(an + 0.2*sd), hr[ri]*Math.sin(an + 0.2*sd), hz[zi2]);
+          var ddx = p1[0]-p0[0], ddy = p1[1]-p0[1], dl = Math.sqrt(ddx*ddx+ddy*ddy); if (dl < 0.5) continue;
+          var ex = ddx/dl, ey = ddy/dl, hh = 8; p3.save(); p3.globalAlpha = 0.3 + 0.7*ah; p3.fillStyle = cool; p3.beginPath(); p3.moveTo(p1[0]+ex*hh*0.6, p1[1]+ey*hh*0.6); p3.lineTo(p1[0]-ex*hh*0.6-ey*hh*0.6, p1[1]-ey*hh*0.6+ex*hh*0.6); p3.lineTo(p1[0]-ex*hh*0.6+ey*hh*0.6, p1[1]-ey*hh*0.6-ex*hh*0.6); p3.closePath(); p3.fill(); p3.restore();
+        }
+      }
+      /* clickable sample points: on the slicer planes when slicers are on, else a loose lattice */
+      var cs = [], rr2, ph2, zz2;
+      if (slicers){
+        var xs = [-1.1,-0.55,0,0.55,1.1], zq = mode === 'dipole' ? [-1,-0.5,0,0.5,1] : [0.2,0.7,1.2,1.7,2.2];
+        for (rr2 = 0; rr2 < xs.length; rr2++) for (zz2 = 0; zz2 < zq.length; zz2++) cs.push([Math.sqrt(xs[rr2]*xs[rr2] + SLV*SLV), Math.atan2(SLV, xs[rr2]), zq[zz2]]);
+        [0.4,0.8,1.2].forEach(function(r0){ for (ph2 = 0; ph2 < 8; ph2++) cs.push([r0, ph2/8*TAU, SLH]); });
+      } else {
+        var zl = mode === 'dipole' ? [-0.9,-0.45,0,0.45,0.9] : [0.15,0.6,1.05,1.5,1.95];
+        [0.35,0.7,1.05,1.4].forEach(function(r0, k0){ for (ph2 = 0; ph2 < 6; ph2++) zl.forEach(function(z0){ cs.push([r0, ph2/6*TAU + k0*0.3, z0]); }); });
+      }
+      for (i = 0; i < cs.length; i++){
+        var c0 = cs[i], Xc = c0[0]*Math.cos(c0[1]), Yc = c0[0]*Math.sin(c0[1]), pc = pr(Xc, Yc, c0[2]);
+        lastProj.push({ x:pc[0], y:pc[1], c:c0 });
+        p3.globalAlpha = 0.45; p3.fillStyle = muted; p3.beginPath(); p3.arc(pc[0], pc[1], 2.2, 0, TAU); p3.fill(); p3.globalAlpha = 1;
+      }
+      if (probe){
+        var Xp = probe[0]*Math.cos(probe[1]), Yp = probe[0]*Math.sin(probe[1]), Zp = probe[2], ev = EAt(probe[0], Zp), vp = Math.tanh(ev*3);
+        var rp = Math.sqrt(probe[0]*probe[0] + Zp*Zp), cpp = Math.cos(probe[1]), spp = Math.sin(probe[1]), pp0 = pr(Xp, Yp, Zp);
+        p3.strokeStyle = ink; p3.lineWidth = 2; p3.beginPath(); p3.arc(pp0[0], pp0[1], 7, 0, TAU); p3.stroke();
+        var eb = arrowAt(Xp, Yp, Zp, [Zp/rp*cpp, Zp/rp*spp, -probe[0]/rp], vp < 0 ? -Math.max(0.35,-vp) : Math.max(0.35,vp), accent, 3.5, 0.6);
+        var hb2 = arrowAt(Xp, Yp, Zp, [-spp, cpp, 0], vp < 0 ? -Math.max(0.35,-vp) : Math.max(0.35,vp), cool, 3.5, 0.6);
+        text('E ' + sgn(ev, 2) + ' (up-down loop)', eb[0]+8, eb[1], accent, panel);
+        text('H ' + sgn(ev, 2) + ' (round the wire)', hb2[0]+8, hb2[1]+16, cool, panel);
+      }
+    }
+  }
+
+  /* ---------- sliced views ---------- */
+  var hover = { h:null, v:null };
+  function gridLines(ctx, W, hs, cx, cy, wx, wy){
+    /* grid every 0.25 wavelength when zoomed, labelled in wavelengths */
+    var step = hs > 1.0 ? 0.5 : 0.25, muted = css('--muted'), q;
+    ctx.save(); ctx.strokeStyle = muted; ctx.globalAlpha = 0.28; ctx.lineWidth = 1; ctx.fillStyle = muted; ctx.font = '10px "IBM Plex Mono", monospace';
+    for (q = Math.ceil((cx - hs)/step); q*step <= cx + hs; q++){
+      var xx = (q*step - (cx - hs))/(2*hs)*W; ctx.beginPath(); ctx.moveTo(xx,0); ctx.lineTo(xx,W); ctx.stroke();
+      ctx.globalAlpha = 0.9; ctx.textAlign = 'center'; ctx.fillText(wx(q*step), xx, W-4); ctx.globalAlpha = 0.28;
+    }
+    for (q = Math.ceil((cy - hs)/step); q*step <= cy + hs; q++){
+      var yy = W - (q*step - (cy - hs))/(2*hs)*W; ctx.beginPath(); ctx.moveTo(0,yy); ctx.lineTo(W,yy); ctx.stroke();
+      ctx.globalAlpha = 0.9; ctx.textAlign = 'left'; ctx.fillText(wy(q*step), 3, yy-3); ctx.globalAlpha = 0.28;
+    }
+    ctx.restore();
+  }
+  function tip(ctx, W, px, py, t){
+    ctx.font = '500 11px "IBM Plex Mono", monospace'; var w = ctx.measureText(t).width + 10, x = px + 12, y = py + 14;
+    if (x + w > W) x = px - w - 8; if (y + 18 > W) y = py - 24;
+    ctx.fillStyle = css('--ink'); ctx.fillRect(x, y, w, 18); ctx.fillStyle = css('--panel'); ctx.textAlign = 'left'; ctx.fillText(t, x+5, y+13);
+  }
+
+  function drawH(){
+    var s = sizeCanvas(hvCv, true), W = s.w; hctx.setTransform(s.dpr,0,0,s.dpr,0,0);
+    var col = sliceColors(), hs = 1.5/zoomH, d = himg.data, i, j, idx = 0;
+    for (j = 0; j < G2; j++){
+      var y = hs - (j+0.5)/G2*2*hs;
+      for (i = 0; i < G2; i++, idx++){ var x = -hs + (i+0.5)/G2*2*hs; tint(EAt(Math.sqrt(x*x+y*y), SLH), col.pos, col.neg, col.bg, d, 4*idx); }
+    }
+    hb.putImageData(himg,0,0); hctx.imageSmoothingEnabled = true; hctx.imageSmoothingQuality = 'high'; hctx.drawImage(hbuf,0,0,W,W);
+    var ink = css('--ink'), panel = css('--panel');
+    if (zoomH >= 1.6) gridLines(hctx, W, hs, 0, 0, function(v){ return v.toFixed(2); }, function(v){ return v.toFixed(2); });
+    var onWire = mode === 'dipole' ? Math.abs(SLH) <= L/2 : (SLH >= 0 && SLH <= L), c = W/2;
+    hctx.lineWidth = 2; hctx.strokeStyle = ink; hctx.beginPath(); hctx.arc(c, c, 5, 0, TAU);
+    if (onWire){ hctx.fillStyle = ink; hctx.fill(); } else { hctx.save(); hctx.setLineDash([3,3]); hctx.stroke(); hctx.restore(); }
+    /* where the vertical slice is */
+    var vy = W/2 - SLV/hs*W/2; hctx.save(); hctx.setLineDash([6,4]); hctx.lineWidth = 1.4; hctx.strokeStyle = ink; hctx.beginPath(); hctx.moveTo(0,vy); hctx.lineTo(W,vy); hctx.stroke(); hctx.restore();
+    hctx.font = '500 11px "IBM Plex Mono", monospace'; hctx.textAlign = 'left'; hctx.fillStyle = ink; hctx.fillRect(4, Math.max(4, vy-17), 62, 16); hctx.fillStyle = panel; hctx.fillText('vertical cut', 8, Math.max(4, vy-17)+12);
+    var bw = W/(2*hs), bx = W-12-bw, by = 14; hctx.strokeStyle = ink; hctx.lineWidth = 2; hctx.beginPath(); hctx.moveTo(bx,by); hctx.lineTo(bx+bw,by); hctx.moveTo(bx,by-4); hctx.lineTo(bx,by+4); hctx.moveTo(bx+bw,by-4); hctx.lineTo(bx+bw,by+4); hctx.stroke();
+    hctx.fillStyle = ink; hctx.textAlign = 'center'; hctx.fillText('1 λ', bx+bw/2, by+16);
+    if (zoomH >= 2 && hover.h){
+      var hx = (hover.h[0]/W*2 - 1)*hs, hy = (1 - hover.h[1]/W*2)*hs, e = EAt(Math.sqrt(hx*hx+hy*hy), SLH);
+      tip(hctx, W, hover.h[0], hover.h[1], 'ρ ' + Math.sqrt(hx*hx+hy*hy).toFixed(2) + ' λ  E ' + sgn(e, 2));
+    }
+  }
+
+  function drawV(){
+    var s = sizeCanvas(vvCv, true), W = s.w; vctx.setTransform(s.dpr,0,0,s.dpr,0,0);
+    var col = sliceColors(), hs = 1.5/zoomV, d = vimg.data, i, j, idx = 0, zc = mode === 'dipole' ? 0 : 0.9, ground = mode === 'mono';
+    for (j = 0; j < G2; j++){
+      var z = zc + hs - (j+0.5)/G2*2*hs;
+      for (i = 0; i < G2; i++, idx++){
+        var x = -hs + (i+0.5)/G2*2*hs;
+        if (ground && z < 0){ d[4*idx] = col.bg[0]*0.82 + 70*0.18; d[4*idx+1] = col.bg[1]*0.82 + 80*0.18; d[4*idx+2] = col.bg[2]*0.82 + 90*0.18; d[4*idx+3] = 255; }
+        else tint(EAt(Math.sqrt(x*x + SLV*SLV), z), col.pos, col.neg, col.bg, d, 4*idx);
+      }
+    }
+    vb.putImageData(vimg,0,0); vctx.imageSmoothingEnabled = true; vctx.imageSmoothingQuality = 'high'; vctx.drawImage(vbuf,0,0,W,W);
+    var ink = css('--ink'), panel = css('--panel'), muted = css('--muted');
+    if (zoomV >= 1.6) gridLines(vctx, W, hs, 0, zc, function(v){ return v.toFixed(2); }, function(v){ return v.toFixed(2); });
+    var X = function(x){ return (x + hs)/(2*hs)*W; }, Z = function(z){ return W - (z - (zc - hs))/(2*hs)*W; };
+    if (ground){ vctx.strokeStyle = ink; vctx.lineWidth = 2; vctx.beginPath(); vctx.moveTo(0,Z(0)); vctx.lineTo(W,Z(0)); vctx.stroke(); }
+    var zb = mode === 'dipole' ? -L/2 : 0, zt = mode === 'dipole' ? L/2 : L;
+    vctx.save(); vctx.lineCap = 'round'; vctx.strokeStyle = ink; vctx.lineWidth = 3.5; if (SLV > 0.001){ vctx.setLineDash([5,5]); vctx.globalAlpha = 0.55; }
+    vctx.beginPath(); vctx.moveTo(X(0), Z(zb)); vctx.lineTo(X(0), Z(zt)); vctx.stroke(); vctx.restore();
+    /* where the horizontal slice is */
+    var hy = Z(SLH); vctx.save(); vctx.setLineDash([6,4]); vctx.lineWidth = 1.4; vctx.strokeStyle = ink; vctx.beginPath(); vctx.moveTo(0,hy); vctx.lineTo(W,hy); vctx.stroke(); vctx.restore();
+    vctx.font = '500 11px "IBM Plex Mono", monospace'; vctx.textAlign = 'left'; vctx.fillStyle = ink; var ly = clamp(hy-17, 4, W-20); vctx.fillRect(4, ly, 78, 16); vctx.fillStyle = panel; vctx.fillText('horizontal cut', 8, ly+12);
+    var bw = W/(2*hs), bx = W-12-bw, by = 14; vctx.strokeStyle = ink; vctx.lineWidth = 2; vctx.beginPath(); vctx.moveTo(bx,by); vctx.lineTo(bx+bw,by); vctx.moveTo(bx,by-4); vctx.lineTo(bx,by+4); vctx.moveTo(bx+bw,by-4); vctx.lineTo(bx+bw,by+4); vctx.stroke();
+    vctx.fillStyle = ink; vctx.textAlign = 'center'; vctx.fillText('1 λ', bx+bw/2, by+16);
+    if (zoomV >= 2 && hover.v){
+      var hx = (hover.v[0]/W*2 - 1)*hs, hz = zc + (1 - hover.v[1]/W*2)*hs;
+      if (!(ground && hz < 0)) tip(vctx, W, hover.v[0], hover.v[1], 'x ' + sgn(hx,2) + '  z ' + sgn(hz,2) + '  E ' + sgn(EAt(Math.sqrt(hx*hx + SLV*SLV), hz), 2));
+    }
+  }
+
+  function draw(){ drawStage(); if (slicers){ drawH(); drawV(); } }
+
+  /* ---------- readouts ---------- */
+  function fmtLen(m){ return m >= 1 ? m.toFixed(2) + ' m' : (m*100 >= 10 ? (m*100).toFixed(1) : (m*100).toFixed(2)) + ' cm'; }
+  function updateReadouts(){
+    var Lt = LT();
+    $('lenOut').textContent = L.toFixed(3) + ' λ';
+    $('sLenT').textContent = mode === 'dipole' ? 'Total length' : 'Height above ground';
+    $('sLen').firstChild.nodeValue = L.toFixed(3) + ' λ';
+    $('sLenS').textContent = (L*360).toFixed(0) + '° electrical';
+    var lamM = 299.792458/freqMHz;
+    $('sMeters').firstChild.nodeValue = fmtLen(L*lamM);
+    $('sMetersS').textContent = 'at ' + freqMHz + ' MHz';
+    var R = mode === 'mono' ? M.Rin/2 : M.Rin;
+    $('sR').firstChild.nodeValue = (!isFinite(R) || R > 1000) ? '> 1 kΩ' : (R >= 100 ? R.toFixed(0) : R.toFixed(1)) + ' Ω';
+    var D = mode === 'mono' ? M.D*2 : M.D;
+    $('sD').firstChild.nodeValue = (10*Math.log10(D)).toFixed(2) + ' dBi';
+    $('sLobes').firstChild.nodeValue = String(mode === 'mono' ? M.peaksUp : M.peaks);
+    if (M.tilt < 1.5){ $('sPeak').firstChild.nodeValue = mode === 'mono' ? '0°' : '90°'; $('sPeakS').textContent = mode === 'mono' ? 'on the horizon' : 'square to the wire'; }
+    else { $('sPeak').firstChild.nodeValue = M.tilt.toFixed(0) + '°'; $('sPeakS').textContent = mode === 'mono' ? 'above the horizon' : 'off square'; }
+    $('note').textContent = note(Lt);
+    updateSliceUI(); updateInfo(); markPresets();
+  }
+  function note(Lt){
+    if (mode === 'mono' && Math.abs(Lt - 0.5) < 0.02) return 'Quarter-wave monopole. The ground plane works as a mirror and supplies the missing half, so above ground it radiates like a half-wave dipole with half the feed resistance and twice the gain.';
+    if (mode === 'mono' && Math.abs(Lt - 1.25) < 0.03) return '5/8 wave monopole. The donut is pressed toward the horizon and a small second lobe starts to form above it. Mobile radios use it for the extra low-angle gain.';
+    if (Lt < 0.2) return 'Short wire. The current ramps to zero at the tips, feed resistance is only a few ohms and the pattern is a plain donut.';
+    if (Lt < 0.45) return 'Close to resonance. The current is rounding into a sine arch and feed resistance climbs fast with length.';
+    if (Lt < 0.55) return 'Half-wave dipole. Current peaks at the feed and is zero at the tips: the classic donut, about 73 Ω at the feed.';
+    if (Lt < 0.95) return 'Longer than half a wave. The donut squeezes toward the horizon, so gain keeps rising.';
+    if (Lt < 1.05) return 'Full-wave dipole. The current at the feed drops to zero, so the feed sees a very high resistance.';
+    if (Lt < 1.4) return 'Past one wavelength the current near the tips reverses. Small side lobes appear and the main lobe starts to tilt.';
+    return 'Each reversal of the current adds a lobe. The strongest lobes tilt toward the wire.';
+  }
+  function updateInfo(){
+    var lam = 299.792458/freqMHz, h = '<div class="legend"><span><i class="e"></i>Electric field E</span><span><i class="h"></i>Magnetic field H (rings round the wire)</span><span><i class="c"></i>Wire current</span></div>';
+    if (lod >= 1) h += '<p>Each arrow is the field at that spot right now. The arrows flip every half cycle while the wave moves outward.</p>';
+    if (lod >= 2){
+      h += '<p class="eq">I(z) = I₀ sin( 2π (L/2 − |z|) / λ )</p>';
+      h += '<p>λ = ' + fmtLen(lam) + ' at ' + freqMHz + ' MHz. Wire = ' + L.toFixed(3) + ' λ = ' + fmtLen(L*lam) + '. Ticks mark every λ/4.</p>';
+      h += '<p>Far from the wire E and H are in phase, at right angles to each other, and both at right angles to the direction the wave travels. Values are relative to the strongest field at equal radiated power.</p>';
+    }
+    $('info').innerHTML = h;
+  }
+  function updateSliceUI(){
+    $('hOut').textContent = sgn(SLH, 2) + ' λ'; $('vOut').textContent = SLV.toFixed(2) + ' λ';
+    var onWire = mode === 'dipole' ? Math.abs(SLH) <= L/2 : (SLH >= 0 && SLH <= L);
+    $('hNote').textContent = onWire ? 'Cuts through the wire. The dot is the wire seen end-on.' : 'Past the wire tip. The rings still pass through.';
+    $('vNote').textContent = SLV < 0.005 ? 'This plane holds the wire. Ripples leave sideways and the lobes tilt as the wire grows.' : 'A plane ' + SLV.toFixed(2) + ' λ beside the wire. The wire is behind it, so the lobes bend into curves.';
+    $('hzVal').textContent = zoomH.toFixed(1) + '×'; $('vzVal').textContent = zoomV.toFixed(1) + '×';
+    markChips();
+  }
+
+  /* ---------- controls ---------- */
+  var lenIn = $('len'), hsIn = $('hs'), vsIn = $('vs');
+  function buildPresets(){
+    var box = $('presets'), tk = $('ticks'), r = RANGE[mode]; box.textContent = ''; tk.textContent = '';
+    PRESETS[mode].forEach(function(p){
+      var b = document.createElement('button'); b.type = 'button'; b.dataset.v = p[0]; b.setAttribute('aria-pressed','false');
+      b.appendChild(document.createTextNode(p[1])); var sm = document.createElement('small'); sm.textContent = p[2] || ' '; b.appendChild(sm);
+      b.addEventListener('click', function(){ target = p[0]; needDraw = true; });
+      box.appendChild(b);
+      var t = document.createElement('i'), f = (p[0]-r[0])/(r[1]-r[0]); t.style.left = 'calc(10px + (100% - 20px) * ' + f + ')'; tk.appendChild(t);
+    });
+  }
+  function markPresets(){ var bs = $('presets').children; for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', Math.abs(parseFloat(bs[i].dataset.v) - L) < 0.004 ? 'true' : 'false'); }
+
+  function hOptions(){ var tipV = mode === 'dipole' ? L/2 : L; return mode === 'dipole' ? [['Feed',0],['Wire tip',tipV],['λ/4 up',0.25],['λ/2 up',0.5],['1 λ up',1]] : [['Ground',0.02],['Wire tip',tipV],['λ/4',0.25],['λ/2',0.5],['1 λ',1]]; }
+  var VOPT = [['Through wire',0],['λ/8 off',0.125],['λ/4 off',0.25],['λ/2 off',0.5],['1 λ off',1]];
+  function buildChips(box, opts, kind){
+    box.textContent = '';
+    opts.forEach(function(o, idx){
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = o[0]; b.dataset.k = kind; b.dataset.i = idx; b.setAttribute('aria-pressed','false');
+      b.addEventListener('click', function(){ if (kind === 'h') setH(hOptions()[idx][1]); else setV(VOPT[idx][1]); });
+      box.appendChild(b);
+    });
+  }
+  function markChips(){
+    var hb2 = $('hChips').children, ho = hOptions(), i;
+    for (i = 0; i < hb2.length; i++) hb2[i].setAttribute('aria-pressed', Math.abs(ho[i][1] - SLH) < 0.006 ? 'true' : 'false');
+    var vb2 = $('vChips').children;
+    for (i = 0; i < vb2.length; i++) vb2[i].setAttribute('aria-pressed', Math.abs(VOPT[i][1] - SLV) < 0.006 ? 'true' : 'false');
+  }
+  function hRange(){ return mode === 'dipole' ? [-1.5,1.5] : [0.02,2.3]; }
+  function setH(v){ var r = hRange(); SLH = clamp(v, r[0], r[1]); hsIn.value = SLH; updateSliceUI(); needDraw = true; }
+  function setV(v){ SLV = clamp(v, 0, 1.5); vsIn.value = SLV; updateSliceUI(); needDraw = true; }
+  function setMode(m){
+    mode = m; var r = RANGE[m], hr = hRange();
+    lenIn.min = r[0]; lenIn.max = r[1]; L = Math.min(L, r[1]); target = DEFAULT[m]; lenIn.value = L;
+    hsIn.min = hr[0]; hsIn.max = hr[1]; SLH = m === 'dipole' ? 0.4 : 0.5; hsIn.value = SLH;
+    $('mDipole').setAttribute('aria-pressed', m === 'dipole'); $('mMono').setAttribute('aria-pressed', m === 'mono');
+    $('lenLabel').textContent = m === 'dipole' ? 'Dipole length' : 'Monopole height';
+    buildPresets(); buildChips($('hChips'), hOptions(), 'h'); computedKey = ''; needDraw = true;
+  }
+  lenIn.addEventListener('input', function(){ L = target = parseFloat(lenIn.value); needDraw = true; });
+  hsIn.addEventListener('input', function(){ setH(parseFloat(hsIn.value)); });
+  vsIn.addEventListener('input', function(){ setV(parseFloat(vsIn.value)); });
+  $('mDipole').addEventListener('click', function(){ setMode('dipole'); });
+  $('mMono').addEventListener('click', function(){ setMode('mono'); });
+  function toggle(btn, get, set){ btn.addEventListener('click', function(){ set(!get()); btn.setAttribute('aria-pressed', get() ? 'true' : 'false'); needDraw = true; }); }
+  toggle($('tSlice'), function(){ return slicers; }, function(v){ slicers = v; $('slices').hidden = !v; });
+  toggle($('tArrows'), function(){ return showArrows; }, function(v){ showArrows = v; });
+  toggle($('rotBtn'), function(){ return auto; }, function(v){ auto = v; });
+  $('rotBtn').setAttribute('aria-pressed', auto ? 'true' : 'false');
+  $('play').addEventListener('click', function(){ playing = !playing; this.setAttribute('aria-pressed', playing); this.textContent = playing ? 'Pause waves' : 'Play waves'; needDraw = true; });
+  if (!playing){ $('play').setAttribute('aria-pressed','false'); $('play').textContent = 'Play waves'; }
+  $('freq').addEventListener('input', function(){ var f = parseFloat(this.value); if (f > 0){ freqMHz = f; if (M) updateReadouts(); } });
+
+  /* zoom: buttons, wheel, pinch */
+  function setZoom(z){ zoom = clamp(z, 0.6, 6); $('zVal').textContent = zoom.toFixed(1) + '×'; needDraw = true; }
+  $('zIn').addEventListener('click', function(){ setZoom(zoom*1.25); });
+  $('zOut').addEventListener('click', function(){ setZoom(zoom/1.25); });
+  $('zReset').addEventListener('click', function(){ setZoom(1); az = 0.7; el = 0.42; });
+  persCv.addEventListener('wheel', function(e){ e.preventDefault(); setZoom(zoom*Math.exp(-e.deltaY*0.0015)); }, { passive:false });
+  var ptrs = {}, pinch0 = 0, zoom0 = 1, downAt = null;
+  function pcount(){ return Object.keys(ptrs).length; }
+  persCv.addEventListener('pointerdown', function(e){ downAt = [e.clientX, e.clientY]; ptrs[e.pointerId] = [e.clientX, e.clientY]; dragging = true; try { persCv.setPointerCapture(e.pointerId); } catch(x){}
+    if (pcount() === 2){ var k = Object.keys(ptrs), a = ptrs[k[0]], b = ptrs[k[1]]; pinch0 = Math.hypot(a[0]-b[0], a[1]-b[1]); zoom0 = zoom; } });
+  persCv.addEventListener('pointermove', function(e){
+    var prev = ptrs[e.pointerId]; if (!prev) return;
+    if (pcount() === 2){ ptrs[e.pointerId] = [e.clientX, e.clientY]; var k = Object.keys(ptrs), a = ptrs[k[0]], b = ptrs[k[1]], dd = Math.hypot(a[0]-b[0], a[1]-b[1]); if (pinch0 > 0) setZoom(zoom0*dd/pinch0); return; }
+    az += (e.clientX - prev[0])*0.01; el = clamp(el + (e.clientY - prev[1])*0.01, 0.06, 1.5); ptrs[e.pointerId] = [e.clientX, e.clientY]; needDraw = true;
+  });
+  ['pointerup','pointercancel'].forEach(function(n){ persCv.addEventListener(n, function(e){ if (n === 'pointerup' && downAt && pcount() === 1 && Math.hypot(e.clientX-downAt[0], e.clientY-downAt[1]) < 5){ pickProbe(e); } delete ptrs[e.pointerId]; if (pcount() === 0) dragging = false; }); });
+
+  function pickProbe(e){
+    var r = persCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, best = null, bd = 1e9;
+    lastProj.forEach(function(p){ var d = Math.hypot(p.x-x, p.y-y); if (d < bd){ bd = d; best = p; } });
+    probe = (best && bd < 36) ? best.c : null; needDraw = true;
+  }
+  function viewZoom(which, f){ if (which === 'h') zoomH = clamp(zoomH*f, 1, 6); else zoomV = clamp(zoomV*f, 1, 6); updateSliceUI(); needDraw = true; }
+  $('hzIn').addEventListener('click', function(){ viewZoom('h', 1.4); }); $('hzOut').addEventListener('click', function(){ viewZoom('h', 1/1.4); });
+  $('vzIn').addEventListener('click', function(){ viewZoom('v', 1.4); }); $('vzOut').addEventListener('click', function(){ viewZoom('v', 1/1.4); });
+  hvCv.addEventListener('wheel', function(e){ e.preventDefault(); viewZoom('h', Math.exp(-e.deltaY*0.0015)); }, { passive:false });
+  vvCv.addEventListener('wheel', function(e){ e.preventDefault(); viewZoom('v', Math.exp(-e.deltaY*0.0015)); }, { passive:false });
+  function track(cv, key){
+    cv.addEventListener('pointermove', function(e){ var r = cv.getBoundingClientRect(); hover[key] = [(e.clientX - r.left)/r.width*r.width, (e.clientY - r.top)/r.height*r.height]; needDraw = true; });
+    cv.addEventListener('pointerleave', function(){ hover[key] = null; needDraw = true; });
+  }
+  track(hvCv, 'h'); track(vvCv, 'v');
+
+  /* ---------- loop ---------- */
+  function frame(ts){
+    var dt = Math.min(0.05, (ts - last)/1000 || 0); last = ts;
+    if (playing){ phase = (phase + dt*TAU/PERIOD) % TAU; needDraw = true; }
+    cph = Math.cos(phase); sph = Math.sin(phase);
+    if (auto && !dragging){ az += dt*0.35; needDraw = true; }
+    if (Math.abs(target - L) > 1e-4){ L += (target - L)*(1 - Math.exp(-dt*9)); if (Math.abs(target - L) < 3e-4) L = target; lenIn.value = L; needDraw = true; }
+    var nl = zoom >= 2.8 ? 2 : (zoom >= 1.5 ? 1 : 0);
+    if (nl !== lod){ lod = nl; if (M) buildMesh(false); updateInfo(); needDraw = true; }
+    if (computedKey !== mode + L.toFixed(4)){ computeTable(); needDraw = true; }
+    if (needDraw){ draw(); needDraw = false; }
+    requestAnimationFrame(frame);
+  }
+  try {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){ needDraw = true; });
+    new MutationObserver(function(){ needDraw = true; }).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
+  } catch(e){}
+  window.addEventListener('resize', function(){ needDraw = true; });
+  buildChips($('vChips'), VOPT, 'v');
+  setMode('dipole');
+  requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>
