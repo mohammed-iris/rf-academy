@@ -50,36 +50,33 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
     layers: { waves: true, hrings: true, pattern: true, regions: false, planes: false }, cutH: 0, cutV: 0.25, explain: false,
   };
   let snapA: { label: string; vals: Record<string, string> } | null = null, compare = false;
-  let phase = 0, playing = !still.matches, speed = 1;
+  let phase = 0, playing = !still.matches, speed = 1, follow = true;
 
   const root = el("div", "bench");
   root.innerHTML = `
   <div class="bx-chain" role="tablist" aria-label="Transmit chain stages">
-    ${(["signal", "feed", "antenna", "path"] as Stage[]).map((k, i) => `${i ? '<span class="bx-dot" data-dot="' + i + '" aria-hidden="true"></span>' : ""}
+    ${(["signal", "feed", "antenna", "path"] as Stage[]).map((k, i) => `${i ? '<span class="bx-hop" data-dot="' + i + '"><i></i><b data-hop="' + i + '"></b></span>' : ""}
     <button class="bx-stage" role="tab" data-stage="${k}"><span class="bx-k">${i + 1}&nbsp; ${["Signal", "Feed Line", "Antenna", "Path &amp; Receiver"][i]}</span><span class="bx-t">${["Source", "Transmission line", "Radiator", "Link"][i]}</span><b data-sum="${k}"></b><small data-sub="${k}"></small></button>`).join("")}
     <div class="bx-check"><span class="bx-k">Chain check</span><b data-o="verdict"></b><small data-o="eirpTop"></small></div>
   </div>
   <div class="bx-body">
     <div class="bx-view">
       <canvas aria-label="3D view: radiation pattern, wavefront ripples, magnetic field rings and the feed line. Drag to turn, scroll to zoom, click a dot to probe the field."></canvas>
-      <div class="bx-float bx-layers"><span class="bx-k">Layers</span>
+      <details class="bx-float bx-layers"><summary>Layers</summary>
         ${([["waves", "Wavefronts (top cut)"], ["hrings", "H-field rings"], ["pattern", "Radiation pattern"], ["planes", "Side cut plane"], ["regions", "Near / far field"]] as const).map(([k, t]) => `<label><input type="checkbox" data-layer="${k}"> ${t}</label>`).join("")}
-      </div>
-      <div class="bx-float bx-tools"><button class="btn sm" data-a="zout" aria-label="Zoom out">−</button><span data-o="zoom">1.0×</span><button class="btn sm" data-a="zin" aria-label="Zoom in">+</button><button class="btn sm" data-a="reset">Reset</button></div>
+      </details>
+      <div class="bx-float bx-tools"><button class="btn sm" data-a="zout" aria-label="Zoom out">−</button><span data-o="zoom">1.0×</span><button class="btn sm" data-a="zin" aria-label="Zoom in">+</button><button class="btn sm" data-a="follow" aria-pressed="true" title="Move the camera to the stage you are editing">Follow stage</button><button class="btn sm" data-a="saveA" title="Remember this setup as A">Save A</button><button class="btn sm" data-a="compare" aria-pressed="false" title="Compare A with the current setup">A vs now</button></div>
       <div class="bx-rail-v"><span>+1.5 λ</span><input type="range" min="-1.5" max="1.5" step="0.01" data-in="cutH" aria-label="Top cut height"><span>−1.5 λ</span><b data-o="cutH"></b></div>
       <div class="bx-rail-h"><span class="bx-k">Side cut</span><input type="range" min="0" max="1.5" step="0.01" data-in="cutV" aria-label="Side cut distance from the wire"><b data-o="cutV"></b>
         ${[["Wire", 0], ["λ/4", 0.25], ["λ/2", 0.5], ["1 λ", 1]].map(([t, v]) => `<button class="chip" data-cutv="${v}">${t}</button>`).join("")}</div>
-      <div class="bx-float bx-budget" data-o="budget"></div>
       <div class="bx-float bx-compare" data-o="compare" hidden></div>
-      <div class="bx-clock"><button class="btn sm" data-a="play">Pause</button><span class="bx-k">Shared clock</span>
+      <div class="bx-clock" title="One clock drives the signal graphs, the feed-line ripple and the 3D view. Everything is slowed down so you can see it."><button class="btn sm" data-a="play">Pause</button>
         <input type="range" min="0" max="360" step="1" data-in="clock" aria-label="Phase of the wave">
-        <button class="btn sm" data-a="speed">Speed 1×</button><span data-o="clock"></span></div>
+        <button class="btn sm" data-a="speed">1×</button><span data-o="clock"></span></div>
     </div>
     <aside class="bx-side" aria-live="polite"></aside>
   </div>
-  <div class="bx-status"><span data-o="status"></span><span class="bx-actions">
-    <button class="btn sm" data-a="saveA">Save as A</button><button class="btn sm" data-a="compare">Compare with A</button>
-    <button class="btn sm" data-a="explain" aria-pressed="false">Explain</button></span></div>`;
+`;
   main.replaceChildren(root);
   const q = <T extends HTMLElement = HTMLElement>(sel: string, r: ParentNode = root) => r.querySelector<T>(sel)!;
   const qa = <T extends HTMLElement = HTMLElement>(sel: string, r: ParentNode = root) => [...r.querySelectorAll<T>(sel)];
@@ -108,37 +105,36 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
     signal: `<div class="bx-seg" role="group" aria-label="Signal type"><button data-mod="0">Carrier only (CW)</button><button data-mod="1">Carrier + modulation</button></div>
       <h4 class="bx-k">Band presets</h4>${chips("carrier", CARRIERS.map((c) => [c.id, c.label, `${fmtHz(c.hz)} · ${c.mod.name}`] as [string, string, string]))}
       <h4 class="bx-k">Carrier</h4>
-      ${slider("logf", "Frequency f", 5, 10.6, 0.001, "f = c / λ")}${slider("loglam", "Wavelength λ", -2.1, 3.5, 0.001, "λ = c / f")}
-      ${slider("dbm", "Power", -10, 50, 0.5, "dBm = 10 log₁₀(P / 1 mW)")}${slider("phaseDeg", "Phase φ", 0, 360, 1, "Starting angle of the carrier; it shifts the whole wave")}
+      ${slider("logf", "Frequency f", 5, 10.6, 0.001, "f = c / λ")}${slider("dbm", "Power", -10, 50, 0.5, "dBm = 10 log₁₀(P / 1 mW). 20 dBm = 100 mW, a typical Wi-Fi router")}
       <div class="bx-card" data-o="place"></div>
+      <details class="bx-more"><summary>More settings</summary>${slider("loglam", "Wavelength λ", -2.1, 3.5, 0.001, "λ = c / f")}${slider("phaseDeg", "Phase φ", 0, 360, 1, "Starting angle of the carrier; it shifts the whole wave")}</details>
       <div data-mod-only><h4 class="bx-k">Modulation</h4>${chips("scheme", SCHEMES.filter((x) => x !== "CW").map((x) => [x, x]))}
       <div class="bx-card" data-o="modnote"></div></div>
       <div class="bx-two">${scope("wave", "Waveform · time")}${scope("const", "Symbols", 64)}</div>
       ${scope("spec", "Spectrum · frequency")}<p class="cap" data-o="specnote"></p>`,
     feed: `<h4 class="bx-k">Cable presets</h4>${chips("cable", CABLES.map((c) => [c.id, `${c.label} · ${c.z0} Ω`, `velocity factor ${c.vf}, about ${c.db100} dB per 100 m at 2.4 GHz (typical)`] as [string, string, string]))}
-      <h4 class="bx-k">Line</h4>${slider("z0", "Impedance Z₀", 25, 600, 1, "Characteristic impedance: the line's voltage-to-current ratio")}
-      ${slider("lenM", "Length", 0.1, 30, 0.1)}${slider("vf", "Velocity factor", 0.5, 1, 0.01, "Wave speed in the cable as a share of light speed")}
-      <h4 class="bx-k">Load: antenna impedance <label class="bx-link"><input type="checkbox" data-in="linked"> linked to antenna</label></h4>
-      ${slider("r", "Resistance R", 1, 1000, 1)}${slider("x", "Reactance X", -500, 500, 1, "The j part of R + jX: an antenna cut a little long (+) or short (−)")}
+      ${slider("lenM", "Length", 0.1, 30, 0.1)}${slider("r", "Antenna load R", 1, 1000, 1, "The antenna's feed resistance. Linked to the Antenna stage unless you move it")}
+      <div class="bx-head"><div><span class="bx-k">VSWR</span><b data-o="vswrBig"></b></div><div data-o="feedverdict"></div></div>
+      <details class="bx-more"><summary>More settings</summary><label class="bx-link"><input type="checkbox" data-in="linked"> Load linked to the antenna</label>${slider("z0", "Impedance Z₀", 25, 600, 1, "Characteristic impedance: the line's voltage-to-current ratio")}${slider("vf", "Velocity factor", 0.5, 1, 0.01, "Wave speed in the cable as a share of light speed")}${slider("x", "Reactance X", -500, 500, 1, "The j part of R + jX: an antenna cut a little long (+) or short (−)")}</details>
       <div class="bx-scope"><span class="bx-k">Wave on the line</span>${chips("lineMode", [["travel", "Travelling"], ["stand", "Standing"], ["both", "Both"]])}<canvas data-c="line" style="height:96px" aria-hidden="true"></canvas>
       <p class="cap" data-o="linenote"></p></div>
-      <div class="bx-mets">${met("vswr", "VSWR", "(1 + |Γ|) / (1 − |Γ|)")}${met("gamma", "|Γ| reflection", "Γ = (Z_L − Z₀) / (Z_L + Z₀)")}${met("rl", "Return loss", "−20 log₁₀ |Γ|")}
-      ${met("ml", "Mismatch loss", "−10 log₁₀ (1 − |Γ|²)")}${met("ll", "Line loss", "Cable loss at this frequency and length (typical, scaled with √f)")}${met("deliv", "Delivered", "1 − |Γ|², before line loss")}</div>
-      <div class="bx-card" data-o="feedverdict"></div>`,
+      <details class="bx-more"><summary>All readouts</summary><div class="bx-mets">${met("vswr", "VSWR", "(1 + |Γ|) / (1 − |Γ|)")}${met("gamma", "|Γ| reflection", "Γ = (Z_L − Z₀) / (Z_L + Z₀)")}${met("rl", "Return loss", "−20 log₁₀ |Γ|")}
+      ${met("ml", "Mismatch loss", "−10 log₁₀ (1 − |Γ|²)")}${met("ll", "Line loss", "Cable loss at this frequency and length (typical, scaled with √f)")}${met("deliv", "Delivered", "1 − |Γ|², before line loss")}</div></details>`,
     antenna: `<h4 class="bx-k">Popular antennas <span data-o="forband"></span></h4><div class="bx-list" data-o="antlist"></div>
       <h4 class="bx-k">Geometry</h4><div class="bx-seg" role="group" aria-label="Antenna type"><button data-kind="dipole">Dipole</button><button data-kind="monopole">Monopole over ground</button></div>
       ${slider("lWl", "Electrical length", 0.05, 2, 0.001, "Length in wavelengths; for a monopole, its height")}
       <div class="bx-prm"><span>Physical length</span><span></span><output data-o="phys" title="About 5% shorter than the free-space length (end effect, typical)"></output></div>
       <div data-o="lenchips"></div>
-      <div class="bx-mets">${met("rin", "Feed impedance", "R = 60 ∫F² sinθ dθ / sin²(πL), thin wire, at the feed")}${met("gain", "Peak gain", "D = 2 Fmax² / ∫F² sinθ dθ, lossless")}${met("bw", "Beamwidth", "Half-power width of the main lobe, side view")}
-      ${met("pol", "Polarisation", "Along the wire, mounted vertically")}${met("lobes", "Lobes", "Separate lobes in the side view")}${met("peak", "Peak direction", "Angle of the strongest lobe from square to the wire")}</div>
+      <div class="bx-head"><div><span class="bx-k">Peak gain</span><b data-o="gainBig"></b></div><div data-o="antsum"></div></div>
+      <details class="bx-more"><summary>All readouts</summary><div class="bx-mets">${met("rin", "Feed impedance", "R = 60 ∫F² sinθ dθ / sin²(πL), thin wire, at the feed")}${met("gain", "Peak gain", "D = 2 Fmax² / ∫F² sinθ dθ, lossless")}${met("bw", "Beamwidth", "Half-power width of the main lobe, side view")}
+      ${met("pol", "Polarisation", "Along the wire, mounted vertically")}${met("lobes", "Lobes", "Separate lobes in the side view")}${met("peak", "Peak direction", "Angle of the strongest lobe from square to the wire")}</div></details>
       <div class="bx-two">${scope("polar", "Side pattern (E-plane)", 120)}<div class="bx-scope"><span class="bx-k">Top pattern (H-plane)</span><div class="bx-circle" aria-hidden="true"></div><p class="cap">Same in every direction around the wire</p></div></div>`,
     path: `<h4 class="bx-k">Environment</h4>${chips("env", ENVS.map((e) => [e.id, e.label]))}
-      <h4 class="bx-k">Path</h4>${slider("logm", "Distance", 0, 4, 0.001)}${slider("walls", "Walls", 0, 6, 1)}${slider("wallDb", "Loss per wall", 0, 20, 0.5, "Typical: drywall 3–4 dB, brick 8–10 dB, concrete 10–15 dB at 2.4 GHz")}
-      <h4 class="bx-k">Receiver</h4>${slider("rxGain", "Antenna gain", -5, 20, 0.05)}${slider("sens", "Sensitivity", -140, -40, 1, "Weakest signal the receiver can decode at this modulation (typical)")}
+      ${slider("logm", "Distance", 0, 4, 0.001)}${slider("walls", "Walls", 0, 6, 1)}
+      <div class="bx-head"><div><span class="bx-k">Link margin</span><b data-o="marginBig"></b></div><div data-o="pathverdict"></div></div>
+      <details class="bx-more"><summary>More settings</summary>${slider("wallDb", "Loss per wall", 0, 20, 0.5, "Typical: drywall 3–4 dB, brick 8–10 dB, concrete 10–15 dB at 2.4 GHz")}${slider("rxGain", "Rx antenna gain", -5, 20, 0.05)}${slider("sens", "Rx sensitivity", -140, -40, 1, "Weakest signal the receiver can decode at this modulation (typical)")}</details>
       <div class="bx-mets">${met("fspl", "Free-space loss", "32.44 + 20 log₁₀(d km) + 20 log₁₀(f MHz)")}${met("rx", "Received", "EIRP − path loss − walls + Rx gain")}${met("margin", "Link margin", "Received − sensitivity")}</div>
-      ${scope("path", "Received power vs distance", 120)}<p class="cap">Dot: your distance. Red line: sensitivity. Free space plus walls; real links also fade.</p>
-      <div class="bx-card" data-o="pathverdict"></div>`,
+      ${scope("path", "Received power vs distance", 120)}<p class="cap">Dot: your distance. Red line: sensitivity. Free space plus walls; real links also fade.</p>`,
   };
 
   function buildSide() {
@@ -187,14 +183,13 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
     else if (d.len) { s.lWl = Number(d.len); s.antenna = ""; }
     else if (d.env) { const e = ENVS.find((x) => x.id === d.env)!; Object.assign(s, { env: e.id, walls: e.walls, wallDb: e.wallDb }); }
     else if (d.cutv) s.cutV = Number(d.cutv);
-    else if (d.a === "zin") view.zoomBy(1.25);
-    else if (d.a === "zout") view.zoomBy(0.8);
-    else if (d.a === "reset") view.reset();
+    else if (d.a === "zin") { follow = false; view.zoomBy(1.25); }
+    else if (d.a === "zout") { follow = false; view.zoomBy(0.8); }
     else if (d.a === "play") { playing = !playing; b.textContent = playing ? "Pause" : "Play"; }
-    else if (d.a === "speed") { speed = speed === 1 ? 0.25 : speed === 0.25 ? 2 : 1; b.textContent = `Speed ${speed}×`; }
-    else if (d.a === "explain") { s.explain = !s.explain; b.setAttribute("aria-pressed", String(s.explain)); root.classList.toggle("explain", s.explain); }
+    else if (d.a === "speed") { speed = speed === 1 ? 0.25 : speed === 0.25 ? 2 : 1; b.textContent = `${speed}×`; }
+    else if (d.a === "follow") { follow = !follow; b.setAttribute("aria-pressed", String(follow)); }
     else if (d.a === "saveA") { snapA = snapshot(calc()); }
-    else if (d.a === "compare") { compare = !compare; }
+    else if (d.a === "compare") { compare = !compare; b.setAttribute("aria-pressed", String(compare)); }
     else return;
     update();
   }
@@ -231,7 +226,11 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
     q1('[data-sum="path"]', `${fmtLen(s.metres)} · ${esc(ENVS.find((e) => e.id === s.env)?.label ?? "Custom")}`);
     q1('[data-sub="path"]', `Rx ${fmtDb(k.ln.rx)} dBm · margin ${fmtDb(k.ln.margin)} dB`);
     const dots: ("good" | "warn" | "bad")[] = [k.m.vswr < 2 ? "good" : k.m.vswr < 3 ? "warn" : "bad", k.fit.ok ? "good" : "bad", k.ln.margin > 10 ? "good" : k.ln.margin > 0 ? "warn" : "bad"];
-    dots.forEach((d, i) => q(`[data-dot="${i + 1}"]`).className = `bx-dot ${d}`);
+    dots.forEach((d, i) => q(`[data-dot="${i + 1}"]`).className = `bx-hop ${d}`);
+    const hop = (i: number, t: string, tip: string) => { const h = q(`[data-hop="${i}"]`); h.textContent = t; h.parentElement!.title = tip; };
+    hop(1, `−${k.lineLoss.toFixed(2)} dB`, "Cable loss on the way to the antenna");
+    hop(2, `−${k.m.mismatchLossDb.toFixed(2)} dB`, "Mismatch loss: power the antenna reflects back, −10 log₁₀(1 − |Γ|²)");
+    hop(3, `${fmtDb(k.ant.gainDbi, 2)} dBi`, `Antenna gain. EIRP = ${fmtDb(k.ln.eirp)} dBm`);
     const problems = [!k.fit.ok && `${k.A?.label ?? "This antenna"} does not suit ${fmtHz(s.hz)}`, k.m.vswr >= 3 && `poor match (VSWR ${k.m.vswr.toFixed(1)})`, k.lineLoss > 3 && `line loses ${k.lineLoss.toFixed(1)} dB`, k.ln.margin <= 0 && "receiver out of range"].filter(Boolean) as string[];
     setO("verdict", problems.length ? `<span class="bad">${esc(problems[0])}</span>` : k.m.vswr >= 2 || k.ln.margin < 10 ? '<span class="warn">Works, with a weak spot</span>' : '<span class="good">All stages compatible</span>');
     setO("eirpTop", `EIRP ${fmtDb(k.ln.eirp)} dBm · ${(10 ** (k.ln.eirp / 10)).toPrecision(3)} mW`);
@@ -254,6 +253,7 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
     } else if (s.stage === "feed") {
       setO("z0", `${s.z0.toFixed(0)} Ω`); setO("lenM", `${s.lenM.toFixed(1)} m`); setO("vf", s.vf.toFixed(2));
       setO("r", `${s.r.toFixed(0)} Ω`); setO("x", `${fmtDb(s.x, 0)} jΩ`);
+      setO("vswrBig", `${isFinite(k.m.vswr) ? k.m.vswr.toFixed(2) : "∞"} : 1`);
       setO("vswr", isFinite(k.m.vswr) ? k.m.vswr.toFixed(2) : "∞"); setO("gamma", k.m.gamma.toFixed(3)); setO("rl", `${isFinite(k.m.returnLossDb) ? k.m.returnLossDb.toFixed(1) : "∞"} dB`);
       setO("ml", `${k.m.mismatchLossDb.toFixed(2)} dB`); setO("ll", `${k.lineLoss.toFixed(2)} dB`); setO("deliv", `${(k.m.delivered * 100).toFixed(1)}%`);
       setO("linenote", `Line is ${(s.lenM / k.lamLine).toFixed(1)} wavelengths long (λ in cable = ${fmtLen(k.lamLine)}); showing the last ${Math.min(3, s.lenM / k.lamLine).toFixed(1)} before the antenna. Left: toward the radio. Right: antenna.`);
@@ -267,11 +267,13 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
       setO("lWl", `${s.lWl.toFixed(3)} λ`); setO("phys", fmtLen(k.physM));
       const lens = mono ? [[0.1, "λ/10"], [0.25, "λ/4"], [0.5, "λ/2"], [0.625, "5λ/8"], [1, "λ"]] : [[0.1, "λ/10"], [0.5, "λ/2"], [1, "λ"], [1.5, "3λ/2"], [2, "2λ"]];
       setO("lenchips", `<div class="bx-chips">${lens.map(([v, t]) => `<button class="chip mono" data-len="${v}" aria-pressed="${Math.abs(Number(v) - s.lWl) < 0.004}">${t}</button>`).join("")}</div>`);
+      setO("gainBig", `${k.ant.gainDbi.toFixed(2)} dBi`); setO("antsum", `${fmtR(k.ant.rFeed)} at the feed · beamwidth ${k.ant.beamwidthDeg.toFixed(0)}° · ${k.ant.lobes} lobe${k.ant.lobes > 1 ? "s" : ""}`);
       setO("rin", fmtR(k.ant.rFeed)); setO("gain", `${k.ant.gainDbi.toFixed(2)} dBi`); setO("bw", `${k.ant.beamwidthDeg.toFixed(0)}°`); setO("pol", "Vertical");
       setO("lobes", String(k.ant.lobes)); setO("peak", k.ant.peakTiltDeg < 1.5 ? (mono ? "Horizon" : "Square") : `${k.ant.peakTiltDeg.toFixed(0)}° ${mono ? "up" : "off"}`);
       const pc = q<HTMLCanvasElement>('[data-c="polar"]', side); if (pc) drawPolar(pc, col, s.lWl, mono);
     } else {
       setO("logm", fmtLen(s.metres)); setO("walls", String(s.walls)); setO("wallDb", `${s.wallDb.toFixed(1)} dB`); setO("rxGain", `${s.rxGain.toFixed(2)} dBi`); setO("sens", `${s.sens} dBm`);
+      setO("marginBig", `${fmtDb(k.ln.margin)} dB`);
       setO("fspl", `${k.ln.path.toFixed(1)} dB`); setO("rx", `${fmtDb(k.ln.rx)} dBm`); setO("margin", `${fmtDb(k.ln.margin)} dB`);
       setO("pathverdict", k.ln.margin > 10 ? `<b class="good">Link works.</b> ${k.ln.margin.toFixed(1)} dB to spare; it fails near ${fmtLen(k.ln.reachM)} with these walls.` : k.ln.margin > 0 ? `<b class="warn">Just works.</b> Only ${k.ln.margin.toFixed(1)} dB to spare: fading or a person in the way can drop it.` : `<b class="bad">No link.</b> ${(-k.ln.margin).toFixed(1)} dB short. Move closer, raise power or gain, or pick a more robust modulation.`);
       const pc = q<HTMLCanvasElement>('[data-c="path"]', side);
@@ -282,12 +284,15 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
   let last: K = calc();
 
   // ---------- animation ----------
-  let lod = -1;
+  let lod = -1, focused = "";
   const stop = loop((dt) => {
     if (playing) phase = (phase + (dt * Math.PI * 2 * speed) / 2.6) % (Math.PI * 2);
     if (playing && !still.matches) view.spin(dt * 0.12);
+    const fk = `${follow}${s.stage}${last.mono}`;
+    if (fk !== focused) { focused = fk; if (follow) view.focus(s.stage, last.mono); }
+    q(".bx-rail-v").hidden = !s.layers.waves; q(".bx-rail-h").hidden = !s.layers.planes;
     const k = last, mono = k.mono;
-    const st: View3DState = { lWl: s.lWl, monopole: mono, label: `${k.A?.label ?? (mono ? "Monopole" : "Dipole")} · ${fmtLen(k.physM)} · ${s.lWl.toFixed(2)} λ`, layers: s.layers, cutH: mono ? Math.max(0.02, s.cutH) : s.cutH, cutV: s.cutV };
+    const st: View3DState = { lWl: s.lWl, monopole: mono, label: `${k.A?.label ?? (mono ? "Monopole" : "Dipole")} · ${fmtLen(k.physM)} · ${s.lWl.toFixed(2)} λ`, layers: s.layers, cutH: mono ? Math.max(0.02, s.cutH) : s.cutH, cutV: s.cutV, stage: follow ? s.stage : undefined };
     const nl = view.draw(st, phase + (s.phaseDeg * Math.PI) / 180);
     if (nl !== lod) lod = nl;
     const z = q("[data-o=zoom]"); z.textContent = `${view.zoom.toFixed(1)}×`;

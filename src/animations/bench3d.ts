@@ -8,6 +8,7 @@ export interface View3DState {
   lWl: number; monopole: boolean; label: string;
   layers: { waves: boolean; hrings: boolean; pattern: boolean; regions: boolean; planes: boolean };
   cutH: number; cutV: number; // horizontal cut height and vertical cut offset, in wavelengths
+  stage?: string; // the stage being edited: others fade so it stands out
 }
 type Col = (name: string, a?: number) => string;
 
@@ -16,6 +17,7 @@ const TAU = Math.PI * 2, NRH = 80, NZ = 96, RHMAX = 2.2;
 export function bench3d(cv: HTMLCanvasElement, col: Col) {
   const g = cv.getContext("2d")!;
   let az = 0.7, el = 0.42, zoom = 1, cph = 1, sph = 0, key = "", W = 300, H = 300;
+  let cam: [number, number, number] = [0, 0, 0], goal: { zoom: number; at: [number, number, number] } | null = null;
   let probe: [number, number, number] | null = null, pts: { x: number; y: number; c: [number, number, number] }[] = [];
   const T = { C: new Float32Array(NRH * NZ), S: new Float32Array(NRH * NZ), zlo: -1.7, zhi: 1.7, scale: 1 };
   let Fm = 1, P = 1;
@@ -64,11 +66,15 @@ export function bench3d(cv: HTMLCanvasElement, col: Col) {
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
+    if (goal) { // ease the camera toward the stage being edited
+      const k = 0.08; zoom += (goal.zoom - zoom) * k; for (let i = 0; i < 3; i++) cam[i] += (goal.at[i] - cam[i]) * k;
+      if (Math.abs(goal.zoom - zoom) < 0.003) zoom = goal.zoom;
+    }
     const L = s.lWl, mono = s.monopole, lod = zoom >= 2.8 ? 2 : zoom >= 1.5 ? 1 : 0;
     const cz = mono ? 0.55 : 0, ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el);
     const Fc = 1.7 * Math.min(W, H) * zoom, D = 6;
     const pr = (x: number, y: number, z: number): [number, number, number] => {
-      z -= cz; const x1 = x * ca - y * sa, y1 = x * sa + y * ca, dep = D + y1 * ce - z * se, k = Fc / dep;
+      x -= cam[0]; y -= cam[1]; z -= cz + cam[2]; const x1 = x * ca - y * sa, y1 = x * sa + y * ca, dep = D + y1 * ce - z * se, k = Fc / dep;
       return [W / 2 + x1 * k, H / 2 - (y1 * se + z * ce) * k, dep];
     };
     const line = (pts2: [number, number, number][], c: string, w: number, dash?: number[]) => {
@@ -108,6 +114,8 @@ export function bench3d(cv: HTMLCanvasElement, col: Col) {
       }
       line([pr(-1.5, s.cutV, zl), pr(1.5, s.cutV, zl), pr(1.5, s.cutV, zh), pr(-1.5, s.cutV, zh), pr(-1.5, s.cutV, zl)], col("--ink", 0.5), 1, [6, 4]);
     };
+    const quiet = s.stage === "feed" || s.stage === "signal";
+    if (quiet) g.globalAlpha = 0.25;
     const planes: [number, () => void][] = [];
     if (s.layers.waves) planes.push([pr(0, 0, s.cutH)[2], hPlane]);
     if (s.layers.planes) planes.push([pr(0, s.cutV, (zl + zh) / 2)[2], vPlane]);
@@ -125,14 +133,15 @@ export function bench3d(cv: HTMLCanvasElement, col: Col) {
       for (let i = 0; i < NT; i++) for (let j = 0; j < NP; j++) { const a = i * (NP + 1) + j; quads.push([a, (V[a][2] + V[a + 1][2] + V[a + NP + 1][2] + V[a + NP + 2][2]) / 4]); }
       quads.sort((a, b) => b[1] - a[1]);
       g.lineWidth = 0.6;
-      const fa = s.layers.waves || s.layers.planes ? 0.07 : 0.18;
+      const fa = (s.layers.waves || s.layers.planes ? 0.07 : 0.18) * (quiet ? 0.4 : 1);
       for (const [a] of quads) {
         const q = [V[a], V[a + 1], V[a + NP + 2], V[a + NP + 1]];
         g.beginPath(); q.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath();
-        g.fillStyle = col("--b-ctl", fa); g.fill(); g.strokeStyle = col("--b-ctl", 0.32); g.stroke();
+        g.fillStyle = col("--b-ctl", fa); g.fill(); g.strokeStyle = col("--b-ctl", quiet ? 0.12 : 0.32); g.stroke();
       }
     }
 
+    g.globalAlpha = 1;
     // near / far field boundary: 2D²/λ for the antenna, at least λ/2π for a short one (radians-sphere)
     if (s.layers.regions) {
       const Dm = mono ? 2 * L : L, r = Math.max(2 * Dm * Dm, 1 / TAU);
@@ -142,7 +151,8 @@ export function bench3d(cv: HTMLCanvasElement, col: Col) {
 
     // feed line: coax from the feed point to the radio
     const cable: [number, number, number][] = mono ? [pr(0, 0, 0), pr(0, 0, -0.9)] : [pr(0, 0, 0), pr(0.5, 0, 0), pr(0.5, 0, -1.4)];
-    line(cable, col("--mut"), 6); line(cable, col("--b-ctl", 0.8), 2, [8, 7]);
+    const thick = quiet ? 10 : 6; line(cable, col("--mut"), thick);
+    g.lineDashOffset = -(phase * 9) % 30; line(cable, col("--b-ctl", 0.9), quiet ? 3 : 2, [10, 8]); g.lineDashOffset = 0;
     if (lod >= 1) { const p = cable[cable.length - 1]; label("feed line (coax)", p[0] + 8, p[1]); }
 
     // wire and feed point
@@ -165,7 +175,7 @@ export function bench3d(cv: HTMLCanvasElement, col: Col) {
     }
 
     // magnetic field: closed rings around the wire, arrowheads turn round every half cycle
-    if (s.layers.hrings) {
+    if (s.layers.hrings && !quiet) {
       const hz = mono ? [0.2, 0.5, 0.8, 1.1] : [-0.6, -0.3, 0.3, 0.6], hr = lod ? [0.25, 0.55, 0.9, 1.3] : [0.5, 1.0];
       for (const r of hr) for (const z of hz) {
         const v = Math.tanh(E(r, z) * 3), a = Math.abs(v); if (a < 0.05) continue;
@@ -213,6 +223,7 @@ export function bench3d(cv: HTMLCanvasElement, col: Col) {
     const p = ptr.get(e.pointerId); if (!p) return;
     ptr.set(e.pointerId, [e.clientX, e.clientY]);
     if (ptr.size === 2) { const [a, b] = [...ptr.values()]; if (pinch0) zoom = Math.min(6, Math.max(0.6, (zoom0 * Math.hypot(a[0] - b[0], a[1] - b[1])) / pinch0)); return; }
+    if (Math.hypot(e.clientX - (down?.[0] ?? 0), e.clientY - (down?.[1] ?? 0)) > 4) goal = null;
     az += (e.clientX - p[0]) * 0.01; el = Math.min(1.5, Math.max(0.06, el + (e.clientY - p[1]) * 0.01));
   };
   const onUp = (e: PointerEvent) => {
@@ -224,14 +235,20 @@ export function bench3d(cv: HTMLCanvasElement, col: Col) {
     }
     ptr.delete(e.pointerId); if (!ptr.size) dragging = false;
   };
-  const onWheel = (e: WheelEvent) => { e.preventDefault(); zoom = Math.min(6, Math.max(0.6, zoom * Math.exp(-e.deltaY * 0.0015))); };
+  const onWheel = (e: WheelEvent) => { e.preventDefault(); goal = null; zoom = Math.min(6, Math.max(0.6, zoom * Math.exp(-e.deltaY * 0.0015))); };
   cv.addEventListener("pointerdown", onDown); cv.addEventListener("pointermove", onMove);
   cv.addEventListener("pointerup", onUp); cv.addEventListener("pointercancel", onUp);
   cv.addEventListener("wheel", onWheel, { passive: false });
 
   return {
     draw,
-    zoomBy(f: number) { zoom = Math.min(6, Math.max(0.6, zoom * f)); },
+    zoomBy(f: number) { goal = null; zoom = Math.min(6, Math.max(0.6, zoom * f)); },
+    /** Move the camera to a stage: the feed point (signal), the cable (feed), the antenna, or wide (path). */
+    focus(stage: string, mono: boolean) {
+      goal = stage === "feed" ? { zoom: 2.2, at: mono ? [0, 0, -0.45] : [0.4, 0, -0.55] }
+        : stage === "signal" ? { zoom: 1.6, at: mono ? [0, 0, -0.3] : [0.2, 0, -0.2] }
+        : stage === "path" ? { zoom: 0.72, at: [0, 0, 0] } : { zoom: 1, at: [0, 0, 0] };
+    },
     reset() { zoom = 1; az = 0.7; el = 0.42; probe = null; },
     spin(d: number) { if (!dragging) az += d; },
     get zoom() { return zoom; },

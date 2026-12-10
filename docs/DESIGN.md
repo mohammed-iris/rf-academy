@@ -206,3 +206,13 @@ coming later); antenna reactance is not modelled when the load is linked; wavefo
 1. Antenna reactance (thin-wire model) so a dipole cut long or short shows its real mismatch.
 2. Yagi and patch patterns.
 3. Story entries for each chapter, each with "Open in the bench"; roadmap moved into the app with links.
+
+## Radio wing: home, story, bench v2 (December 2026)
+
+Built: `#home` (the opening question and three doors: Story, Atlas, Bench; roadmap link), `#story` (chapter list)
+and `#story/1` "One electron" with a perspective field-line animation (one shake, steady glide, keep shaking, one
+plane or all directions, side view). Chapters 2 to 9 exist as planned entries with their question and a link to
+explore the topic now. Bench v2: the power budget sits on the arrows between stages, the camera follows the stage
+being edited (others fade), one toolbar, layers folded, essentials first with "More settings" and "All readouts"
+folded, a headline number per stage, compact clock, cut rails only when their layer is on, phone layout with
+compact stage tabs. Fonts: serif narration from a local font stack (no downloads), IBM Plex Sans interface.
