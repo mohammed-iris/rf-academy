@@ -216,3 +216,12 @@ explore the topic now. Bench v2: the power budget sits on the arrows between sta
 being edited (others fade), one toolbar, layers folded, essentials first with "More settings" and "All readouts"
 folded, a headline number per stage, compact clock, cut rails only when their layer is on, phone layout with
 compact stage tabs. Fonts: serif narration from a local font stack (no downloads), IBM Plex Sans interface.
+
+## Guided tour and Beginner / Engineer (December 2026)
+
+For a curious reader with no radio background, or someone refreshing. Home offers "Take the 2-minute tour"
+(`#bench/tour`); the bench shows a one-time "New here?" card and a Tour button. Ten steps, each a spotlight, one
+plain sentence with a real number, and usually one action (pick Wi-Fi, open Feed Line, drag the antenna resistance,
+walk the receiver away). Story chapters pulse the first "Try this" button until it is pressed. The top-bar switch
+picks Beginner (plain names first with the technical term beside them, "?" on explained values, advanced settings
+hidden) or Engineer (everything). The choice and "seen" flags are kept in the browser (`src/tour.ts`).

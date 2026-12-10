@@ -5,6 +5,7 @@ import { colour } from "../animations/common";
 import { vault } from "../notebook";
 import { linkify, type Entry } from "../vault";
 import { el, esc, loop, still } from "./format";
+import { markSeen, seen } from "../tour";
 
 const md = (text: string) => marked.parse(linkify(text ?? "", vault), { async: false }) as string;
 export const chapters = () => vault.entries.filter((e) => e.meta.level === "story").sort((a, b) => Number(a.meta.chapter) - Number(b.meta.chapter));
@@ -19,7 +20,8 @@ export function homeView(main: HTMLElement): () => void {
     <div class="rc-k hot">Radio communication</div>
     <h1 class="rc-q">Right now, your phone is talking to a tower you cannot see. Through walls. At the speed of light.</h1>
     <p class="rc-how">How?</p>
-    <div class="rc-cta"><a class="rc-btn hot" href="#story/1">Begin the story</a><a class="rc-btn" href="#bench">Open the bench</a></div>
+    <div class="rc-cta"><a class="rc-btn hot" href="#story/1">Begin the story</a><a class="rc-btn" href="#bench/tour">Take the 2-minute tour</a><a class="rc-btn" href="#bench">Open the bench</a></div>
+    <p class="rc-hint">New to radio? Start with the story, or let the tour show you the bench. Use <b>Beginner</b> in the top bar for plain names.</p>
   </section>
   <section class="rc-doors">
     <a class="rc-door" href="#story"><span class="rc-k">Story</span><b>From one electron to a radio link</b><span>${ch.length} chapters, each starting from a question. Every idea is built from the one before.</span></a>
@@ -83,6 +85,9 @@ function electronFigure() {
 
 function mountElectron(page: HTMLElement) {
   const cv = page.querySelector<HTMLCanvasElement>(".rc-stage canvas")!, anim = electron(cv, colour(cv));
+  const first = page.querySelector<HTMLButtonElement>('[data-m="shake"]')!;
+  if (!seen("story-try")) { first.classList.add("rc-pulse"); first.insertAdjacentHTML("afterend", '<span class="rc-tip">Start here</span>'); }
+  page.querySelectorAll<HTMLButtonElement>(".rc-try button").forEach((b) => b.addEventListener("click", () => { markSeen("story-try"); first.classList.remove("rc-pulse"); page.querySelector(".rc-tip")?.remove(); }));
   const rate = page.querySelector<HTMLInputElement>(".rc-rate input")!, out = page.querySelector<HTMLOutputElement>(".rc-rate output")!;
   page.querySelectorAll<HTMLButtonElement>("[data-m]").forEach((b) => b.addEventListener("click", () => {
     anim.set(b.dataset.m as Motion); page.querySelectorAll("[data-m]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
