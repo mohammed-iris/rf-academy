@@ -10,7 +10,8 @@ import { markSeen, seen } from "../tour";
 import { dipole as dipoleCalc, lineMatch } from "../chain";
 import { drawLine, drawPolar } from "../bench-draw";
 import { Pane } from "tweakpane";
-import { mountSwitch, switchFigure, switchSteps } from "./switchfig";
+import { mountSwitch, switchFigure, switchSteps, viewFolder, GRAPH } from "./switchfig";
+import { world, steadyDriver, legendHTML, legendStrip, type Lens } from "../core/world";
 import * as Essentials from "@tweakpane/plugin-essentials";
 import type { ButtonGridApi, RadioGridApi } from "@tweakpane/plugin-essentials";
 
@@ -66,9 +67,9 @@ export function chapterView(main: HTMLElement, n: number): () => void {
     <h1 class="rc-q">${esc(plain(S.Question))}</h1>
     ${planned ? `<p class="rc-lede">This chapter is still being written. Until then, explore it here:</p><p><a class="rc-btn hot" href="${esc(String(e.meta.see ?? "#bench"))}">Explore now</a></p>` : `
     <div class="rc-grid"><div class="rc-nar">${md(S.Opening)}</div>${notes(e, "The number")}</div>
-    ${e.meta.animation === "electron" ? electronFigure() : e.meta.animation === "dipole3d" ? dipoleFigure(String(e.meta.camera ?? "antenna")) : `<a class="rc-soon" href="${esc(String(e.meta.see ?? "#bench"))}"><span class="rc-k">Animation in progress</span><b>See it now in the bench →</b></a>`}
+    ${e.meta.animation === "electron" ? electronFigure() : e.meta.core ? coreFigure(String(e.meta.camera ?? "antenna") as Lens) : e.meta.animation === "dipole3d" ? dipoleFigure(String(e.meta.camera ?? "antenna")) : `<a class="rc-soon" href="${esc(String(e.meta.see ?? "#bench"))}"><span class="rc-k">Animation in progress</span><b>See it now in the bench →</b></a>`}
     ${S["Turning point"] ? `<section class="rc-turn"><span class="rc-k hot">Turning point</span>${md(S["Turning point"])}</section>` : ""}
-    ${e.meta.lab === "length" || e.meta.lab === "load" ? dipoleFigure(e.meta.lab === "length" ? "antenna" : "cable", e.meta.lab) : ""}
+    ${e.meta.core && e.meta.lab === "load" ? coreFigure("cable", "load") : e.meta.lab === "length" || e.meta.lab === "load" ? dipoleFigure(e.meta.lab === "length" ? "antenna" : "cable", e.meta.lab) : ""}
     ${e.meta.switchon && S["Switching on"] ? switchFigure(switchSteps(S["Switching on"])) : ""}
     <div class="rc-grid"><div class="rc-nar">${md(S.After)}<div class="rc-take"><span class="rc-k hot">Takeaway</span>${md(S.Takeaway)}</div></div>
       <aside class="rc-notes">${e.links.length ? `<span class="rc-k">Go deeper</span>` : ""}<div class="rc-chips">${e.links.map((l) => { const t = vault.resolve(l); return t ? `<a class="chip" href="#${esc(t.id)}">${esc(t.title)}</a>` : `<span class="chip na" title="Atlas entry not written yet">${esc(l.replace(/\[\[|\]\]/g, ""))}</span>`; }).join("")}</div>
@@ -82,10 +83,12 @@ export function chapterView(main: HTMLElement, n: number): () => void {
   const unScroll = () => main.removeEventListener("scroll", onScroll);
   if (planned) return unScroll;
   if (e.meta.animation === "electron") { const stop = mountElectron(page); return () => { unScroll(); stop(); }; }
+  const coreStops = [...page.querySelectorAll<HTMLElement>(".rc-fig[data-core]")].map((f) => mountCore(f, f.dataset.core as Lens, f.dataset.lab as "load" | undefined));
+  const unCore = () => coreStops.forEach((x) => x());
   const figs = [...page.querySelectorAll<HTMLElement>(".rc-fig[data-d3]")];
-  const sw = page.querySelector<HTMLElement>(".rc-switch"), swStop = sw ? mountSwitch(sw) : () => {};
-  if (figs.length) { const stops = [swStop, ...figs.map((f) => mountDipole(f, f.dataset.d3 as Focus, f.dataset.lab as Lab | undefined))]; return () => { unScroll(); stops.forEach((x) => x()); }; }
-  return unScroll;
+  const sw = page.querySelector<HTMLElement>(".rc-switch:not([data-core])"), swStop0 = sw ? mountSwitch(sw) : () => {}, swStop = () => { swStop0(); unCore(); };
+  const stops = [swStop, ...figs.map((f) => mountDipole(f, f.dataset.d3 as Focus, f.dataset.lab as Lab | undefined))];
+  return () => { unScroll(); stops.forEach((x) => x()); };
 }
 
 function notes(e: Entry, key: string) {
@@ -238,3 +241,58 @@ function mountLab(fig: HTMLElement, lab: Lab, sc: ReturnType<typeof dipole3d>, c
     destroy() { pane.dispose(); },
   };
 }
+
+// ---------- figures on the core scene (src/core/world.ts): same world, same legend, same controls everywhere ----------
+function coreFigure(lens: Lens, lab?: "load") {
+  const head = lab === "load" ? `<div class="rc-fighead"><span class="rc-k hot">Try it</span><b>Change what the cable sees at the end</b><span>A 50 Ω cable meets an antenna. Any other impedance turns part of the wave back, and the two waves make a ripple that stays in place.</span></div>` : "";
+  const real = lab === "load"
+    ? "Here the antenna is treated as a plain resistance you choose; a real antenna's impedance is set by its length and shape (chapter 3). The cable carries the wave sent plus the wave reflected, V = cos(ωt + βd) + |Γ|cos(ωt − βd + φ); the antenna gets √(1 − |Γ|²) of the field. Power arrows in the cable point back toward the radio where, at that instant, more energy is returning than arriving. At 2.4 GHz in RG-58 (velocity factor 0.66) the quiet spots are 4.1 cm apart."
+    : "A half-wave dipole at the end of a matched cable, settled. Every field is computed from the antenna's current with the light-speed delay (src/fieldlines.ts). Time is slowed: one cycle takes 3 s here, 0.42 ns at 2.4 GHz. Electron motion is magnified several trillion times.";
+  return `<figure class="rc-fig rc-labfig rc-switch rc-core" data-core="${lens}"${lab ? ` data-lab="${lab}"` : ""}>${head}<div class="rc-labbody"><div class="rc-stage rc-3d"><div class="rc-gl" aria-label="3D view of the cable and the antenna with their electric and magnetic fields and power flow. Drag to turn, scroll to zoom."></div>${legendStrip()}
+    ${lab ? '<canvas class="rc-ray" aria-hidden="true"></canvas>' : ""}</div>
+    <div class="rc-side"><div class="rc-now">${legendHTML()}</div><div class="rc-pane"></div></div></div>
+    <div class="rc-try"><p class="rc-real">${real}</p></div></figure>`;
+}
+
+function mountCore(fig: HTMLElement, lens: Lens, lab?: "load"): () => void {
+  const host = fig.querySelector<HTMLElement>(".rc-gl")!, col = colour(host);
+  let sc: ReturnType<typeof world>;
+  const m0 = lineMatch(50, 73);
+  try { sc = world(host, { driver: steadyDriver(lab === "load" ? m0.gamma : 0, lab === "load" ? m0.phase : 0) }); }
+  catch { host.innerHTML = '<p class="rc-real" style="padding:20px">This view needs WebGL, which this browser has turned off.</p>'; return () => {}; }
+  sc.setLens(lens);
+  const pane = new Pane({ container: fig.querySelector<HTMLElement>(".rc-pane")! }); pane.registerPlugin(Essentials);
+  const ui = { speed: 1, zs: vOf(73) };
+  let m = m0;
+  const R: Record<string, string> = {};
+  if (lab === "load") {
+    const tryIt = pane.addFolder({ title: "Try it" }), out = pane.addFolder({ title: "Readouts" });
+    const zText = (z: number) => (z === 0 ? "short" : !isFinite(z) ? "open" : `${z < 100 ? z.toFixed(0) : Math.round(z)} Ω`), zNow = () => (ui.zs <= 0 ? 0 : ui.zs >= 100 ? Infinity : zOf(ui.zs));
+    const pct = (x: number) => (x < 0.001 ? "0%" : x < 0.1 ? `${(x * 100).toFixed(1)}%` : `${Math.round(x * 100)}%`);
+    ["|Γ|", "VSWR", "turned back", "reaches antenna", "return loss"].forEach((k) => { R[k] = ""; out.addBinding(R, k, { readonly: true, interval: 0 }); });
+    const apply = () => {
+      const z = zNow();
+      m = isFinite(z) ? lineMatch(50, z) : { ...lineMatch(50, 1e12), gamma: 1, phase: 0, vswr: Infinity, returnLossDb: 0, mismatchLossDb: Infinity, delivered: 0 };
+      sc.setDriver(steadyDriver(m.gamma, m.phase));
+      Object.assign(R, { "|Γ|": m.gamma.toFixed(2), VSWR: isFinite(m.vswr) ? m.vswr.toFixed(2) : "∞", "turned back": pct(m.gamma ** 2), "reaches antenna": pct(m.delivered), "return loss": isFinite(m.returnLossDb) ? `${m.returnLossDb.toFixed(1)} dB` : "∞ (none back)" });
+      out.refresh();
+    };
+    tryIt.addBinding(ui, "zs", { label: "antenna Z", min: 0, max: 100, step: 0.5, format: (v) => zText(v <= 0 ? 0 : v >= 100 ? Infinity : zOf(v)) }).on("change", apply);
+    (tryIt.addBlade({ view: "buttongrid", size: [4, 2], cells: (x: number, y: number) => ({ title: LOADS[y * 4 + x]?.[1] ?? "" }) }) as ButtonGridApi)
+      .on("click", (ev) => { const p = LOADS[ev.index[1] * 4 + ev.index[0]]; if (!p) return; ui.zs = p[0] === 0 ? 0 : !isFinite(p[0]) ? 100 : vOf(p[0]); pane.refresh(); apply(); });
+    apply();
+  }
+  viewFolder(pane, sc, lens).addBinding(ui, "speed", { label: "speed", min: 0.1, max: 2, step: 0.05, format: (v) => `${v.toFixed(2)}×` });
+  // the 2D standing-wave graph, in graph colours that are not the field colours
+  const plot = fig.querySelector<HTMLCanvasElement>(".rc-ray");
+  const gcol = (n: string, a?: number) => (n === "--b-ctl" ? hexA(GRAPH.a, a) : n === "--b-obs" ? hexA(GRAPH.b, a) : col(n, a));
+  let t = 0;
+  const frame = (dt: number) => { t += (dt * ui.speed) / 3; sc.render(t); if (plot) drawLine(plot, gcol, m.gamma, m.phase, 0.9 / 0.66, Math.PI * 2 * t, "stand"); };
+  const onResize = () => sc.resize(); addEventListener("resize", onResize);
+  const end = () => { pane.dispose(); sc.destroy(); removeEventListener("resize", onResize); };
+  if (still.matches) { frame(0.75); return end; }
+  const stop = loop((dt) => { if (onScreen(fig)) frame(Math.min(dt, 0.1)); }); // figures off screen pause: each one computes its fields every frame
+  return () => { stop(); end(); };
+}
+export const onScreen = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+const hexA = (h: string, a = 1) => { const n = parseInt(h.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; };
