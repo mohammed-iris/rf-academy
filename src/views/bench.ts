@@ -81,6 +81,7 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
       <div class="bx-gl" aria-label="3D view of the radio, the cable and the antenna with its electric field E, magnetic field H and power flow S. Drag to turn, scroll to zoom."></div>${legendStrip()}
       <details class="bx-float bx-layers"><summary>Layers</summary>
         ${([["e", "Electric field E"], ["h", "Magnetic field H"], ["s", "Power flow S"], ["glow", "Average power"], ["pattern", "Radiation pattern"], ["charge", "Charge and electrons"]] as const).map(([k, t]) => `<label><input type="checkbox" data-layer="${k}"> ${t}</label>`).join("")}
+        <div class="bx-chips"><button class="chip" data-a="patonly" title="Only the radiation pattern, as in a textbook">Pattern only</button><button class="chip" data-a="allfields">Everything</button></div>
       </details>
       <div class="bx-float bx-tools"><button class="btn sm" data-a="zout" aria-label="Zoom out">−</button><span data-o="zoom">1.0×</span><button class="btn sm" data-a="zin" aria-label="Zoom in">+</button><button class="btn sm" data-a="tour">Tour</button><button class="btn sm" data-a="follow" aria-pressed="true" title="Move the camera to the stage you are editing">Follow stage</button><button class="btn sm" data-a="saveA" title="Remember this setup as A">Save A</button><button class="btn sm" data-a="compare" aria-pressed="false" title="Compare A with the current setup">A vs now</button></div>
       <div class="bx-float bx-compare" data-o="compare" hidden></div>
@@ -273,6 +274,7 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
     if (d.stage) { s.stage = d.stage as Stage; buildSide(); history.replaceState(null, "", `#bench/${s.stage}`); }
     else if (d.lineMode) s.lineMode = d.lineMode as S["lineMode"];
     else if (d.ant) { const a = ANTENNAS.find((x) => x.id === d.ant)!; if (b.hasAttribute("aria-disabled")) return; const kindChanged = isMono(a.kind) !== isMono(s.kind); Object.assign(s, { antenna: a.id, kind: a.kind, lWl: a.lWl, linked: true }); if (kindChanged) buildPanes(); }
+    else if (d.a === "patonly" || d.a === "allfields") { const on = d.a === "allfields"; Object.assign(s.layers, { e: on, h: on, s: on, glow: on, charge: on, pattern: true }); qa<HTMLInputElement>("input[data-layer]").forEach((i) => (i.checked = s.layers[i.dataset.layer as keyof S["layers"]])); applyLayers(); if (!on) { follow = false; view.zoomBy(0.7); } }
     else if (d.a === "zin") { follow = false; view.zoomBy(1.25); }
     else if (d.a === "zout") { follow = false; view.zoomBy(0.8); }
     else if (d.a === "play") { playing = !playing; b.textContent = playing ? "Pause" : "Play"; }

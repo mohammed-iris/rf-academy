@@ -136,8 +136,11 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
   const cRings = new THREE.InstancedMesh(new THREE.TorusGeometry((CABLE.r1 + CABLE.r2) / 2, 0.0018, 6, 40).rotateY(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff }), ST); cable.add(cRings);
 
   // ---- radiation pattern: far-field |E(θ)| of the wire (src/chain.ts dipolePattern), as a surface of revolution ----
-  const patMat = new THREE.MeshBasicMaterial({ color: C.s, wireframe: true, transparent: true, opacity: 0.35, depthWrite: false });
-  const pattern = new THREE.Mesh(new THREE.BufferGeometry(), patMat); pattern.visible = false; scene.add(pattern);
+  // a see-through violet skin with a light mesh on it: the textbook doughnut (dipole) or half doughnut (monopole)
+  const patMat = new THREE.MeshBasicMaterial({ color: C.s, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
+  const patWire = new THREE.MeshBasicMaterial({ color: C.s, wireframe: true, transparent: true, opacity: 0.45, depthWrite: false });
+  const pattern = new THREE.Group(), patSkin = new THREE.Mesh(new THREE.BufferGeometry(), patMat), patMesh = new THREE.Mesh(new THREE.BufferGeometry(), patWire);
+  pattern.add(patSkin, patMesh); pattern.visible = false; scene.add(pattern);
   // ---- ground: a monopole over a conducting plane has the field of a dipole twice as tall, above the plane only ----
   const groundDisc = new THREE.Mesh(new THREE.CircleGeometry(GRID.rhoMax * 1.1, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x8d9aa5, metalness: 0.5, roughness: 0.6, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
   groundDisc.visible = false; scene.add(groundDisc);
@@ -322,17 +325,18 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
       if (lens === "antenna" || lens === "space") { const [p, at] = FOCUS[lens]; goal = { p: new THREE.Vector3(...p).multiplyScalar(Math.max(1, arm * 3.4)), at: new THREE.Vector3(...at) }; } // camera only; the layers stay as chosen
     },
     /** Show the far-field pattern of a straight wire of total length lWl (wavelengths), scaled to radius rMax. */
-    setPattern(lWl: number, rMax = GRID.rhoMax * 0.9) {
+    setPattern(lWl: number, rMax = Math.min(GRID.rhoMax * 0.75, 0.3 + arm * 1.3)) { // sized to sit around the antenna, inside the view
       let fm = 0; for (let i = 1; i < 180; i++) fm = Math.max(fm, Math.abs(dipolePattern((i * Math.PI) / 180, lWl)));
       const pts: THREE.Vector2[] = [];
       for (let i = 0; i <= 180; i++) { const th = (i * Math.PI) / 180, r = (Math.abs(dipolePattern(th, lWl)) / (fm || 1)) * rMax; pts.push(new THREE.Vector2(r * Math.sin(th), r * Math.cos(th))); }
-      pattern.geometry.dispose(); pattern.geometry = new THREE.LatheGeometry(pts, 48);
+      patSkin.geometry.dispose(); patSkin.geometry = new THREE.LatheGeometry(pts, 64);
+      const coarse: THREE.Vector2[] = pts.filter((_, i) => i % 6 === 0); patMesh.geometry.dispose(); patMesh.geometry = new THREE.LatheGeometry(coarse, 24);
     },
     /** Monopole over a ground plane: draw only what is above the plane, and bring the cable up from below. */
     setGround(on: boolean) {
       ground = on; groundDisc.visible = on; grid.visible = !on; arms[1].visible = !on;
       cable.rotation.z = on ? Math.PI / 2 : 0; // the cable's x axis turns to point down
-      patMat.clippingPlanes = on ? above : []; (glow.children as THREE.Mesh[]).forEach((m) => { (m.material as THREE.Material).clippingPlanes = on ? above : []; });
+      patMat.clippingPlanes = patWire.clippingPlanes = on ? above : []; (glow.children as THREE.Mesh[]).forEach((m) => { (m.material as THREE.Material).clippingPlanes = on ? above : []; });
       renderer.localClippingEnabled = on;
     },
     /** Move the camera closer (f > 1) or further (f < 1) along its line of sight. */
