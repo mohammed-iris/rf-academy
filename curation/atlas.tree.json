@@ -251,7 +251,8 @@
    "range": [
     531000.0,
     1701000.0
-   ]
+   ],
+   "family": "broadcast"
   },
   {
    "id": "use/shortwave",
@@ -268,7 +269,8 @@
    "range": [
     3000000.0,
     30000000.0
-   ]
+   ],
+   "family": "broadcast"
   },
   {
    "id": "use/fm-broadcast",
@@ -291,7 +293,8 @@
    "range": [
     87500000.0,
     108000000.0
-   ]
+   ],
+   "family": "broadcast"
   },
   {
    "id": "use/airband",
@@ -308,7 +311,8 @@
    "range": [
     118000000.0,
     137000000.0
-   ]
+   ],
+   "family": "hobby"
   },
   {
    "id": "use/marine-vhf",
@@ -325,7 +329,8 @@
    "range": [
     156000000.0,
     162025000.0
-   ]
+   ],
+   "family": "hobby"
   },
   {
    "id": "use/amateur-2m",
@@ -348,7 +353,8 @@
    "range": [
     144000000.0,
     148000000.0
-   ]
+   ],
+   "family": "hobby"
   },
   {
    "id": "use/mobile-cellular",
@@ -371,7 +377,8 @@
    "range": [
     698000000.0,
     2690000000.0
-   ]
+   ],
+   "family": "data"
   },
   {
    "id": "use/wifi-24",
@@ -398,7 +405,8 @@
    "range": [
     2400000000.0,
     2483500000.0
-   ]
+   ],
+   "family": "data"
   },
   {
    "id": "use/gps-l1",
@@ -415,7 +423,8 @@
    "range": [
     1559000000.0,
     1610000000.0
-   ]
+   ],
+   "family": "nav"
   },
   {
    "id": "use/wifi-5",
@@ -438,7 +447,8 @@
    "range": [
     5150000000.0,
     5850000000.0
-   ]
+   ],
+   "family": "data"
   },
   {
    "id": "use/microwave-p2p",
@@ -461,7 +471,8 @@
    "range": [
     6000000000.0,
     38000000000.0
-   ]
+   ],
+   "family": "link"
   },
   {
    "id": "use/satellite-ku",
@@ -492,7 +503,8 @@
    "range": [
     10700000000.0,
     12750000000.0
-   ]
+   ],
+   "family": "sat"
   },
   {
    "id": "use/satellite-ka",
@@ -515,7 +527,8 @@
    "range": [
     26500000000.0,
     40000000000.0
-   ]
+   ],
+   "family": "sat"
   },
   {
    "id": "use/mmwave-5g",
@@ -532,7 +545,8 @@
    "range": [
     24250000000.0,
     29500000000.0
-   ]
+   ],
+   "family": "data"
   },
   {
    "id": "system/transmitter",
@@ -571,7 +585,8 @@
      "role": "summary",
      "ref": "Electronic oscillator"
     }
-   ]
+   ],
+   "type": "source"
   },
   {
    "id": "block/modulator",
@@ -584,7 +599,8 @@
      "role": "summary",
      "ref": "Modulation"
     }
-   ]
+   ],
+   "type": "modulator"
   },
   {
    "id": "block/mixer",
@@ -597,14 +613,16 @@
      "role": "summary",
      "ref": "Frequency mixer"
     }
-   ]
+   ],
+   "type": "mixer"
   },
   {
    "id": "block/driver",
    "kind": "block",
    "name": "Driver stage",
    "parent": "system/transmitter",
-   "bindings": []
+   "bindings": [],
+   "type": "amplifier"
   },
   {
    "id": "block/power-amplifier",
@@ -617,7 +635,8 @@
      "role": "summary",
      "ref": "RF power amplifier"
     }
-   ]
+   ],
+   "type": "amplifier"
   },
   {
    "id": "block/filter",
@@ -630,7 +649,8 @@
      "role": "summary",
      "ref": "Electronic filter"
     }
-   ]
+   ],
+   "type": "filter"
   },
   {
    "id": "block/antenna",
@@ -643,7 +663,8 @@
      "role": "summary",
      "ref": "Antenna (radio)"
     }
-   ]
+   ],
+   "type": "antenna"
   },
   {
    "id": "block/preselector",
@@ -656,7 +677,8 @@
      "role": "summary",
      "ref": "Preselector"
     }
-   ]
+   ],
+   "type": "filter"
   },
   {
    "id": "block/lna",
@@ -669,7 +691,8 @@
      "role": "summary",
      "ref": "Low-noise amplifier"
     }
-   ]
+   ],
+   "type": "amplifier"
   },
   {
    "id": "block/local-oscillator",
@@ -682,7 +705,8 @@
      "role": "summary",
      "ref": "Local oscillator"
     }
-   ]
+   ],
+   "type": "source"
   },
   {
    "id": "block/if-stage",
@@ -695,7 +719,8 @@
      "role": "summary",
      "ref": "Intermediate frequency"
     }
-   ]
+   ],
+   "type": "amplifier"
   },
   {
    "id": "block/demodulator",
@@ -708,7 +733,8 @@
      "role": "summary",
      "ref": "Demodulation"
     }
-   ]
+   ],
+   "type": "modulator"
   },
   {
    "id": "block/agc",
@@ -721,7 +747,8 @@
      "role": "summary",
      "ref": "Automatic gain control"
     }
-   ]
+   ],
+   "type": "amplifier"
   },
   {
    "id": "block/pll",
@@ -734,7 +761,8 @@
      "role": "summary",
      "ref": "Phase-locked loop"
     }
-   ]
+   ],
+   "type": "source"
   },
   {
    "id": "block/adc",
@@ -747,7 +775,8 @@
      "role": "summary",
      "ref": "Analog-to-digital converter"
     }
-   ]
+   ],
+   "type": "converter"
   },
   {
    "id": "component/superhet",
@@ -926,7 +955,8 @@
      "type": "needs",
      "to": "component/whip"
     }
-   ]
+   ],
+   "family": "hobby"
   },
   {
    "id": "use/nfc",
@@ -943,7 +973,8 @@
      "role": "summary",
      "ref": "Near-field communication"
     }
-   ]
+   ],
+   "family": "data"
   },
   {
    "id": "use/dab",
@@ -960,7 +991,8 @@
      "role": "summary",
      "ref": "Digital Audio Broadcasting"
     }
-   ]
+   ],
+   "family": "broadcast"
   },
   {
    "id": "use/tv-uhf",
@@ -983,7 +1015,8 @@
      "type": "needs",
      "to": "component/yagi"
     }
-   ]
+   ],
+   "family": "broadcast"
   },
   {
    "id": "use/bluetooth",
@@ -1006,7 +1039,8 @@
      "type": "needs",
      "to": "component/patch"
     }
-   ]
+   ],
+   "family": "data"
   },
   {
    "id": "use/lora",
@@ -1029,7 +1063,8 @@
      "type": "needs",
      "to": "component/whip"
     }
-   ]
+   ],
+   "family": "data"
   },
   {
    "id": "use/radar-x",
@@ -1051,6 +1086,413 @@
     {
      "type": "needs",
      "to": "component/dish"
+    }
+   ],
+   "family": "nav"
+  },
+  {
+   "id": "component/dipole",
+   "kind": "component",
+   "name": "Dipole antenna",
+   "parent": "block/antenna",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Dipole antenna",
+     "expectTitle": "Dipole antenna"
+    }
+   ]
+  },
+  {
+   "id": "component/horn",
+   "kind": "component",
+   "name": "Horn antenna",
+   "parent": "block/antenna",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Horn antenna",
+     "expectTitle": "Horn antenna"
+    }
+   ]
+  },
+  {
+   "id": "component/helix",
+   "kind": "component",
+   "name": "Helical antenna",
+   "parent": "block/antenna",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Helical antenna",
+     "expectTitle": "Helical antenna"
+    }
+   ]
+  },
+  {
+   "id": "component/loop",
+   "kind": "component",
+   "name": "Loop antenna",
+   "parent": "block/antenna",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Loop antenna",
+     "expectTitle": "Loop antenna"
+    }
+   ]
+  },
+  {
+   "id": "component/log-periodic",
+   "kind": "component",
+   "name": "Log-periodic antenna",
+   "parent": "block/antenna",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Log-periodic antenna",
+     "expectTitle": "Log-periodic antenna"
+    }
+   ]
+  },
+  {
+   "id": "component/phased-array",
+   "kind": "component",
+   "name": "Phased array",
+   "parent": "block/antenna",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Phased array",
+     "expectTitle": "Phased array"
+    }
+   ]
+  },
+  {
+   "id": "group/cables",
+   "kind": "group",
+   "name": "Cables and feed lines",
+   "parent": "spectrum",
+   "bindings": []
+  },
+  {
+   "id": "group/connectors",
+   "kind": "group",
+   "name": "Connectors",
+   "parent": "spectrum",
+   "bindings": []
+  },
+  {
+   "id": "group/passive",
+   "kind": "group",
+   "name": "Passive parts",
+   "parent": "spectrum",
+   "bindings": []
+  },
+  {
+   "id": "group/concepts",
+   "kind": "group",
+   "name": "Concepts",
+   "parent": "spectrum",
+   "bindings": []
+  },
+  {
+   "id": "hardware/coax",
+   "kind": "hardware",
+   "name": "Coaxial cable",
+   "parent": "group/cables",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Coaxial cable",
+     "expectTitle": "Coaxial cable"
+    }
+   ]
+  },
+  {
+   "id": "hardware/twin-lead",
+   "kind": "hardware",
+   "name": "Twin-lead and ladder line",
+   "parent": "group/cables",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Twin-lead",
+     "expectTitle": "Twin-lead"
+    }
+   ]
+  },
+  {
+   "id": "hardware/waveguide",
+   "kind": "hardware",
+   "name": "Waveguide",
+   "parent": "group/cables",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Waveguide (radio frequency)",
+     "expectTitle": "Waveguide"
+    }
+   ]
+  },
+  {
+   "id": "hardware/microstrip",
+   "kind": "hardware",
+   "name": "Microstrip",
+   "parent": "group/cables",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Microstrip",
+     "expectTitle": "Microstrip"
+    }
+   ]
+  },
+  {
+   "id": "hardware/sma",
+   "kind": "hardware",
+   "name": "SMA connector",
+   "parent": "group/connectors",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "SMA connector",
+     "expectTitle": "SMA connector"
+    }
+   ]
+  },
+  {
+   "id": "hardware/n-type",
+   "kind": "hardware",
+   "name": "N connector",
+   "parent": "group/connectors",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "N connector",
+     "expectTitle": "N connector"
+    }
+   ]
+  },
+  {
+   "id": "hardware/bnc",
+   "kind": "hardware",
+   "name": "BNC connector",
+   "parent": "group/connectors",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "BNC connector",
+     "expectTitle": "BNC connector"
+    }
+   ]
+  },
+  {
+   "id": "hardware/tnc",
+   "kind": "hardware",
+   "name": "TNC connector",
+   "parent": "group/connectors",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "TNC connector",
+     "expectTitle": "TNC connector"
+    }
+   ]
+  },
+  {
+   "id": "hardware/attenuator",
+   "kind": "hardware",
+   "name": "Attenuator",
+   "parent": "group/passive",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Attenuator (electronics)",
+     "expectTitle": "Attenuator"
+    }
+   ]
+  },
+  {
+   "id": "hardware/coupler",
+   "kind": "hardware",
+   "name": "Directional coupler",
+   "parent": "group/passive",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Power dividers and directional couplers",
+     "expectTitle": "Power dividers and directional couplers"
+    }
+   ]
+  },
+  {
+   "id": "hardware/circulator",
+   "kind": "hardware",
+   "name": "Circulator",
+   "parent": "group/passive",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Circulator",
+     "expectTitle": "Circulator"
+    }
+   ]
+  },
+  {
+   "id": "hardware/balun",
+   "kind": "hardware",
+   "name": "Balun",
+   "parent": "group/passive",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Balun",
+     "expectTitle": "Balun"
+    }
+   ]
+  },
+  {
+   "id": "concept/gain",
+   "kind": "concept",
+   "name": "Gain and directivity",
+   "parent": "group/concepts",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Antenna gain",
+     "expectTitle": "Antenna gain"
+    }
+   ]
+  },
+  {
+   "id": "concept/noise-figure",
+   "kind": "concept",
+   "name": "Noise figure",
+   "parent": "group/concepts",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Noise figure",
+     "expectTitle": "Noise figure"
+    }
+   ]
+  },
+  {
+   "id": "concept/vswr",
+   "kind": "concept",
+   "name": "VSWR and return loss",
+   "parent": "group/concepts",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Voltage standing wave ratio",
+     "expectTitle": "Voltage standing wave ratio"
+    }
+   ]
+  },
+  {
+   "id": "concept/bandwidth",
+   "kind": "concept",
+   "name": "Bandwidth",
+   "parent": "group/concepts",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Bandwidth (signal processing)",
+     "expectTitle": "Bandwidth"
+    }
+   ]
+  },
+  {
+   "id": "concept/selectivity",
+   "kind": "concept",
+   "name": "Selectivity",
+   "parent": "group/concepts",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Selectivity (electronics)",
+     "expectTitle": "Selectivity"
+    }
+   ]
+  },
+  {
+   "id": "concept/sensitivity",
+   "kind": "concept",
+   "name": "Sensitivity",
+   "parent": "group/concepts",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Sensitivity (electronics)",
+     "expectTitle": "Sensitivity"
+    }
+   ]
+  },
+  {
+   "id": "concept/phase-noise",
+   "kind": "concept",
+   "name": "Phase noise",
+   "parent": "group/concepts",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Phase noise",
+     "expectTitle": "Phase noise"
+    }
+   ]
+  },
+  {
+   "id": "concept/ip3",
+   "kind": "concept",
+   "name": "Linearity (IP3)",
+   "parent": "group/concepts",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Third-order intercept point",
+     "expectTitle": "Third-order intercept point"
+    }
+   ]
+  },
+  {
+   "id": "concept/link-budget",
+   "kind": "concept",
+   "name": "Link budget",
+   "parent": "group/concepts",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Link budget",
+     "expectTitle": "Link budget"
     }
    ]
   }

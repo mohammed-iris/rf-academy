@@ -20,3 +20,11 @@ export function loop(frame: (dt: number) => void): () => void {
   id = requestAnimationFrame(step);
   return () => { on = false; cancelAnimationFrame(id); };
 }
+
+/** Resolve theme variables (which use light-dark()) to real colours a canvas can use. */
+export function themeColours(host: Element, names: string[]): Record<string, string> {
+  const probe = document.createElement("span"); probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none"; host.appendChild(probe);
+  const out: Record<string, string> = {};
+  for (const n of names) { probe.style.color = `var(--${n})`; out[n] = getComputedStyle(probe).color; }
+  probe.remove(); return out;
+}
