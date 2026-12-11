@@ -1,0 +1,62 @@
+{
+ "id": "band/vhf",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Very high frequency",
+   "text": "Very high frequency (VHF) is the ITU designation for the range of radio frequency electromagnetic waves from 30 to 300 megahertz (MHz), with corresponding wavelengths of ten meters to one meter. \nFrequencies immediately below VHF are denoted high frequency (HF), and the next higher frequencies are known as ultra high frequency (UHF).",
+   "tagline": "Electromagnetic wave range of 30–300 MHz",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Very high frequency",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Very_high_frequency",
+    "revision": "1388506064",
+    "retrieved": "2026-12-11T05:55:21.073Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  },
+  {
+   "role": "facts",
+   "adapter": "wikidata",
+   "title": "very high frequency",
+   "tagline": "the 30–300 MHz range of the electromagnetic spectrum",
+   "facts": {
+    "P5447": [
+     {
+      "value": 30,
+      "unit": "Q732707"
+     }
+    ],
+    "P5448": [
+     {
+      "value": 300,
+      "unit": "Q732707"
+     }
+    ]
+   },
+   "attribution": {
+    "author": "Wikidata contributors",
+    "title": "very high frequency",
+    "sourceUrl": "https://www.wikidata.org/wiki/Q152466",
+    "revision": "2580818599",
+    "retrieved": "2026-12-11T05:55:21.073Z",
+    "licence": {
+     "spdx": "CC0-1.0",
+     "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+     "attributionRequired": false,
+     "shareAlike": false,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

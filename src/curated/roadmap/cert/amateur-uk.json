@@ -1,0 +1,27 @@
+{
+ "id": "cert/amateur-uk",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Radio Society of Great Britain",
+   "text": "The Radio Society of Great Britain (RSGB) is the United Kingdom's recognised national society for amateur radio operators. The society was founded in 1913 as the London Wireless Club, making it one of the oldest organisations of its kind in the world. Through its work, it represents the interests of the UK's 80,000 licensed radio amateurs in the United Kingdom and certain dependent territories of the United Kingdom at the International Amateur Radio Union, acting as a medium for communication between the licensed operators and the UK government.",
+   "tagline": "British amateur radio organization",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Radio Society of Great Britain",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Radio_Society_of_Great_Britain",
+    "revision": "1381993355",
+    "retrieved": "2026-12-11T05:36:48.205Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

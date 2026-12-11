@@ -1,0 +1,32 @@
+{
+ "id": "book/pozar-microwave",
+ "parts": [
+  {
+   "role": "book",
+   "adapter": "openlibrary",
+   "title": "Microwave engineering",
+   "book": {
+    "authors": [
+     "David M. Pozar"
+    ],
+    "year": 2011,
+    "isbn": "9780470631553",
+    "publisher": "Wiley"
+   },
+   "attribution": {
+    "author": "Open Library contributors",
+    "title": "Microwave engineering",
+    "sourceUrl": "https://openlibrary.org/works/OL16529135W",
+    "retrieved": "2026-12-11T05:36:42.096Z",
+    "licence": {
+     "spdx": "metadata-facts",
+     "url": "https://openlibrary.org/developers/api",
+     "attributionRequired": true,
+     "shareAlike": false,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}
