@@ -12,7 +12,7 @@
     "title": "Very high frequency",
     "sourceUrl": "https://en.wikipedia.org/wiki/Very_high_frequency",
     "revision": "1388506064",
-    "retrieved": "2026-12-11T05:27:39.578Z",
+    "retrieved": "2026-12-11T05:55:21.073Z",
     "licence": {
      "spdx": "CC-BY-SA-4.0",
      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -28,13 +28,26 @@
    "adapter": "wikidata",
    "title": "very high frequency",
    "tagline": "the 30–300 MHz range of the electromagnetic spectrum",
-   "facts": {},
+   "facts": {
+    "P5447": [
+     {
+      "value": 30,
+      "unit": "Q732707"
+     }
+    ],
+    "P5448": [
+     {
+      "value": 300,
+      "unit": "Q732707"
+     }
+    ]
+   },
    "attribution": {
     "author": "Wikidata contributors",
     "title": "very high frequency",
     "sourceUrl": "https://www.wikidata.org/wiki/Q152466",
     "revision": "2580818599",
-    "retrieved": "2026-12-11T05:27:39.578Z",
+    "retrieved": "2026-12-11T05:55:21.073Z",
     "licence": {
      "spdx": "CC0-1.0",
      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
