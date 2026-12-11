@@ -31,4 +31,4 @@ jobs:
           git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -m "Verify reference links"
           git push -u origin "$B"
           { echo "Automated link check. Only links with status ok or redirected are meant to be shown."; echo; echo '```'; cat /tmp/report.txt; echo '```'; } > /tmp/body.md
-          gh pr create --draft --title "Verify reference links" --body-file /tmp/body.md
+          gh pr create --draft --title "Verify reference links" --body-file /tmp/body.md || echo "::warning::Could not open a PR (enable Settings > Actions > General > Allow GitHub Actions to create pull requests). Branch $B has the result."

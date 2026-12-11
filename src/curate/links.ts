@@ -76,7 +76,18 @@ export function extractTitle(html: string): string | undefined {
 
 /** Fetch one URL and classify it. 401/403/429 are "blocked" (the site refuses bots, the page may be fine): they are
  *  reported, never counted as verified. 404/410 are "dead". */
-export async function checkLink(l: RefLink, fetchFn: LinkFetch, userAgent: string, now: string, timeoutMs = 20_000): Promise<LinkCheck> {
+const CHALLENGE = /bot detection|request access|just a moment|attention required|access denied|captcha|are you a robot/i;
+/** Last two host labels (good enough here; no ccTLD list): www.ofcom.org.uk -> org.uk is wrong but only compared with itself. */
+const registrable = (u: string): string => new URL(u).hostname.split(".").slice(-2).join(".");
+
+export async function checkLink(l: RefLink, fetchFn: LinkFetch, userAgent: string, now: string, timeoutMs = 30_000): Promise<LinkCheck> {
+  const first = await checkOnce(l, fetchFn, userAgent, now, timeoutMs);
+  if (first.status !== "error") return first;
+  await new Promise((r) => setTimeout(r, 2000));
+  return checkOnce(l, fetchFn, userAgent, now, timeoutMs);
+}
+
+async function checkOnce(l: RefLink, fetchFn: LinkFetch, userAgent: string, now: string, timeoutMs: number): Promise<LinkCheck> {
   const base = { id: l.id, checked: now };
   try {
     const res = await fetchFn(l.url, {
@@ -89,6 +100,10 @@ export async function checkLink(l: RefLink, fetchFn: LinkFetch, userAgent: strin
     if (!res.ok) return { ...base, status: "error", httpStatus: res.status, message: `HTTP ${res.status}` };
     const body = await res.text().catch(() => "");
     const pageTitle = extractTitle(body);
+    // A bot-challenge page answers 200 but is not the page we want.
+    if (pageTitle && CHALLENGE.test(pageTitle)) return { ...base, status: "blocked", httpStatus: res.status, finalUrl: res.url, pageTitle, message: "bot challenge page" };
+    // Redirected to another site (not just www or a path change): not the page we pointed at.
+    if (res.url && registrable(res.url) !== registrable(l.url)) return { ...base, status: "blocked", httpStatus: res.status, finalUrl: res.url, pageTitle, message: "redirected to a different site" };
     const moved = res.url && new URL(res.url).href.replace(/\/$/, "") !== new URL(l.url).href.replace(/\/$/, "");
     return { ...base, status: moved ? "redirected" : "ok", httpStatus: res.status, finalUrl: res.url || l.url, pageTitle };
   } catch (e) {
