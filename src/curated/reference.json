@@ -4,9 +4,9 @@
   {
    "id": "textbook/steer-rf",
    "section": "textbook",
-   "url": "https://repository.lib.ncsu.edu/server/api/core/bitstreams/a20b497c-5449-44ad-a010-80b1becbe5ec/content",
+   "url": "https://open.umn.edu/opentextbooks/textbooks/fundamentals-of-microwave-and-rf-design",
    "title": "Fundamentals of Microwave and RF Design",
-   "publisher": "NC State University Libraries (Michael Steer)",
+   "publisher": "Open Textbook Library (University of Minnesota)",
    "found": "search",
    "access": "free",
    "atlas": [
@@ -48,18 +48,6 @@
    ]
   },
   {
-   "id": "course/hackaday-antenna-basics",
-   "section": "course",
-   "url": "https://classcentral.com/course/youtube-hackadayu-introduction-to-antenna-basics-class-1-139434",
-   "title": "Introduction to Antenna Basics (Hackaday U)",
-   "publisher": "Class Central",
-   "found": "search",
-   "access": "free",
-   "atlas": [
-    "block/antenna"
-   ]
-  },
-  {
    "id": "video/hackaday-antenna-series",
    "section": "video",
    "url": "https://hackaday.com/2021/07/15/new-video-series-learning-antenna-basics-with-karen-rucker",
@@ -74,9 +62,9 @@
   {
    "id": "video/gammell-rf",
    "section": "video",
-   "url": "https://classcentral.com/classroom/youtube-chris-gammell-gaining-rf-knowledge-an-analog-engineer-dives-into-rf-circuits-139543",
-   "title": "Gaining RF Knowledge: An Analog Engineer Dives into RF Circuits",
-   "publisher": "Class Central",
+   "url": "https://hackaday.com/2019/12/09/hackaday-superconference-an-analog-engineer-dives-into-rf/",
+   "title": "Hackaday Superconference: An Analog Engineer Dives Into RF",
+   "publisher": "Hackaday",
    "found": "search",
    "access": "free",
    "atlas": [
@@ -155,10 +143,10 @@
   {
    "id": "regulation/fcc-table",
    "section": "regulation",
-   "url": "https://www.fcc.gov/engineering-technology/policy-and-rules-division/general/radio-spectrum-allocation",
+   "url": "https://www.fcc.gov/engineering-technology/policy-and-rules-division/radio-spectrum-allocation/general/table-frequency",
    "title": "Radio spectrum allocation",
    "publisher": "FCC (US)",
-   "found": "known",
+   "found": "search",
    "access": "free",
    "atlas": [
     "spectrum"
@@ -167,10 +155,10 @@
   {
    "id": "regulation/ecfr-2-106",
    "section": "regulation",
-   "url": "https://www.ecfr.gov/current/title-47/chapter-I/subchapter-A/part-2/subpart-B/section-2.106",
-   "title": "47 CFR 2.106 Table of Frequency Allocations",
-   "publisher": "eCFR (US)",
-   "found": "known",
+   "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title47-vol1/xml/CFR-2025-title47-vol1-part2.xml",
+   "title": "47 CFR Part 2: Frequency Allocations and Radio Treaty Matters",
+   "publisher": "GovInfo (US)",
+   "found": "search",
    "access": "free",
    "atlas": [
     "spectrum"
@@ -191,10 +179,10 @@
   {
    "id": "regulation/ofcom-table",
    "section": "regulation",
-   "url": "https://www.ofcom.org.uk/spectrum/frequencies/uk-frequency-allocation-table",
+   "url": "https://www.ofcom.org.uk/spectrum/frequencies/uk-fat",
    "title": "UK Frequency Allocation Table",
    "publisher": "Ofcom (UK)",
-   "found": "known",
+   "found": "search",
    "access": "free",
    "atlas": [
     "spectrum"
@@ -215,10 +203,10 @@
   {
    "id": "glossary/electropedia",
    "section": "glossary",
-   "url": "https://www.electropedia.org/",
+   "url": "https://iec.ch/electropedia",
    "title": "Electropedia: International Electrotechnical Vocabulary",
    "publisher": "IEC",
-   "found": "known",
+   "found": "search",
    "access": "free"
   },
   {
@@ -275,10 +263,10 @@
   {
    "id": "site/rsgb",
    "section": "site",
-   "url": "https://rsgb.org/",
-   "title": "RSGB",
+   "url": "https://rsgb.org/main/faq-2/becoming-a-radio-amateur-faq/",
+   "title": "Becoming a radio amateur",
    "publisher": "Radio Society of Great Britain",
-   "found": "known",
+   "found": "search",
    "access": "free",
    "atlas": [
     "use/amateur-2m"
@@ -288,16 +276,15 @@
  "checks": [
   {
    "id": "textbook/steer-rf",
-   "checked": "2026-12-11T07:23:10.190Z",
-   "status": "blocked",
+   "checked": "2026-12-11T07:31:58.687Z",
+   "status": "ok",
    "httpStatus": 200,
-   "finalUrl": "https://repository.lib.ncsu.edu/server/api/core/bitstreams/a20b497c-5449-44ad-a010-80b1becbe5ec/content",
-   "pageTitle": "NC State University Libraries Bot Detection",
-   "message": "bot challenge page"
+   "finalUrl": "https://open.umn.edu/opentextbooks/textbooks/fundamentals-of-microwave-and-rf-design",
+   "pageTitle": "Fundamentals of Microwave and RF Design - Open Textbook Library"
   },
   {
    "id": "textbook/openstax-physics-2",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://openstax.org/details/books/university-physics-volume-2",
@@ -305,7 +292,7 @@
   },
   {
    "id": "textbook/pozar-wiley",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "redirected",
    "httpStatus": 200,
    "finalUrl": "https://www.wiley.com/en-us/shop/general-introductory-electrical-electronics-engineering/microwave-engineering-4th-edition-p-9780470631553",
@@ -313,22 +300,15 @@
   },
   {
    "id": "course/mit-6013",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://ocw.mit.edu/courses/6-013-electromagnetics-and-applications-spring-2009/",
    "pageTitle": "Electromagnetics and Applications | Electrical Engineering and Computer Science | MIT OpenCourseWare"
   },
   {
-   "id": "course/hackaday-antenna-basics",
-   "checked": "2026-12-11T07:23:10.190Z",
-   "status": "blocked",
-   "httpStatus": 403,
-   "message": "HTTP 403"
-  },
-  {
    "id": "video/hackaday-antenna-series",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://hackaday.com/2021/07/15/new-video-series-learning-antenna-basics-with-karen-rucker/",
@@ -336,28 +316,29 @@
   },
   {
    "id": "video/gammell-rf",
-   "checked": "2026-12-11T07:23:10.190Z",
-   "status": "blocked",
-   "httpStatus": 403,
-   "message": "HTTP 403"
+   "checked": "2026-12-11T07:31:58.687Z",
+   "status": "ok",
+   "httpStatus": 200,
+   "finalUrl": "https://hackaday.com/2019/12/09/hackaday-superconference-an-analog-engineer-dives-into-rf/",
+   "pageTitle": "Hackaday Superconference: An Analog Engineer Dives Into RF | Hackaday"
   },
   {
    "id": "video/w2aew-index",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://www.qsl.net/w2aew/youtube/W2AEW_video_index.pdf"
   },
   {
    "id": "video/rftechnik",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://www.youtube.com/@RFtechnik"
   },
   {
    "id": "standard/ieee-802-11",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://www.ieee802.org/11/",
@@ -365,7 +346,7 @@
   },
   {
    "id": "standard/3gpp",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://www.3gpp.org/specifications-technologies",
@@ -373,7 +354,7 @@
   },
   {
    "id": "standard/itu-rr",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://www.itu.int/pub/R-REG-RR",
@@ -381,7 +362,7 @@
   },
   {
    "id": "standard/etsi",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://www.etsi.org/standards/",
@@ -389,23 +370,22 @@
   },
   {
    "id": "regulation/fcc-table",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "blocked",
    "httpStatus": 403,
    "message": "HTTP 403"
   },
   {
    "id": "regulation/ecfr-2-106",
-   "checked": "2026-12-11T07:23:10.190Z",
-   "status": "blocked",
+   "checked": "2026-12-11T07:31:58.687Z",
+   "status": "ok",
    "httpStatus": 200,
-   "finalUrl": "https://unblock.federalregister.gov/",
-   "pageTitle": "Federal Register :: Request Access",
-   "message": "bot challenge page"
+   "finalUrl": "https://www.govinfo.gov/content/pkg/CFR-2025-title47-vol1/xml/CFR-2025-title47-vol1-part2.xml",
+   "pageTitle": "FREQUENCY ALLOCATIONS AND RADIO TREATY MATTERS; GENERAL RULES AND REGULATIONS"
   },
   {
    "id": "regulation/ntia-chart",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://www.ntia.gov/page/united-states-frequency-allocation-chart",
@@ -413,14 +393,14 @@
   },
   {
    "id": "regulation/ofcom-table",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "blocked",
    "httpStatus": 403,
    "message": "HTTP 403"
   },
   {
    "id": "regulation/cept-efis",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://efis.cept.org/",
@@ -428,20 +408,20 @@
   },
   {
    "id": "glossary/electropedia",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "blocked",
    "httpStatus": 403,
    "message": "HTTP 403"
   },
   {
    "id": "vendor/analog-devices-rf",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "error",
    "message": "The operation was aborted due to timeout"
   },
   {
    "id": "vendor/minicircuits",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://www.minicircuits.com/",
@@ -449,14 +429,14 @@
   },
   {
    "id": "vendor/qorvo",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "blocked",
    "httpStatus": 429,
    "message": "HTTP 429"
   },
   {
    "id": "site/arrl",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://www.arrl.org/",
@@ -464,9 +444,11 @@
   },
   {
    "id": "site/rsgb",
-   "checked": "2026-12-11T07:23:10.190Z",
-   "status": "error",
-   "message": "fetch failed"
+   "checked": "2026-12-11T07:31:58.687Z",
+   "status": "ok",
+   "httpStatus": 200,
+   "finalUrl": "https://rsgb.org/main/faq-2/becoming-a-radio-amateur-faq/",
+   "pageTitle": "Becoming a radio amateur - Radio Society of Great Britain - Main Site : Radio Society of Great Britain &#8211; Main Site"
   }
  ]
 }

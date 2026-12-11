@@ -4,9 +4,9 @@
   {
    "id": "textbook/steer-rf",
    "section": "textbook",
-   "url": "https://repository.lib.ncsu.edu/server/api/core/bitstreams/a20b497c-5449-44ad-a010-80b1becbe5ec/content",
+   "url": "https://open.umn.edu/opentextbooks/textbooks/fundamentals-of-microwave-and-rf-design",
    "title": "Fundamentals of Microwave and RF Design",
-   "publisher": "NC State University Libraries (Michael Steer)",
+   "publisher": "Open Textbook Library (University of Minnesota)",
    "found": "search",
    "access": "free",
    "atlas": [
@@ -48,18 +48,6 @@
    ]
   },
   {
-   "id": "course/hackaday-antenna-basics",
-   "section": "course",
-   "url": "https://classcentral.com/course/youtube-hackadayu-introduction-to-antenna-basics-class-1-139434",
-   "title": "Introduction to Antenna Basics (Hackaday U)",
-   "publisher": "Class Central",
-   "found": "search",
-   "access": "free",
-   "atlas": [
-    "block/antenna"
-   ]
-  },
-  {
    "id": "video/hackaday-antenna-series",
    "section": "video",
    "url": "https://hackaday.com/2021/07/15/new-video-series-learning-antenna-basics-with-karen-rucker",
@@ -74,9 +62,9 @@
   {
    "id": "video/gammell-rf",
    "section": "video",
-   "url": "https://classcentral.com/classroom/youtube-chris-gammell-gaining-rf-knowledge-an-analog-engineer-dives-into-rf-circuits-139543",
-   "title": "Gaining RF Knowledge: An Analog Engineer Dives into RF Circuits",
-   "publisher": "Class Central",
+   "url": "https://hackaday.com/2019/12/09/hackaday-superconference-an-analog-engineer-dives-into-rf/",
+   "title": "Hackaday Superconference: An Analog Engineer Dives Into RF",
+   "publisher": "Hackaday",
    "found": "search",
    "access": "free",
    "atlas": [
@@ -155,10 +143,10 @@
   {
    "id": "regulation/fcc-table",
    "section": "regulation",
-   "url": "https://www.fcc.gov/engineering-technology/policy-and-rules-division/general/radio-spectrum-allocation",
+   "url": "https://www.fcc.gov/engineering-technology/policy-and-rules-division/radio-spectrum-allocation/general/table-frequency",
    "title": "Radio spectrum allocation",
    "publisher": "FCC (US)",
-   "found": "known",
+   "found": "search",
    "access": "free",
    "atlas": [
     "spectrum"
@@ -167,10 +155,10 @@
   {
    "id": "regulation/ecfr-2-106",
    "section": "regulation",
-   "url": "https://www.ecfr.gov/current/title-47/chapter-I/subchapter-A/part-2/subpart-B/section-2.106",
-   "title": "47 CFR 2.106 Table of Frequency Allocations",
-   "publisher": "eCFR (US)",
-   "found": "known",
+   "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title47-vol1/xml/CFR-2025-title47-vol1-part2.xml",
+   "title": "47 CFR Part 2: Frequency Allocations and Radio Treaty Matters",
+   "publisher": "GovInfo (US)",
+   "found": "search",
    "access": "free",
    "atlas": [
     "spectrum"
@@ -191,10 +179,10 @@
   {
    "id": "regulation/ofcom-table",
    "section": "regulation",
-   "url": "https://www.ofcom.org.uk/spectrum/frequencies/uk-frequency-allocation-table",
+   "url": "https://www.ofcom.org.uk/spectrum/frequencies/uk-fat",
    "title": "UK Frequency Allocation Table",
    "publisher": "Ofcom (UK)",
-   "found": "known",
+   "found": "search",
    "access": "free",
    "atlas": [
     "spectrum"
@@ -215,10 +203,10 @@
   {
    "id": "glossary/electropedia",
    "section": "glossary",
-   "url": "https://www.electropedia.org/",
+   "url": "https://iec.ch/electropedia",
    "title": "Electropedia: International Electrotechnical Vocabulary",
    "publisher": "IEC",
-   "found": "known",
+   "found": "search",
    "access": "free"
   },
   {
@@ -275,10 +263,10 @@
   {
    "id": "site/rsgb",
    "section": "site",
-   "url": "https://rsgb.org/",
-   "title": "RSGB",
+   "url": "https://rsgb.org/main/faq-2/becoming-a-radio-amateur-faq/",
+   "title": "Becoming a radio amateur",
    "publisher": "Radio Society of Great Britain",
-   "found": "known",
+   "found": "search",
    "access": "free",
    "atlas": [
     "use/amateur-2m"
