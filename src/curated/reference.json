@@ -275,8 +275,16 @@
  ],
  "checks": [
   {
+   "id": "textbook/steer-rf",
+   "checked": "2026-12-11T07:31:58.687Z",
+   "status": "ok",
+   "httpStatus": 200,
+   "finalUrl": "https://open.umn.edu/opentextbooks/textbooks/fundamentals-of-microwave-and-rf-design",
+   "pageTitle": "Fundamentals of Microwave and RF Design - Open Textbook Library"
+  },
+  {
    "id": "textbook/openstax-physics-2",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://openstax.org/details/books/university-physics-volume-2",
@@ -284,7 +292,7 @@
   },
   {
    "id": "textbook/pozar-wiley",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "redirected",
    "httpStatus": 200,
    "finalUrl": "https://www.wiley.com/en-us/shop/general-introductory-electrical-electronics-engineering/microwave-engineering-4th-edition-p-9780470631553",
@@ -292,7 +300,7 @@
   },
   {
    "id": "course/mit-6013",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://ocw.mit.edu/courses/6-013-electromagnetics-and-applications-spring-2009/",
@@ -300,29 +308,37 @@
   },
   {
    "id": "video/hackaday-antenna-series",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://hackaday.com/2021/07/15/new-video-series-learning-antenna-basics-with-karen-rucker/",
    "pageTitle": "New Video Series: Learning Antenna Basics With Karen Rucker | Hackaday"
   },
   {
+   "id": "video/gammell-rf",
+   "checked": "2026-12-11T07:31:58.687Z",
+   "status": "ok",
+   "httpStatus": 200,
+   "finalUrl": "https://hackaday.com/2019/12/09/hackaday-superconference-an-analog-engineer-dives-into-rf/",
+   "pageTitle": "Hackaday Superconference: An Analog Engineer Dives Into RF | Hackaday"
+  },
+  {
    "id": "video/w2aew-index",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://www.qsl.net/w2aew/youtube/W2AEW_video_index.pdf"
   },
   {
    "id": "video/rftechnik",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://www.youtube.com/@RFtechnik"
   },
   {
    "id": "standard/ieee-802-11",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://www.ieee802.org/11/",
@@ -330,7 +346,7 @@
   },
   {
    "id": "standard/3gpp",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://www.3gpp.org/specifications-technologies",
@@ -338,7 +354,7 @@
   },
   {
    "id": "standard/itu-rr",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://www.itu.int/pub/R-REG-RR",
@@ -346,37 +362,66 @@
   },
   {
    "id": "standard/etsi",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://www.etsi.org/standards/",
    "pageTitle": "Search & Download ETSI Standards (EN, TS, TR) - ETSI"
   },
   {
+   "id": "regulation/fcc-table",
+   "checked": "2026-12-11T07:31:58.687Z",
+   "status": "blocked",
+   "httpStatus": 403,
+   "message": "HTTP 403"
+  },
+  {
+   "id": "regulation/ecfr-2-106",
+   "checked": "2026-12-11T07:31:58.687Z",
+   "status": "ok",
+   "httpStatus": 200,
+   "finalUrl": "https://www.govinfo.gov/content/pkg/CFR-2025-title47-vol1/xml/CFR-2025-title47-vol1-part2.xml",
+   "pageTitle": "FREQUENCY ALLOCATIONS AND RADIO TREATY MATTERS; GENERAL RULES AND REGULATIONS"
+  },
+  {
    "id": "regulation/ntia-chart",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://www.ntia.gov/page/united-states-frequency-allocation-chart",
    "pageTitle": "United States Frequency Allocation Chart | National Telecommunications and Information Administration"
   },
   {
+   "id": "regulation/ofcom-table",
+   "checked": "2026-12-11T07:31:58.687Z",
+   "status": "blocked",
+   "httpStatus": 403,
+   "message": "HTTP 403"
+  },
+  {
    "id": "regulation/cept-efis",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://efis.cept.org/",
    "pageTitle": "ECO Frequency Information System"
   },
   {
+   "id": "glossary/electropedia",
+   "checked": "2026-12-11T07:31:58.687Z",
+   "status": "blocked",
+   "httpStatus": 403,
+   "message": "HTTP 403"
+  },
+  {
    "id": "vendor/analog-devices-rf",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "error",
    "message": "The operation was aborted due to timeout"
   },
   {
    "id": "vendor/minicircuits",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://www.minicircuits.com/",
@@ -384,18 +429,26 @@
   },
   {
    "id": "vendor/qorvo",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "blocked",
    "httpStatus": 429,
    "message": "HTTP 429"
   },
   {
    "id": "site/arrl",
-   "checked": "2026-12-11T07:23:10.190Z",
+   "checked": "2026-12-11T07:31:58.687Z",
    "status": "ok",
    "httpStatus": 200,
    "finalUrl": "https://www.arrl.org/",
    "pageTitle": "ARRL - Home"
+  },
+  {
+   "id": "site/rsgb",
+   "checked": "2026-12-11T07:31:58.687Z",
+   "status": "ok",
+   "httpStatus": 200,
+   "finalUrl": "https://rsgb.org/main/faq-2/becoming-a-radio-amateur-faq/",
+   "pageTitle": "Becoming a radio amateur - Radio Society of Great Britain - Main Site : Radio Society of Great Britain &#8211; Main Site"
   }
  ]
 }
