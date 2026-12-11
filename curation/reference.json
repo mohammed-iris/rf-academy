@@ -1,0 +1,288 @@
+{
+ "version": 1,
+ "links": [
+  {
+   "id": "textbook/steer-rf",
+   "section": "textbook",
+   "url": "https://repository.lib.ncsu.edu/server/api/core/bitstreams/a20b497c-5449-44ad-a010-80b1becbe5ec/content",
+   "title": "Fundamentals of Microwave and RF Design",
+   "publisher": "NC State University Libraries (Michael Steer)",
+   "found": "search",
+   "access": "free",
+   "atlas": [
+    "block/antenna"
+   ]
+  },
+  {
+   "id": "textbook/openstax-physics-2",
+   "section": "textbook",
+   "url": "https://openstax.org/details/books/university-physics-volume-2",
+   "title": "University Physics Volume 2",
+   "publisher": "OpenStax",
+   "found": "known",
+   "access": "free",
+   "atlas": [
+    "spectrum"
+   ]
+  },
+  {
+   "id": "textbook/pozar-wiley",
+   "section": "textbook",
+   "url": "https://www.wiley.com/en-us/Microwave+Engineering%2C+4th+Edition-p-9780470631553",
+   "title": "Microwave Engineering, 4th Edition",
+   "publisher": "Wiley",
+   "found": "known",
+   "access": "paid"
+  },
+  {
+   "id": "course/mit-6013",
+   "section": "course",
+   "url": "https://ocw.mit.edu/courses/6-013-electromagnetics-and-applications-spring-2009/",
+   "title": "Electromagnetics and Applications",
+   "publisher": "MIT OpenCourseWare",
+   "found": "known",
+   "access": "free",
+   "atlas": [
+    "spectrum",
+    "block/antenna"
+   ]
+  },
+  {
+   "id": "course/hackaday-antenna-basics",
+   "section": "course",
+   "url": "https://classcentral.com/course/youtube-hackadayu-introduction-to-antenna-basics-class-1-139434",
+   "title": "Introduction to Antenna Basics (Hackaday U)",
+   "publisher": "Class Central",
+   "found": "search",
+   "access": "free",
+   "atlas": [
+    "block/antenna"
+   ]
+  },
+  {
+   "id": "video/hackaday-antenna-series",
+   "section": "video",
+   "url": "https://hackaday.com/2021/07/15/new-video-series-learning-antenna-basics-with-karen-rucker",
+   "title": "New video series: learning antenna basics with Karen Rucker",
+   "publisher": "Hackaday",
+   "found": "search",
+   "access": "free",
+   "atlas": [
+    "block/antenna"
+   ]
+  },
+  {
+   "id": "video/gammell-rf",
+   "section": "video",
+   "url": "https://classcentral.com/classroom/youtube-chris-gammell-gaining-rf-knowledge-an-analog-engineer-dives-into-rf-circuits-139543",
+   "title": "Gaining RF Knowledge: An Analog Engineer Dives into RF Circuits",
+   "publisher": "Class Central",
+   "found": "search",
+   "access": "free",
+   "atlas": [
+    "block/mixer",
+    "block/lna"
+   ]
+  },
+  {
+   "id": "video/w2aew-index",
+   "section": "video",
+   "url": "https://www.qsl.net/w2aew/youtube/W2AEW_video_index.pdf",
+   "title": "W2AEW video index",
+   "publisher": "qsl.net",
+   "found": "search",
+   "access": "free",
+   "atlas": [
+    "block/mixer"
+   ]
+  },
+  {
+   "id": "video/rftechnik",
+   "section": "video",
+   "url": "https://www.youtube.com/@RFtechnik",
+   "title": "RFtechnik",
+   "publisher": "YouTube",
+   "found": "known",
+   "access": "free"
+  },
+  {
+   "id": "standard/ieee-802-11",
+   "section": "standard",
+   "url": "https://www.ieee802.org/11/",
+   "title": "IEEE 802.11 Working Group",
+   "publisher": "IEEE 802",
+   "found": "known",
+   "access": "free",
+   "atlas": [
+    "use/wifi-24",
+    "use/wifi-5"
+   ]
+  },
+  {
+   "id": "standard/3gpp",
+   "section": "standard",
+   "url": "https://www.3gpp.org/specifications-technologies",
+   "title": "3GPP specifications",
+   "publisher": "3GPP",
+   "found": "known",
+   "access": "free",
+   "atlas": [
+    "use/mobile-cellular",
+    "use/mmwave-5g"
+   ]
+  },
+  {
+   "id": "standard/itu-rr",
+   "section": "standard",
+   "url": "https://www.itu.int/pub/R-REG-RR",
+   "title": "Radio Regulations",
+   "publisher": "ITU",
+   "found": "known",
+   "access": "free",
+   "atlas": [
+    "spectrum"
+   ]
+  },
+  {
+   "id": "standard/etsi",
+   "section": "standard",
+   "url": "https://www.etsi.org/standards",
+   "title": "ETSI standards",
+   "publisher": "ETSI",
+   "found": "known",
+   "access": "free"
+  },
+  {
+   "id": "regulation/fcc-table",
+   "section": "regulation",
+   "url": "https://www.fcc.gov/engineering-technology/policy-and-rules-division/general/radio-spectrum-allocation",
+   "title": "Radio spectrum allocation",
+   "publisher": "FCC (US)",
+   "found": "known",
+   "access": "free",
+   "atlas": [
+    "spectrum"
+   ]
+  },
+  {
+   "id": "regulation/ecfr-2-106",
+   "section": "regulation",
+   "url": "https://www.ecfr.gov/current/title-47/chapter-I/subchapter-A/part-2/subpart-B/section-2.106",
+   "title": "47 CFR 2.106 Table of Frequency Allocations",
+   "publisher": "eCFR (US)",
+   "found": "known",
+   "access": "free",
+   "atlas": [
+    "spectrum"
+   ]
+  },
+  {
+   "id": "regulation/ntia-chart",
+   "section": "regulation",
+   "url": "https://www.ntia.gov/page/united-states-frequency-allocation-chart",
+   "title": "United States Frequency Allocation Chart",
+   "publisher": "NTIA (US)",
+   "found": "known",
+   "access": "free",
+   "atlas": [
+    "spectrum"
+   ]
+  },
+  {
+   "id": "regulation/ofcom-table",
+   "section": "regulation",
+   "url": "https://www.ofcom.org.uk/spectrum/frequencies/uk-frequency-allocation-table",
+   "title": "UK Frequency Allocation Table",
+   "publisher": "Ofcom (UK)",
+   "found": "known",
+   "access": "free",
+   "atlas": [
+    "spectrum"
+   ]
+  },
+  {
+   "id": "regulation/cept-efis",
+   "section": "regulation",
+   "url": "https://efis.cept.org/",
+   "title": "European Frequency Information System",
+   "publisher": "CEPT ECC",
+   "found": "known",
+   "access": "free",
+   "atlas": [
+    "spectrum"
+   ]
+  },
+  {
+   "id": "glossary/electropedia",
+   "section": "glossary",
+   "url": "https://www.electropedia.org/",
+   "title": "Electropedia: International Electrotechnical Vocabulary",
+   "publisher": "IEC",
+   "found": "known",
+   "access": "free"
+  },
+  {
+   "id": "vendor/analog-devices-rf",
+   "section": "vendor",
+   "url": "https://www.analog.com/en/product-category/rf-microwave.html",
+   "title": "RF and microwave products",
+   "publisher": "Analog Devices",
+   "found": "known",
+   "access": "free",
+   "atlas": [
+    "block/lna",
+    "block/mixer",
+    "block/pll"
+   ]
+  },
+  {
+   "id": "vendor/minicircuits",
+   "section": "vendor",
+   "url": "https://www.minicircuits.com/",
+   "title": "Mini-Circuits",
+   "publisher": "Mini-Circuits",
+   "found": "known",
+   "access": "free",
+   "atlas": [
+    "block/mixer",
+    "block/filter"
+   ]
+  },
+  {
+   "id": "vendor/qorvo",
+   "section": "vendor",
+   "url": "https://www.qorvo.com/",
+   "title": "Qorvo",
+   "publisher": "Qorvo",
+   "found": "known",
+   "access": "free",
+   "atlas": [
+    "block/power-amplifier"
+   ]
+  },
+  {
+   "id": "site/arrl",
+   "section": "site",
+   "url": "https://www.arrl.org/",
+   "title": "ARRL",
+   "publisher": "American Radio Relay League",
+   "found": "known",
+   "access": "free",
+   "atlas": [
+    "use/amateur-2m"
+   ]
+  },
+  {
+   "id": "site/rsgb",
+   "section": "site",
+   "url": "https://rsgb.org/",
+   "title": "RSGB",
+   "publisher": "Radio Society of Great Britain",
+   "found": "known",
+   "access": "free",
+   "atlas": [
+    "use/amateur-2m"
+   ]
+  }
+ ]
+}
