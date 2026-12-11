@@ -7,7 +7,7 @@ import type { AtlasTree, Fetch, Roadmap } from "../src/curate/types.ts";
 
 // SYNTHETIC fixtures: they only have the shape of the real API replies, so the code can be tested offline.
 // Their words are placeholders and are never written to src/curated/.
-const reply = (body: unknown, status = 200): Awaited<ReturnType<Fetch>> => ({ ok: status < 400, status, headers: { get: () => null }, json: async () => body });
+const reply = (body: unknown, status = 200, url?: string): Awaited<ReturnType<Fetch>> => ({ ok: status < 400, status, headers: { get: () => null }, json: async () => body, text: async () => String(body), url });
 const fake = (routes: Record<string, unknown>): Fetch => async (url) => {
   const key = Object.keys(routes).find((k) => url.includes(k));
   return key ? reply(routes[key]) : reply({}, 404);
@@ -55,6 +55,27 @@ describe("curation pipeline", () => {
     const r = await curateBindings("t", [{ adapter: "wikipedia", role: "summary", ref: "T" }], o(f));
     expect(r.record.parts).toHaveLength(1);
     expect(() => licence("All-Rights-Reserved")).toThrow();
+  });
+});
+
+describe("link verification", () => {
+  const page = (title: string) => `<html><head><title>${title}</title><meta property="og:site_name" content="Placeholder Site"></head></html>`;
+  it("records a live page's own title and site, as a pointer only", async () => {
+    const f: Fetch = async (u) => reply(page("Placeholder &amp; Title"), 200, u);
+    const r = await curateBindings("ref/x", [{ adapter: "link", role: "reference", ref: "https://example.org/a/b", group: "standard", expectTitle: "placeholder" }], o(f));
+    expect(r.problems).toEqual([]);
+    expect(r.record.parts[0].title).toBe("Placeholder & Title");
+    expect(r.record.parts[0].link).toMatchObject({ url: "https://example.org/a/b", site: "Placeholder Site", group: "standard" });
+    expect(r.record.parts[0].attribution.licence.spdx).toBe("pointer-only");
+    expect(r.record.parts[0].text).toBeUndefined();
+  });
+  it("rejects dead links, moved-to-homepage links, http links and pages with no title", async () => {
+    const f: Fetch = async (u) => (u.includes("gone") ? reply("", 404) : u.includes("moved") ? reply(page("Home"), 200, "https://example.org/") : reply("<html></html>", 200, u));
+    const bad = (ref: string) => curateBindings("r", [{ adapter: "link", role: "reference", ref }], o(f)).then((r) => r.problems.length);
+    expect(await bad("https://example.org/gone")).toBe(1);
+    expect(await bad("https://example.org/moved")).toBe(1);
+    expect(await bad("http://example.org/a")).toBe(1);
+    expect(await bad("https://example.org/notitle")).toBe(1);
   });
 });
 

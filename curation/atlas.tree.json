@@ -247,6 +247,10 @@
      "type": "needs",
      "to": "component/whip"
     }
+   ],
+   "range": [
+    531000.0,
+    1701000.0
    ]
   },
   {
@@ -260,6 +264,10 @@
      "role": "summary",
      "ref": "Shortwave radio"
     }
+   ],
+   "range": [
+    3000000.0,
+    30000000.0
    ]
   },
   {
@@ -279,6 +287,10 @@
      "type": "needs",
      "to": "component/superhet"
     }
+   ],
+   "range": [
+    87500000.0,
+    108000000.0
    ]
   },
   {
@@ -292,6 +304,10 @@
      "role": "summary",
      "ref": "Airband"
     }
+   ],
+   "range": [
+    118000000.0,
+    137000000.0
    ]
   },
   {
@@ -305,6 +321,10 @@
      "role": "summary",
      "ref": "Marine VHF radio"
     }
+   ],
+   "range": [
+    156000000.0,
+    162025000.0
    ]
   },
   {
@@ -324,6 +344,10 @@
      "type": "needs",
      "to": "component/yagi"
     }
+   ],
+   "range": [
+    144000000.0,
+    148000000.0
    ]
   },
   {
@@ -343,6 +367,10 @@
      "type": "needs",
      "to": "component/direct-conversion"
     }
+   ],
+   "range": [
+    698000000.0,
+    2690000000.0
    ]
   },
   {
@@ -366,6 +394,10 @@
      "type": "needs",
      "to": "component/patch"
     }
+   ],
+   "range": [
+    2400000000.0,
+    2483500000.0
    ]
   },
   {
@@ -379,6 +411,10 @@
      "role": "summary",
      "ref": "Global Positioning System"
     }
+   ],
+   "range": [
+    1559000000.0,
+    1610000000.0
    ]
   },
   {
@@ -398,6 +434,10 @@
      "type": "needs",
      "to": "component/ofdm"
     }
+   ],
+   "range": [
+    5150000000.0,
+    5850000000.0
    ]
   },
   {
@@ -417,6 +457,10 @@
      "type": "needs",
      "to": "component/dish"
     }
+   ],
+   "range": [
+    6000000000.0,
+    38000000000.0
    ]
   },
   {
@@ -444,6 +488,10 @@
      "type": "needs",
      "to": "component/twt"
     }
+   ],
+   "range": [
+    10700000000.0,
+    12750000000.0
    ]
   },
   {
@@ -463,6 +511,10 @@
      "type": "needs",
      "to": "component/lnb"
     }
+   ],
+   "range": [
+    26500000000.0,
+    40000000000.0
    ]
   },
   {
@@ -476,6 +528,10 @@
      "role": "summary",
      "ref": "5G"
     }
+   ],
+   "range": [
+    24250000000.0,
+    29500000000.0
    ]
   },
   {
@@ -846,6 +902,155 @@
      "adapter": "wikipedia",
      "role": "summary",
      "ref": "Orthogonal frequency-division multiplexing"
+    }
+   ]
+  },
+  {
+   "id": "use/cb-radio",
+   "kind": "use",
+   "name": "Citizens band",
+   "parent": "band/hf",
+   "range": [
+    26965000.0,
+    27405000.0
+   ],
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Citizens band radio"
+    }
+   ],
+   "edges": [
+    {
+     "type": "needs",
+     "to": "component/whip"
+    }
+   ]
+  },
+  {
+   "id": "use/nfc",
+   "kind": "use",
+   "name": "NFC and RFID (HF)",
+   "parent": "band/hf",
+   "range": [
+    13553000.0,
+    13567000.0
+   ],
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Near-field communication"
+    }
+   ]
+  },
+  {
+   "id": "use/dab",
+   "kind": "use",
+   "name": "Digital radio (DAB)",
+   "parent": "band/vhf",
+   "range": [
+    174000000.0,
+    240000000.0
+   ],
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Digital Audio Broadcasting"
+    }
+   ]
+  },
+  {
+   "id": "use/tv-uhf",
+   "kind": "use",
+   "name": "Terrestrial TV",
+   "parent": "band/uhf",
+   "range": [
+    470000000.0,
+    694000000.0
+   ],
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Digital terrestrial television"
+    }
+   ],
+   "edges": [
+    {
+     "type": "needs",
+     "to": "component/yagi"
+    }
+   ]
+  },
+  {
+   "id": "use/bluetooth",
+   "kind": "use",
+   "name": "Bluetooth",
+   "parent": "band/uhf",
+   "range": [
+    2400000000.0,
+    2483500000.0
+   ],
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Bluetooth"
+    }
+   ],
+   "edges": [
+    {
+     "type": "needs",
+     "to": "component/patch"
+    }
+   ]
+  },
+  {
+   "id": "use/lora",
+   "kind": "use",
+   "name": "LoRa and ISM 868",
+   "parent": "band/uhf",
+   "range": [
+    863000000.0,
+    870000000.0
+   ],
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "LoRa"
+    }
+   ],
+   "edges": [
+    {
+     "type": "needs",
+     "to": "component/whip"
+    }
+   ]
+  },
+  {
+   "id": "use/radar-x",
+   "kind": "use",
+   "name": "X-band radar",
+   "parent": "band/shf",
+   "range": [
+    8000000000.0,
+    12000000000.0
+   ],
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "X band"
+    }
+   ],
+   "edges": [
+    {
+     "type": "needs",
+     "to": "component/dish"
     }
    ]
   }

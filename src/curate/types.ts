@@ -6,21 +6,25 @@ export type Fetch = (url: string, init?: { headers?: Record<string, string> }) =
   status: number;
   headers: { get(name: string): string | null };
   json(): Promise<unknown>;
+  text(): Promise<string>;
+  url?: string;
 }>;
 
-export type AdapterName = "wikipedia" | "wikidata" | "openlibrary";
+export type AdapterName = "wikipedia" | "wikidata" | "openlibrary" | "link";
 
 /** One binding: "this tree node takes this part from that source". Written by hand in the tree. */
 export interface Binding {
   adapter: AdapterName;
   /** What the part is for on the page. */
-  role: "summary" | "facts" | "book";
+  role: "summary" | "facts" | "book" | "reference";
   /** wikipedia: article title. wikidata: "via:wikipedia" (QID taken from the article) or a QID. openlibrary: ISBN. */
   ref: string;
   /** Sanity check: the fetched title must contain this (case-insensitive). Catches wrong pages and renamed pages. */
   expectTitle?: string;
   /** wikidata: property ids to read as quantities, e.g. ["P2144"]. */
   props?: string[];
+  /** link: which Reference section it belongs to (standard, regulation, video, textbook, glossary, article, tool). */
+  group?: string;
 }
 
 export type AtlasKind = "root" | "band" | "use" | "system" | "block" | "component" | "concept";
@@ -99,6 +103,8 @@ export interface Part {
   /** Short one-line description from the source (e.g. Wikipedia short description). */
   tagline?: string;
   facts?: Record<string, { value: number; unit?: string }[]>;
+  /** link: a verified pointer. Title and site come from the page itself; we reproduce none of its content. */
+  link?: { url: string; finalUrl: string; status: number; site?: string; group?: string };
   book?: { authors: string[]; year?: number; isbn?: string; publisher?: string };
   attribution: Attribution;
 }

@@ -6,6 +6,8 @@ export const LICENCES: Record<string, LicenceInfo> = {
   "CC-BY-4.0": { spdx: "CC-BY-4.0", url: "https://creativecommons.org/licenses/by/4.0/", attributionRequired: true, shareAlike: false, nonCommercial: false },
   "CC-BY-SA-4.0": { spdx: "CC-BY-SA-4.0", url: "https://creativecommons.org/licenses/by-sa/4.0/", attributionRequired: true, shareAlike: true, nonCommercial: false },
   "CC-BY-NC-SA-4.0": { spdx: "CC-BY-NC-SA-4.0", url: "https://creativecommons.org/licenses/by-nc-sa/4.0/", attributionRequired: true, shareAlike: true, nonCommercial: true },
+  /** A link to a public page: we keep only its URL, title and site name, and reproduce none of its content. Not an open licence; the page keeps its own terms. */
+  "pointer-only": { spdx: "pointer-only", url: "", attributionRequired: true, shareAlike: false, nonCommercial: false },
   /** Facts about a work (title, author, year, ISBN). Not copyrightable as such; recorded so every part has a licence field. */
   "metadata-facts": { spdx: "metadata-facts", url: "https://openlibrary.org/developers/api", attributionRequired: true, shareAlike: false, nonCommercial: false },
 };
