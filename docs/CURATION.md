@@ -89,4 +89,4 @@ Six stages (the existing RFtechnik-style skeleton) of topics; each topic lists i
 2. Accept CC BY-SA text in the app (Credits page, text kept under its licence)? And MIT OCW's non-commercial terms?
 3. Text depth: lead paragraph only (now), or also named article sections (richer, more licence bookkeeping)?
 4. Contact string for the Wikimedia User-Agent: repo URL, an email, or none (risk of throttling).
-5. Next step: approve a mock-up of the Atlas explorer (spectrum, use, radio-blocks view) before any app code.
+5. Mock-up of the Atlas explorer: `docs/mockups/atlas-explorer.html` (spectrum ruler, uses, 3D radio-blocks view). Approve or redirect it before any app code.
