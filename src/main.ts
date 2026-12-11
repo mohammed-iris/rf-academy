@@ -8,6 +8,8 @@ import { antennaPage } from "./antennaPage";
 import { benchView } from "./views/bench";
 import { chapterView, chapters, homeView, storyIndex } from "./views/story";
 import { atlasMapView } from "./views/atlasmap";
+import { ATLAS_TABS, atlasView } from "./views/atlas";
+import { bands as atlasBands, toHash, uses as atlasUses } from "./atlas/data";
 import { roadmapView, SHELVES } from "./views/roadmap";
 import { entryView } from "./views/entry";
 import { lessonView } from "./views/lesson";
@@ -27,10 +29,11 @@ const TABS: { id: Section; label: string; href: string }[] = [
 const link = (href: string, text: string, extra = "") => `<a href="${esc(href)}" ${extra}>${text}</a>`;
 const SIDE: Record<Section, () => string> = {
   story: () => `<h3>Story</h3><div class="nav">${link("#story", "All chapters")}${chapters().map((e) => link(`#story/${e.meta.chapter}`, `${e.meta.chapter}. ${esc(e.title)}`)).join("")}</div>`,
-  atlas: () => `<h3>Atlas</h3><div class="nav">${link("#atlas", "Map")}${link("#spectrum", "Spectrum")}</div>
-    <h3>Bands</h3><div class="nav">${BANDS.map((b) => link(`#band-${b.name.toLowerCase()}`, `<span class="sw" style="background:${b.colour}"></span>${b.name}`)).join("")}</div>
+  atlas: () => `<h3>Atlas</h3><div class="nav">${ATLAS_TABS.map(([id, label]) => link(`#atlas/${id}`, label)).join("")}</div>
+    <h3>Bands and services</h3><div class="nav">${atlasBands.map((b) => link(`#atlas/spectrum/${toHash(b.id)}`, esc(b.name)) + atlasUses.filter((u) => u.parent === b.id).map((u) => link(`#atlas/spectrum/${toHash(u.id)}`, esc(u.name), 'class="sub"')).join("")).join("")}</div>
+    <h3>Earlier pages</h3><div class="nav">${link("#atlas/map", "Map")}${link("#spectrum", "Spectrum (classic)")}${link("#antennas", "Antenna lessons")}</div>
     ${[...groups].map(([k, list]) => `<h3>${esc(LEVEL[k] ?? k)}</h3><div class="nav">${list.map((e) => link(`#${e.id}`, esc(e.title))).join("")}</div>`).join("")}
-    <h3>Lessons</h3><div class="nav">${Object.entries(LESSONS).map(([k, l]) => link(`#${k}`, esc(l.title))).join("")}${link("#antennas", "Antennas")}</div>`,
+    <h3>Lessons</h3><div class="nav">${Object.entries(LESSONS).map(([k, l]) => link(`#${k}`, esc(l.title))).join("")}</div>`,
   roadmap: () => `<h3>Roadmap</h3><div class="nav">${link("#roadmap", "Overview")}${SHELVES.map((x) => link(`#roadmap/${x.id}`, esc(x.title))).join("")}</div>`,
   lab: () => `<h3>Radio Lab</h3><div class="nav">${link("#lab", "Transmit chain")}${link("#lab/tour", "2-minute tour")}</div>
     <h3>Ideas</h3><div class="nav"><span class="na">Antenna length</span><span class="na">Link budget</span><span class="na">Switch-on transient</span></div>`,
@@ -70,8 +73,12 @@ function route() {
     crumb.innerHTML = n ? `<a href="#story">Story</a> › <b>Chapter ${n}</b>` : "";
     app.classList.add("no-insp"); insp.replaceChildren();
     cleanup = n ? chapterView(main, n) : storyIndex(main);
-  } else if (h === "atlas") {
-    crumb.innerHTML = ""; app.classList.add("no-insp"); insp.replaceChildren(); cleanup = atlasMapView(main);
+  } else if (h === "atlas/map") {
+    crumb.innerHTML = `${atlasCrumb} › <b>Map</b>`; app.classList.add("no-insp"); insp.replaceChildren(); cleanup = atlasMapView(main);
+  } else if (h === "atlas" || h.startsWith("atlas/")) {
+    const [, t, sel] = h.split("/"), tab = ATLAS_TABS.find(([id]) => id === t)?.[0] ?? "spectrum";
+    crumb.innerHTML = `${atlasCrumb} › <b>${ATLAS_TABS.find(([id]) => id === tab)![1]}</b>`;
+    cleanup = atlasView(main, insp, tab, sel);
   } else if (h === "roadmap" || h.startsWith("roadmap/")) {
     sec = "roadmap"; crumb.innerHTML = ""; app.classList.add("no-insp"); insp.replaceChildren(); cleanup = roadmapView(main, h.split("/")[1]);
   } else if (h === "lab" || h.startsWith("lab/")) {

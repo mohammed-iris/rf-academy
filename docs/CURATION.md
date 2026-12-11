@@ -133,3 +133,13 @@ sub-components, products), **Concepts** (what it is, how it affects, fixes, prac
 regulations, articles, tools). Where a tab has no source bound yet it says so; it never shows text we wrote.
 Minimal animations are computed from our maths (wavelength strip, dipole pattern, VSWR standing wave) and stay still
 under reduced motion. Compare is a side-by-side table, not a tool.
+
+## The Atlas in the app (`#atlas/<tab>/<node>`)
+
+Built from the mock-up: `src/views/atlas.ts` (six tabs), `src/views/atlas-ruler.ts` (zoomable log ruler on a canvas),
+`src/views/atlas-anim.ts` (three small animations), `src/atlas/data.ts` (joins `curation/atlas.tree.json` to the fetched
+records in `src/curated/atlas/` and to the checked links), `src/atlas/spectrum-math.ts` and `src/atlas/waves.ts` (pure
+maths, tested in `tests/atlas-math.test.ts`). Node ids use `.` in the hash (`#atlas/spectrum/use.fm-broadcast`).
+Every node shows one of three states: sourced text with its credit line, "not fetched yet" (bound to a source but the
+curate workflow has not run for it), or "no source bound yet". The old map is at `#atlas/map`.
+Reference shows a link as a link only when its check passed; others are listed without a link and say why.

@@ -27,7 +27,9 @@ export interface Binding {
   group?: string;
 }
 
-export type AtlasKind = "root" | "band" | "use" | "system" | "block" | "component" | "concept";
+export type AtlasKind = "root" | "band" | "use" | "system" | "block" | "component" | "concept" | "hardware" | "group";
+export type UseFamily = "broadcast" | "data" | "nav" | "sat" | "link" | "hobby";
+export type BlockType = "source" | "modulator" | "mixer" | "amplifier" | "filter" | "antenna" | "converter";
 
 export interface AtlasNode {
   id: string;
@@ -37,6 +39,9 @@ export interface AtlasNode {
   parent: string | null;
   /** Position on the spectrum axis, Hz. Structure, not content (ITU band limits are definitions). */
   range?: [number, number];
+  /** use: service family, colours the ruler. block: kind of circuit block, colours the diagram. */
+  family?: UseFamily;
+  type?: BlockType;
   bindings: Binding[];
   /** Typed edges that are not parent/child: "needs" (use -> block), "variant-of", "see-also". */
   edges?: { type: "needs" | "variant-of" | "see-also"; to: string }[];

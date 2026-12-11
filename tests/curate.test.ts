@@ -87,7 +87,7 @@ describe("seed trees", () => {
     expect(validateRoadmap(rm, new Set(tree.nodes.map((n) => n.id)))).toEqual([]);
   });
   it("hold no prose of ours: every node carries only a name and source bindings", () => {
-    for (const n of tree.nodes) expect(Object.keys(n).every((k) => ["id", "kind", "name", "parent", "range", "bindings", "edges"].includes(k))).toBe(true);
+    for (const n of tree.nodes) expect(Object.keys(n).every((k) => ["id", "kind", "name", "parent", "range", "family", "type", "bindings", "edges"].includes(k))).toBe(true);
   });
   it("lay the ITU bands end to end", () => {
     const b = tree.nodes.filter((n) => n.kind === "band").map((n) => n.range!);
