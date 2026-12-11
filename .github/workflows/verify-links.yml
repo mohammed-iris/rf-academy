@@ -1,0 +1,34 @@
+# Checks every URL in curation/reference.json from GitHub's runners (open internet) and opens a draft PR with the
+# result in src/curated/reference.json. Links that fail are listed in the PR body. See docs/CURATION.md.
+name: verify-links
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 1 * *"
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - name: Check links
+        env:
+          CURATE_CONTACT: ${{ github.server_url }}/${{ github.repository }}
+        run: node scripts/verify-links.ts --write | tee /tmp/report.txt || true
+      - name: Open PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet -- src/curated/reference.json && { echo "No changes"; exit 0; }
+          B="verify-links/$(date +%Y%m%d%H%M)"
+          git switch -c "$B"
+          git add src/curated/reference.json
+          git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -m "Verify reference links"
+          git push -u origin "$B"
+          { echo "Automated link check. Only links with status ok or redirected are meant to be shown."; echo; echo '```'; cat /tmp/report.txt; echo '```'; } > /tmp/body.md
+          gh pr create --draft --title "Verify reference links" --body-file /tmp/body.md

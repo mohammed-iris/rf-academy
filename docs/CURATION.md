@@ -110,6 +110,20 @@ Six stages (the existing RFtechnik-style skeleton) of topics; each topic lists i
 4. Contact string for the Wikimedia User-Agent: repo URL, an email, or none (risk of throttling).
 5. Mock-up of the Atlas explorer: `docs/mockups/atlas-explorer.html` (spectrum ruler, uses, 3D radio-blocks view). Approve or redirect it before any app code.
 
+## Reference links (link-only sources)
+
+The Reference sub-tab holds pointers, not copied text: `curation/reference.json` lists `links` with a section
+(`textbook`, `course`, `video`, `standard`, `regulation`, `glossary`, `vendor`, `site`), URL, title, publisher, the
+Atlas nodes it explains, and `found` (`search` = came from a web search result, `known` = a well-known official page
+listed by the curator). Neither value means the link is right.
+
+Only a check makes it so. `node scripts/verify-links.ts --write` (or the `verify-links` workflow, which runs on
+GitHub's runners and opens a draft PR) fetches each URL one at a time and stores in `src/curated/reference.json` the
+HTTP status, final URL, the page's own `<title>` and the date. Status `ok` or `redirected` = verified; `blocked`
+(401/403/429, the site refuses bots), `dead` (404/410) and `error` are reported and must not be shown as verified.
+The UI shows a link only when `isVerified(check)` (`src/curate/links.ts`). This build container cannot reach most of
+these hosts, so the committed snapshot starts with `checks: []` until the workflow has run.
+
 ## Atlas tabs (Iris, 11 Dec; mock-up `docs/mockups/atlas-explorer.html`)
 
 **Spectrum** (bands, services; page tabs Overview, Services, Examples, Vendors, Modulation, Challenges, Compare, Sources),
