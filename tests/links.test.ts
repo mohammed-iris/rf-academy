@@ -20,6 +20,12 @@ describe("reference links", () => {
     const boom: LinkFetch = async () => { throw new Error("ENOTFOUND"); };
     expect((await checkLink(link, boom, "ua", t)).status).toBe("error");
   });
+  it("does not trust challenge pages or cross-site redirects", async () => {
+    const t = "2026-01-01T00:00:00Z";
+    expect((await checkLink(link, reply(200, link.url, "<title>Bot Detection</title>"), "ua", t)).status).toBe("blocked");
+    expect((await checkLink(link, reply(200, "https://unblock.other.gov/", "<title>x</title>"), "ua", t)).status).toBe("blocked");
+    expect((await checkLink(link, reply(200, "https://www.example.org/a", "<title>x</title>"), "ua", t)).status).toBe("redirected");
+  });
   it("counts only ok and redirected as verified", () => {
     expect(isVerified({ id: "x", status: "blocked", checked: "" })).toBe(false);
     expect(isVerified({ id: "x", status: "ok", checked: "" })).toBe(true);
