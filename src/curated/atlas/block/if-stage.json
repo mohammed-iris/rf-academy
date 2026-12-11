@@ -1,0 +1,27 @@
+{
+ "id": "block/if-stage",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Intermediate frequency",
+   "text": "In communications and electronic engineering, an intermediate frequency (IF) is a frequency to which a carrier wave is shifted as an intermediate step in transmission or reception. The intermediate frequency is created by mixing the carrier signal with a local oscillator signal in a process called heterodyning, resulting in a signal at the difference or beat frequency. Intermediate frequencies are used in superheterodyne radio receivers, in which an incoming signal is shifted to an IF for amplification before final detection is done.",
+   "tagline": "Frequency to which a carrier wave is shifted during transmission or reception",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Intermediate frequency",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Intermediate_frequency",
+    "revision": "1386712037",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

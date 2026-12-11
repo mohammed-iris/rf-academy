@@ -1,0 +1,27 @@
+{
+ "id": "use/microwave-p2p",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Microwave transmission",
+   "text": "Microwave transmission is the transmission of information by electromagnetic waves with wavelengths in the microwave frequency range of 300 MHz to 300 GHz of the electromagnetic spectrum. Microwave signals are normally limited to the line of sight, so long-distance transmission using these signals requires a series of repeaters forming a microwave relay network. It is possible to use microwave signals in over-the-horizon communications using tropospheric scatter, but such systems are expensive and generally used only in specialist roles.",
+   "tagline": "Transmission of information via microwaves",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Microwave transmission",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Microwave_transmission",
+    "revision": "1353695643",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

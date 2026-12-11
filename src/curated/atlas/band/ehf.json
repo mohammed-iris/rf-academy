@@ -1,0 +1,62 @@
+{
+ "id": "band/ehf",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Extremely high frequency",
+   "text": "Extremely high frequency (EHF) is the electromagnetic band from 30 to 300 gigahertz (GHz), as designated by the International Telecommunication Union (ITU) designation. It is in the microwave part of the radio spectrum, between the super high frequency band and the terahertz band. Radio waves in this band have wavelengths from ten to one millimeter, so it is also called the millimeter band and radiation in this band is called millimeter waves. \nSome define mmWaves as starting at 24 GHz, thus covering the entire FR2 band, among others.",
+   "tagline": "30–300 GHz range of the electromagnetic spectrum",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Extremely high frequency",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Extremely_high_frequency",
+    "revision": "1385992358",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  },
+  {
+   "role": "facts",
+   "adapter": "wikidata",
+   "title": "extremely high frequency",
+   "tagline": "the 30–300 GHz range of the electromagnetic spectrum",
+   "facts": {
+    "P5447": [
+     {
+      "value": 30,
+      "unit": "Q3276763"
+     }
+    ],
+    "P5448": [
+     {
+      "value": 300,
+      "unit": "Q3276763"
+     }
+    ]
+   },
+   "attribution": {
+    "author": "Wikidata contributors",
+    "title": "extremely high frequency",
+    "sourceUrl": "https://www.wikidata.org/wiki/Q570342",
+    "revision": "2580046218",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC0-1.0",
+     "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+     "attributionRequired": false,
+     "shareAlike": false,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "id": "block/filter",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Electronic filter",
+   "text": "Electronic filters are a type of signal processing filter in the form of electrical circuits. This article covers those filters consisting of lumped electronic components, as opposed to distributed-element filters. That is, using components and interconnections that, in analysis, can be considered to exist at a single point. These components can be in discrete packages or part of an integrated circuit.",
+   "tagline": "Electronic device",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Electronic filter",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Electronic_filter",
+    "revision": "1367750379",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

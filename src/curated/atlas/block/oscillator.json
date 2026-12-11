@@ -1,0 +1,27 @@
+{
+ "id": "block/oscillator",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Electronic oscillator",
+   "text": "An electronic oscillator is an electronic circuit that produces a periodic, oscillating or alternating current (AC) signal, usually a sine wave, square wave or a triangle wave, powered by a direct current (DC) source. Oscillators are found in many electronic devices, such as radio receivers, television sets, radio and television broadcast transmitters, computers, computer peripherals, cellphones, radar, and many other devices.",
+   "tagline": "Type of electronic circuit",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Electronic oscillator",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Electronic_oscillator",
+    "revision": "1389837157",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

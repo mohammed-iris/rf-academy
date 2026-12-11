@@ -1,0 +1,27 @@
+{
+ "id": "use/wifi-5",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "IEEE 802.11a-1999",
+   "text": "IEEE 802.11a-1999 or 802.11a was an amendment to the IEEE 802.11 wireless local network specifications that defined requirements for an orthogonal frequency-division multiplexing (OFDM) communication system. It was originally designed to support wireless communication in the unlicensed national information infrastructure (U-NII) bands as regulated in the United States by the Code of Federal Regulations, Title 47, Section 15.407.",
+   "tagline": "Wireless networking standard",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "IEEE 802.11a-1999",
+    "sourceUrl": "https://en.wikipedia.org/wiki/IEEE_802.11a-1999",
+    "revision": "1380566980",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

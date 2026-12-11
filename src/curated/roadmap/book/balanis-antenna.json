@@ -4,20 +4,20 @@
   {
    "role": "book",
    "adapter": "openlibrary",
-   "title": "Antenna theory : analysis and design - 4. edición.",
+   "title": "Antenna theory",
    "book": {
     "authors": [
      "Constantine A. Balanis"
     ],
-    "year": 2016,
-    "isbn": "9781118642061",
-    "publisher": "John Wiley"
+    "year": 1982,
+    "isbn": "9780471667827",
+    "publisher": "Wiley-Interscience"
    },
    "attribution": {
     "author": "Open Library contributors",
-    "title": "Antenna theory : analysis and design - 4. edición.",
-    "sourceUrl": "https://openlibrary.org/works/OL17790425W",
-    "retrieved": "2026-12-11T05:36:42.096Z",
+    "title": "Antenna theory",
+    "sourceUrl": "https://openlibrary.org/works/OL11166427W",
+    "retrieved": "2026-12-11T06:52:50.268Z",
     "licence": {
      "spdx": "metadata-facts",
      "url": "https://openlibrary.org/developers/api",

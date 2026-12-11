@@ -1,0 +1,27 @@
+{
+ "id": "use/satellite-ka",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Ka band",
+   "text": "The Ka band is a portion of the microwave part of the electromagnetic spectrum. The designation \"Ka band\" is from Kurz-above, which stems from the German word kurz, meaning \"short\".",
+   "tagline": "Portion of the microwave part of the electromagnetic spectrum (26.5–40 gigahertz)",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Ka band",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Ka_band",
+    "revision": "1385287184",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

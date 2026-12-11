@@ -1,0 +1,27 @@
+{
+ "id": "block/local-oscillator",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Local oscillator",
+   "text": "In electronics, the term local oscillator (LO) refers to an electronic oscillator when used in conjunction with a mixer to change the frequency of a signal. This frequency conversion process, also called heterodyning, produces the sum and difference frequencies from the frequency of the local oscillator and frequency of the input signal to the mixer. Processing a signal at a fixed frequency gives a radio receiver improved performance. In many receivers, the function of local oscillator and mixer is combined in one stage called a \"converter\" - this reduces the space, cost, and power consumption by combining both functions into one active device.",
+   "tagline": "Oscillator used to change Signal frequency in electronics",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Local oscillator",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Local_oscillator",
+    "revision": "1379593526",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

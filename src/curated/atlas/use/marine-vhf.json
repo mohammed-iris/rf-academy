@@ -1,0 +1,27 @@
+{
+ "id": "use/marine-vhf",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Marine VHF radio",
+   "text": "Marine VHF radio is a worldwide system of two-way radio transceivers on ships and watercraft used for bidirectional voice communication from ship-to-ship, ship-to-shore, and in certain circumstances ship-to-aircraft. It uses FM channels in the very high frequency (VHF) radio band in the frequency range between 156 and 174 MHz, designated by the International Telecommunication Union as the VHF maritime mobile band. In some countries additional channels are used, such as the L and F channels for leisure and fishing vessels in the Nordic countries. Transmitter power is limited to 25 watts, giving them a range of about 100 kilometres.",
+   "tagline": "Radios operating in the very high frequency maritime mobile band",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Marine VHF radio",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Marine_VHF_radio",
+    "revision": "1382824840",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+{
+ "id": "band/mf",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Medium frequency",
+   "text": "Medium frequency (MF) is the ITU designation for radio frequencies (RF) in the range of 300 kilohertz (kHz) to 3 megahertz (MHz). Part of this band is the medium wave (MW) AM broadcast band. The MF band is also known as the hectometer band as the wavelengths range from ten to one hectometers. Frequencies immediately below MF are denoted as low frequency (LF), while the first band of higher frequencies is known as high frequency (HF). MF is mostly used for AM radio broadcasting, navigational radio beacons, maritime ship-to-shore communication, and transoceanic air traffic control.",
+   "tagline": "300–3000 kHz range of the electromagnetic spectrum",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Medium frequency",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Medium_frequency",
+    "revision": "1323665391",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  },
+  {
+   "role": "facts",
+   "adapter": "wikidata",
+   "title": "medium frequency",
+   "tagline": "the 300–3000 kHz range of the electromagnetic spectrum",
+   "facts": {
+    "P5447": [
+     {
+      "value": 300,
+      "unit": "Q2143992"
+     }
+    ],
+    "P5448": [
+     {
+      "value": 3000,
+      "unit": "Q2143992"
+     }
+    ]
+   },
+   "attribution": {
+    "author": "Wikidata contributors",
+    "title": "medium frequency",
+    "sourceUrl": "https://www.wikidata.org/wiki/Q1931155",
+    "revision": "2484676091",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC0-1.0",
+     "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+     "attributionRequired": false,
+     "shareAlike": false,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

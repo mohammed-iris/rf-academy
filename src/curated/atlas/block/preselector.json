@@ -1,0 +1,27 @@
+{
+ "id": "block/preselector",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Preselector",
+   "text": "A preselector is a name for an electronic device that connects between a radio antenna and a radio receiver. The preselector is an adjustable band-pass filter that blocks troublesome out-of-tune frequencies from passing through from the antenna into the radio receiver or preamplifier that otherwise would be directly connected to the antenna.",
+   "tagline": "Radio signal filtering device",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Preselector",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Preselector",
+    "revision": "1370882912",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

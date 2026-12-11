@@ -1,0 +1,27 @@
+{
+ "id": "component/superhet",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Superheterodyne receiver",
+   "text": "The superheterodyne receiver, commonly called the superhet, is a radio receiver that uses heterodyning to convert incoming radio-frequency (RF) signals to a fixed intermediate frequency (IF). The signal is then amplified and filtered at that fixed frequency. This arrangement separates tuning from most of the gain and filtering: the RF circuits make an initial, relatively broad selection of the desired station, while the IF stages provide most of the amplification and the selectivity needed to separate it from adjacent stations.",
+   "tagline": "Type of radio receiver",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Superheterodyne receiver",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Superheterodyne_receiver",
+    "revision": "1388806016",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

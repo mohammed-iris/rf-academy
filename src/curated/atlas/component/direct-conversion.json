@@ -1,0 +1,27 @@
+{
+ "id": "component/direct-conversion",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Direct-conversion receiver",
+   "text": "A direct-conversion receiver (DCR), also known as a homodyne, synchrodyne, zero intermediate frequency receiver, is a radio receiver design that demodulates the incoming radio signal using synchronous detection driven by a local oscillator whose frequency is identical to, or very close to the carrier frequency of the intended signal. This contrasts with the standard superheterodyne receiver, which uses an initial conversion to an intermediate frequency (IF).",
+   "tagline": "Type of radio design",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Direct-conversion receiver",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Direct-conversion_receiver",
+    "revision": "1364262336",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

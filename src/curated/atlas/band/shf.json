@@ -1,0 +1,62 @@
+{
+ "id": "band/shf",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Super high frequency",
+   "text": "Super high frequency (SHF) is the ITU designation for radio frequencies (RF) in the range between 3 and 30 gigahertz (GHz). This band of frequencies is also known as the centimetre band or centimetre wave as the wavelengths range from one to ten centimetres. These frequencies fall within the microwave band, so radio waves with these frequencies are called microwaves. The small wavelength of microwaves allows them to be directed in narrow beams by aperture antennas such as parabolic dishes and horn antennas, so they are used for point-to-point communication, data links, and for radar. This frequency range is used for most radar transmitters, wireless LANs, satellite communication, microwave radio relay links, satellite phones, and numerous short range terrestrial data links. They are also used for heating in industrial microwave heating, medical diathermy, microwave hyperthermy to treat cancer, and to cook food in microwave ovens.",
+   "tagline": "Range 3-30 GHz of the electromagnetic spectrum",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Super high frequency",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Super_high_frequency",
+    "revision": "1382158719",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  },
+  {
+   "role": "facts",
+   "adapter": "wikidata",
+   "title": "super high frequency",
+   "tagline": "the 3–30 GHz range of the electromagnetic spectrum",
+   "facts": {
+    "P5447": [
+     {
+      "value": 3,
+      "unit": "Q3276763"
+     }
+    ],
+    "P5448": [
+     {
+      "value": 30,
+      "unit": "Q3276763"
+     }
+    ]
+   },
+   "attribution": {
+    "author": "Wikidata contributors",
+    "title": "super high frequency",
+    "sourceUrl": "https://www.wikidata.org/wiki/Q189899",
+    "revision": "2580046051",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC0-1.0",
+     "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+     "attributionRequired": false,
+     "shareAlike": false,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

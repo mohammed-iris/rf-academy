@@ -1,0 +1,27 @@
+{
+ "id": "component/twt",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Traveling-wave tube",
+   "text": "A traveling-wave tube or traveling-wave tube amplifier is a specialized vacuum tube that is used in electronics to amplify radio frequency (RF) signals in the microwave range. It was invented by Andrei Haeff around 1933 as a graduate student at Caltech, and its present form was invented by Rudolf Kompfner in 1942–43. The TWT belongs to a category of \"linear beam\" tubes, such as the klystron, in which the radio wave is amplified by absorbing power from a beam of electrons as it passes down the tube. Although there are various types of TWT, two major categories are:Helix TWT - in which the radio waves interact with the electron beam while traveling down a wire helix which surrounds the beam. These have wide bandwidth, but output power is limited to a few hundred watts.\nCoupled cavity TWT - in which the radio wave interacts with the beam in a series of cavity resonators through which the beam passes. These function as narrowband power amplifiers.",
+   "tagline": "Microwave signal amplifier",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Traveling-wave tube",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Traveling-wave_tube",
+    "revision": "1352138698",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

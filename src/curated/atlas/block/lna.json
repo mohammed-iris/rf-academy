@@ -1,0 +1,27 @@
+{
+ "id": "block/lna",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Low-noise amplifier",
+   "text": "A low-noise amplifier (LNA) is an electronic component that amplifies a very low-power signal without significantly degrading its signal-to-noise ratio (SNR). Any electronic amplifier will increase the power of both the signal and the noise present at its input, but the amplifier will also introduce some additional noise. LNAs are designed to minimize that additional noise, by choosing special components, operating points, and circuit topologies. Minimizing additional noise must balance with other design goals such as power gain and impedance matching.",
+   "tagline": "Signal amplifier that doesn't significantly degrade the signal-noise ratio",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Low-noise amplifier",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Low-noise_amplifier",
+    "revision": "1369247058",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

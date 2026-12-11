@@ -1,0 +1,27 @@
+{
+ "id": "use/mmwave-5g",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "5G",
+   "text": "5G is the fifth generation of cellular network technology and the successor to 4G. In common commercial use, the term refers primarily to mobile networks based on the 3rd Generation Partnership Project (3GPP) 5G system and its New Radio (NR) air interface, which were first specified in 3GPP Release 15. 5G was developed to meet the International Telecommunication Union's IMT-2020 framework for fifth-generation mobile systems. Large-scale commercial deployments began in 2019, including South Korea's national 5G rollout. 5G networks may be deployed in non-standalone mode, using existing LTE core-network infrastructure, or in standalone mode with a dedicated 5G Core.",
+   "tagline": "Fifth-generation mobile telecommunications standard",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "5G",
+    "sourceUrl": "https://en.wikipedia.org/wiki/5G",
+    "revision": "1388526851",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

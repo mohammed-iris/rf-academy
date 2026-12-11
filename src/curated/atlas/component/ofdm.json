@@ -1,0 +1,27 @@
+{
+ "id": "component/ofdm",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Orthogonal frequency-division multiplexing",
+   "text": "In telecommunications, orthogonal frequency-division multiplexing (OFDM) is a type of digital transmission used in digital modulation for encoding digital (binary) data on multiple carrier frequencies. OFDM has developed into a popular scheme for wideband digital communication, used in applications such as digital television and audio broadcasting, DSL internet access, wireless networks, power line networks, and 4G/5G mobile communications.",
+   "tagline": "Method of encoding digital data on multiple carrier frequencies",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Orthogonal frequency-division multiplexing",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Orthogonal_frequency-division_multiplexing",
+    "revision": "1384002950",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

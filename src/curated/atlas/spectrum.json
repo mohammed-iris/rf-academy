@@ -1,0 +1,27 @@
+{
+ "id": "spectrum",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Radio spectrum",
+   "text": "The radio spectrum is the part of the electromagnetic spectrum with frequencies from 3 Hz to 3,000 GHz (3 THz). Electromagnetic waves in this frequency range, called radio waves, are widely used in modern technology, particularly in telecommunication. To prevent interference between different users, the generation and transmission of radio waves is strictly regulated by national laws, coordinated by an international body, the International Telecommunication Union (ITU).",
+   "tagline": "Electromagnetic spectrum, 3 Hz – 3000 GHz",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Radio spectrum",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Radio_spectrum",
+    "revision": "1385887973",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}
