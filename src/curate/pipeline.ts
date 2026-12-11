@@ -1,3 +1,4 @@
+import { verifyLink } from "./link.ts";
 import { openLibraryBook } from "./openlibrary.ts";
 import { wikidataFacts } from "./wikidata.ts";
 import { wikipediaSummary } from "./wikipedia.ts";
@@ -34,6 +35,8 @@ export async function curateBindings(id: string, bindings: Binding[], o: RunOpti
         const target = b.ref === "via:wikipedia" ? qid : b.ref;
         if (!target) throw new Error("no QID: bind a wikipedia article first, or give a QID");
         part = await wikidataFacts(target, b.props ?? [], o.fetch, o.userAgent, o.now);
+      } else if (b.adapter === "link") {
+        part = await verifyLink(b.ref, b.group, o.fetch, o.userAgent, o.now);
       } else {
         part = await openLibraryBook(b.ref, o.fetch, o.userAgent, o.now);
       }

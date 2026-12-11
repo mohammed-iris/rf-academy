@@ -5,8 +5,16 @@ Status: proposal for Iris's review. Nothing in the app reads this yet (no nav or
 ## The rule
 
 Claude writes **structure** (the tree, the syllabus order, which source answers which node). Every sentence a reader
-sees in Atlas or Roadmap comes **verbatim from an open source**, with its author, licence and revision beside it.
+sees in Atlas or Roadmap comes **verbatim from a source**, with its author, licence and revision beside it.
 No paraphrasing, no "my own words". Story chapters stay scripted and are not part of this.
+
+Sources come in two kinds (Iris, 11 Dec: any credible public source is fine, it does not have to be open):
+
+1. **Open text** (Wikipedia, Wikidata, OpenStax...): shown verbatim, under its licence, with a credit line.
+2. **Public pointers** (manufacturers, standards bodies, regulators, YouTube, publishers, university pages): shown as a
+   card with the page's own title and site name and a link. We reproduce none of the page's content. Every pointer
+   is **link-checked** by the pipeline (`src/curate/link.ts`): https only, answers 2xx, has a title, and does not
+   redirect to the site's front page. A card that fails is flagged in the report and not shown, so URLs point to real pages.
 
 ## What we found out (and what we could not)
 
@@ -62,6 +70,17 @@ No runtime network requests, which keeps the offline rule in CLAUDE.md.
 - Every part keeps its own licence and credit; parts are shown side by side, **never merged** into one text. That keeps CC BY-SA (share-alike) and CC BY-NC-SA (non-commercial) material separate from CC0 data.
 - Each Atlas page shows a credit line under the text (`creditLine()`: author, title, revision, URL, licence, retrieved, "used unchanged") and the site has one generated **Credits** page listing every part.
 - Consequences to accept: the published app is a collection that includes CC BY-SA text, so the Credits page must be reachable and the text stays under its licence. MIT OCW items are non-commercial: fine for a personal notebook, a problem if the site is ever sold or run with ads.
+
+## Reference layer (links, standards, regulations, videos, textbooks, glossary)
+
+One record type, `reference`, with a `group`: `standard`, `regulation`, `video`, `textbook`, `glossary`, `article`,
+`tool`, `product`. A binding of adapter `link` takes a URL and an `expectTitle`; the check above runs on every refresh,
+and the Actions workflow can be scheduled to re-check all links and open a PR listing the dead ones. Products are
+pointers to the maker's page (name, maker, link), never copied specs. Standards (IEEE 802.11, 3GPP, ITU-R) are
+pointers only because the documents are copyrighted. Regulations are pointers to each country's allocation table;
+band plans differ by country, so each band shows "check your country's table".
+
+The app shows these in a **Reference** tab and as short "Further reading" lists under any node that binds them.
 
 ## Atlas: what the explorer shows
 
