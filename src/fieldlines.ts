@@ -106,3 +106,17 @@ export class FieldLines {
     return out;
   }
 }
+
+/** Keep only what is above the ground plane y = 0. Segments are [r0, y0, r1, y1, level] runs of 5; one that crosses
+ *  the plane is cut exactly at y = 0, so a line ends on the ground instead of stopping a grid cell short. */
+export function clipAtGround(seg: ArrayLike<number>): number[] {
+  const out: number[] = [];
+  for (let i = 0; i + 4 < seg.length; i += 5) {
+    let [r0, y0, r1, y1] = [seg[i], seg[i + 1], seg[i + 2], seg[i + 3]];
+    if (y0 < 0 && y1 < 0) continue;
+    if (y0 < 0) { const k = y0 / (y0 - y1); r0 += (r1 - r0) * k; y0 = 0; }
+    else if (y1 < 0) { const k = y1 / (y1 - y0); r1 += (r0 - r1) * k; y1 = 0; }
+    out.push(r0, y0, r1, y1, seg[i + 4]);
+  }
+  return out;
+}

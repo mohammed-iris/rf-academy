@@ -33,8 +33,10 @@ CI runs typecheck, tests and build on every push and PR. `.github/workflows/page
   chapter 1 figure "From one electron to many" (`src/views/chargefig.ts`, steps in that chapter's section).
 - `src/vault.ts`: parses entries (front matter, `## ` sections, `[[wikilinks]]`, backlinks). Pure and tested.
   `src/notebook.ts` loads `notebook/**/*.md` at build time.
-- `src/main.ts`: app shell and hash routes: `#home` (default, Radio home), `#story`, `#story/<n>`, `#spectrum` (Atlas), `#band-vhf`, `#<entry id>`, `#wifi|microwave|satellite`,
-  `#bench` (`#bench/feed` etc.). The bench is `src/views/bench.ts` (its 3D view is the core scene) + `src/bench-draw.ts` (side graphs).
+- `src/main.ts`: app shell (top tabs Story / Atlas / Roadmap / Lab, one sidebar per section, no visible scroll bars) and hash routes: `#home` (default, Radio home), `#story`, `#story/<n>`,
+  `#atlas` (mind map, `src/atlas-tree.ts` + `src/views/atlasmap.ts`), `#spectrum`, `#band-vhf`, `#<entry id>`, `#wifi|microwave|satellite`, `#roadmap`, `#roadmap/<shelf>`
+  (`src/views/roadmap.ts`, frame only), `#lab` (Radio Lab, `#lab/feed` etc.; `#bench` still redirects). The Lab's first experiment, the transmit chain, is `src/views/bench.ts`
+  (its 3D view is the core scene) + `src/bench-draw.ts` (side graphs). Add a section: one entry in `TABS` and `SIDE` in `main.ts`.
 - `src/views/`: spectrum home, entry page, the first-version lessons. `src/animations/`: one module per animation,
   named by an entry's `animation:` front matter.
 - `src/lessons.ts`, `src/draw.ts`: first-version lessons, shown under the shell until they become entries.

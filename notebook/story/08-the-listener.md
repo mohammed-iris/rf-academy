@@ -4,7 +4,7 @@ title: The listener
 level: story
 chapter: 8
 status: draft
-see: "#bench/path"
+see: "#lab/path"
 next: story-9
 links: ["[[Library]]"]
 ---

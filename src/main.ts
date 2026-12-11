@@ -7,72 +7,94 @@ import { esc } from "./views/format";
 import { antennaPage } from "./antennaPage";
 import { benchView } from "./views/bench";
 import { chapterView, chapters, homeView, storyIndex } from "./views/story";
-import { mode, setMode } from "./tour";
+import { atlasMapView } from "./views/atlasmap";
+import { roadmapView, SHELVES } from "./views/roadmap";
 import { entryView } from "./views/entry";
 import { lessonView } from "./views/lesson";
 import { spectrumView } from "./views/spectrum";
 
-const icon = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const app = document.querySelector<HTMLElement>("#app")!;
 const groups = new Map<string, typeof vault.entries>();
 for (const e of vault.entries.filter((x) => x.meta.level !== "story")) { const k = String(e.meta.level ?? "other"); groups.set(k, [...(groups.get(k) ?? []), e]); }
 const LEVEL: Record<string, string> = { band: "Bands", use: "Uses", channel: "Channels", symbol: "Symbols", hardware: "Hardware", concept: "Concepts", other: "Other entries" };
 
+/** Top-level sections. Each owns a sidebar; the sidebar is built per section so that new sections can add their own. */
+type Section = "story" | "atlas" | "roadmap" | "lab";
+const TABS: { id: Section; label: string; href: string }[] = [
+  { id: "story", label: "Story", href: "#story" }, { id: "atlas", label: "Atlas", href: "#atlas" },
+  { id: "roadmap", label: "Roadmap", href: "#roadmap" }, { id: "lab", label: "Lab", href: "#lab" },
+];
+const link = (href: string, text: string, extra = "") => `<a href="${esc(href)}" ${extra}>${text}</a>`;
+const SIDE: Record<Section, () => string> = {
+  story: () => `<h3>Story</h3><div class="nav">${link("#story", "All chapters")}${chapters().map((e) => link(`#story/${e.meta.chapter}`, `${e.meta.chapter}. ${esc(e.title)}`)).join("")}</div>`,
+  atlas: () => `<h3>Atlas</h3><div class="nav">${link("#atlas", "Map")}${link("#spectrum", "Spectrum")}</div>
+    <h3>Bands</h3><div class="nav">${BANDS.map((b) => link(`#band-${b.name.toLowerCase()}`, `<span class="sw" style="background:${b.colour}"></span>${b.name}`)).join("")}</div>
+    ${[...groups].map(([k, list]) => `<h3>${esc(LEVEL[k] ?? k)}</h3><div class="nav">${list.map((e) => link(`#${e.id}`, esc(e.title))).join("")}</div>`).join("")}
+    <h3>Lessons</h3><div class="nav">${Object.entries(LESSONS).map(([k, l]) => link(`#${k}`, esc(l.title))).join("")}${link("#antennas", "Antennas")}</div>`,
+  roadmap: () => `<h3>Roadmap</h3><div class="nav">${link("#roadmap", "Overview")}${SHELVES.map((x) => link(`#roadmap/${x.id}`, esc(x.title))).join("")}</div>`,
+  lab: () => `<h3>Radio Lab</h3><div class="nav">${link("#lab", "Transmit chain")}${link("#lab/tour", "2-minute tour")}</div>
+    <h3>Ideas</h3><div class="nav"><span class="na">Antenna length</span><span class="na">Link budget</span><span class="na">Switch-on transient</span></div>`,
+};
+
+document.documentElement.classList.add("mode-beginner"); // plain names first, technical names beside them
 app.className = "app";
-app.innerHTML = `<header class="top"><button class="tg btn" aria-label="Menu" aria-expanded="false">☰</button><a class="brand" href="#home">Resonant Curiosity <span>· Radio</span></a><span class="crumb"></span>
-  <div class="modesw" role="group" aria-label="Level of detail"><button data-mode="beginner" title="Plain names first, advanced settings folded away">Beginner</button><button data-mode="engineer" title="Every setting and technical name">Engineer</button></div><input type="search" list="entries" placeholder="Search entries" aria-label="Search entries"><datalist id="entries">${vault.entries.map((e) => `<option value="${esc(e.title)}">`).join("")}</datalist></header>
-  <nav class="rail" aria-label="Sections"><a href="#home" title="Radio home" data-r="home">${icon('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>')}</a><a href="#story" title="Story" data-r="story">${icon('<path d="M5 4h10a4 4 0 014 4v12H9a4 4 0 01-4-4zM9 8h6M9 12h6"/>')}</a><a href="#spectrum" title="Atlas: the spectrum" data-r="spectrum">${icon('<path d="M2 12h3l2-7 4 14 3-10 2 3h6"/>')}</a><a href="#bench" title="Transmit Chain Bench" data-r="bench">${icon('<path d="M3 12h4l2-5 3 10 2-5h7M18 6v12"/>')}</a><a href="#wifi" title="Lessons" data-r="lesson">${icon('<path d="M4 6h16M4 12h10M4 18h6"/>')}</a></nav>
-  <aside class="side" aria-label="Navigation"><h3>Explore</h3><div class="nav"><a href="#home">Radio home</a><a href="#story">Story</a><a href="#spectrum">Atlas: spectrum</a><a href="#library">Library</a></div>
-  <h3>Story</h3><div class="nav">${chapters().map((e) => `<a href="#story/${e.meta.chapter}">${e.meta.chapter}. ${esc(e.title)}</a>`).join("")}</div>
-  <h3>Labs</h3><div class="nav"><a href="#bench">Transmit Chain Bench</a></div>
-  <h3>Bands</h3><div class="nav">${BANDS.map((b) => `<a href="#band-${b.name.toLowerCase()}"><span class="sw" style="background:${b.colour}"></span>${b.name}</a>`).join("")}</div>
-  ${[...groups].map(([k, list]) => `<h3>${esc(LEVEL[k] ?? k)}</h3><div class="nav">${list.map((e) => `<a href="#${esc(e.id)}">${esc(e.title)}</a>`).join("")}</div>`).join("")}
-  <h3>Lessons</h3><div class="nav">${Object.entries(LESSONS).map(([k, l]) => `<a href="#${k}">${esc(l.title)}</a>`).join("")}<a href="#antennas">Antennas</a></div></aside>
+app.innerHTML = `<header class="top"><button class="tg btn" aria-label="Show or hide the sidebar" aria-expanded="false">☰</button><a class="brand" href="#home">Resonant Curiosity <span>· Radio</span></a>
+  <nav class="tabs" aria-label="Sections">${TABS.map((t) => `<a href="${t.href}" data-s="${t.id}">${t.label}</a>`).join("")}</nav>
+  <span class="crumb"></span><input type="search" list="entries" placeholder="Search entries" aria-label="Search entries"><datalist id="entries">${vault.entries.map((e) => `<option value="${esc(e.title)}">`).join("")}</datalist></header>
+  <aside class="side" aria-label="Section navigation"></aside>
   <main class="main" tabindex="-1"></main><aside class="insp" aria-label="Inspector"></aside>`;
-const main = app.querySelector<HTMLElement>(".main")!, insp = app.querySelector<HTMLElement>(".insp")!, crumb = app.querySelector<HTMLElement>(".crumb")!;
+const main = app.querySelector<HTMLElement>(".main")!, insp = app.querySelector<HTMLElement>(".insp")!, crumb = app.querySelector<HTMLElement>(".crumb")!, side = app.querySelector<HTMLElement>(".side")!;
 const tg = app.querySelector<HTMLButtonElement>(".tg")!;
-tg.onclick = () => tg.setAttribute("aria-expanded", String(app.classList.toggle("menu")));
-const modeBtns = app.querySelectorAll<HTMLButtonElement>("[data-mode]");
-const showMode = () => modeBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode())));
-modeBtns.forEach((b) => b.addEventListener("click", () => { setMode(b.dataset.mode as "beginner" | "engineer"); showMode(); }));
-setMode(mode()); showMode();
+let sideOff = false, sideFor: Section | "" = "";
+const setSide = (off: boolean) => { sideOff = off; app.classList.toggle("side-off", off); tg.setAttribute("aria-expanded", String(!off)); };
+tg.onclick = () => setSide(!sideOff);
 const search = app.querySelector<HTMLInputElement>("input[type=search]")!;
 search.addEventListener("change", () => { const e = vault.resolve(search.value); if (e) { location.hash = e.id; search.value = ""; } });
 
 let cleanup = () => {};
 function route() {
-  cleanup(); app.classList.remove("menu", "wide", "page-wide");
-  const h = decodeURIComponent(location.hash.slice(1)), entry = vault.byId.get(h);
-  let r = "spectrum";
+  cleanup(); app.classList.remove("fit", "no-insp");
+  let h = decodeURIComponent(location.hash.slice(1));
+  if (h === "bench" || h.startsWith("bench/")) { h = "lab" + h.slice(5); history.replaceState(null, "", `#${h}`); } // the old name for the Lab
+  const entry = vault.byId.get(h), atlasCrumb = `<a href="#atlas">Atlas</a>`;
+  let sec: Section | "" = "atlas", sideDefault = false; // sidebar hidden by default on reading and instrument pages
   if (entry) {
     const range = entry.meta.range as number[] | undefined, band = range && BANDS.find((b) => range[0] >= b.lo && range[0] < b.hi);
-    crumb.innerHTML = `<a href="#spectrum">Spectrum</a> › ${band ? `<a href="#band-${band.name.toLowerCase()}">${band.name}</a> › ` : ""}<b>${esc(entry.title)}</b>`;
-    cleanup = entryView(main, insp, entry); r = "entry";
+    crumb.innerHTML = `${atlasCrumb} › <a href="#spectrum">Spectrum</a> › ${band ? `<a href="#band-${band.name.toLowerCase()}">${band.name}</a> › ` : ""}<b>${esc(entry.title)}</b>`;
+    cleanup = entryView(main, insp, entry);
   } else if (h === "" || h === "home") {
-    crumb.innerHTML = ""; app.classList.add("wide", "page-wide"); insp.replaceChildren();
-    cleanup = homeView(main); r = "home";
+    sec = ""; crumb.innerHTML = ""; app.classList.add("no-insp"); sideDefault = true; insp.replaceChildren();
+    cleanup = homeView(main);
   } else if (h === "story" || h.startsWith("story/")) {
-    const n = Number(h.split("/")[1]);
-    crumb.innerHTML = n ? `<a href="#home">Radio</a> › <a href="#story">Story</a> › <b>Chapter ${n}</b>` : `<a href="#home">Radio</a> › <b>Story</b>`;
-    app.classList.add("wide", "page-wide"); insp.replaceChildren();
-    cleanup = n ? chapterView(main, n) : storyIndex(main); r = "story";
-  } else if (h === "bench" || h.startsWith("bench/")) {
-    crumb.innerHTML = `Labs › <b>Transmit Chain Bench</b>`;
-    app.classList.add("wide"); insp.replaceChildren();
-    cleanup = benchView(main, h.split("/")[1]); r = "bench";
+    const n = Number(h.split("/")[1]); sec = "story"; sideDefault = true;
+    crumb.innerHTML = n ? `<a href="#story">Story</a> › <b>Chapter ${n}</b>` : "";
+    app.classList.add("no-insp"); insp.replaceChildren();
+    cleanup = n ? chapterView(main, n) : storyIndex(main);
+  } else if (h === "atlas") {
+    crumb.innerHTML = ""; app.classList.add("no-insp"); insp.replaceChildren(); cleanup = atlasMapView(main);
+  } else if (h === "roadmap" || h.startsWith("roadmap/")) {
+    sec = "roadmap"; crumb.innerHTML = ""; app.classList.add("no-insp"); insp.replaceChildren(); cleanup = roadmapView(main, h.split("/")[1]);
+  } else if (h === "lab" || h.startsWith("lab/")) {
+    sec = "lab"; sideDefault = true; crumb.innerHTML = `<b>Radio Lab</b> › Transmit chain`;
+    app.classList.add("fit", "no-insp"); insp.replaceChildren(); cleanup = benchView(main, h.split("/")[1]);
   } else if (h in LESSONS) {
-    crumb.innerHTML = `<a href="#spectrum">Spectrum</a> › <b>${esc(LESSONS[h].title)}</b>`;
-    cleanup = lessonView(main, insp, h); r = "lesson";
+    crumb.innerHTML = `${atlasCrumb} › <b>${esc(LESSONS[h].title)}</b>`;
+    cleanup = lessonView(main, insp, h);
   } else if (h === "antennas") {
-    crumb.innerHTML = `<a href="#spectrum">Spectrum</a> › <b>Antennas</b>`;
+    crumb.innerHTML = `${atlasCrumb} › <b>Antennas</b>`; app.classList.add("no-insp"); insp.replaceChildren();
     const page = document.createElement("div"); page.className = "page antennas"; main.replaceChildren(page); antennaPage(page);
-    cleanup = () => {}; r = "lesson";
+    cleanup = () => {};
   } else {
     const band = h.startsWith("band-") ? h.slice(5) : undefined, b = BANDS.find((x) => x.name.toLowerCase() === band);
-    crumb.innerHTML = b ? `<a href="#spectrum">Spectrum</a> › <b>${b.name}</b>` : "<b>Spectrum</b>";
+    crumb.innerHTML = b ? `${atlasCrumb} › <a href="#spectrum">Spectrum</a> › <b>${b.name}</b>` : `${atlasCrumb} › <b>Spectrum</b>`;
     cleanup = spectrumView(main, insp, b ? band : undefined);
   }
-  app.querySelectorAll<HTMLAnchorElement>(".side a, .rail a").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${h}` || (!h && a.getAttribute("href") === "#home") || a.dataset.r === r || (r === "bench" && a.getAttribute("href") === "#bench")));
+  app.classList.toggle("no-side", sec === "");
+  if (sec !== sideFor) { sideFor = sec; side.innerHTML = sec ? SIDE[sec]() : ""; setSide(sideDefault); }
+  else setSide(sideOff);
+  app.querySelectorAll<HTMLAnchorElement>(".tabs a").forEach((a) => { const on = a.dataset.s === sec; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  side.querySelectorAll<HTMLAnchorElement>("a").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${h}` || (h === "story" && a.getAttribute("href") === "#story") || (h === "lab" && a.getAttribute("href") === "#lab")));
+  if (window.matchMedia("(max-width:820px)").matches) setSide(true); // on a phone the sidebar is a drawer: closed after every move
   main.scrollTop = 0;
 }
 addEventListener("hashchange", route);

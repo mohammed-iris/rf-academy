@@ -13,7 +13,7 @@
 // - Cable: matched coax, travelling TEM wave V = cos(ωt − βx), E radial, H around the core, S along the gap.
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { FieldLines } from "../fieldlines";
+import { FieldLines, clipAtGround } from "../fieldlines";
 import { dipolePattern } from "../chain";
 import { eShells } from "./shells";
 
@@ -209,17 +209,20 @@ export function world(host: HTMLElement, opts: { driver?: Driver; cableLen?: num
     hs = cl(camD / 1.4, 0.22, 1.4); // arrowheads keep about the same size on screen however close the camera is
     // E lines and arrowheads
     eLines.visible = eHeads.visible = layers.e && layers.space; shell.visible = layers.eShell && layers.space;
-    const segAll = (layers.e || layers.eShell) && layers.space ? fl.contours(levels) : [];
+    const segRaw = (layers.e || layers.eShell) && layers.space ? fl.contours(levels) : [];
+    // over ground the lines end ON the plane: a segment that crosses y = 0 is cut there (not dropped), so every line
+    // meets the ground at a right angle, as E must at a conductor (the full-dipole midplane has E along the axis)
+    const segAll = ground ? clipAtGround(segRaw) : segRaw;
     if (shell.visible) {
       const seg = segAll;
       const mid = (i: number) => fl.field(Math.round((seg[i * 5] + seg[i * 5 + 2]) / 2 / GRID.step), Math.round(((seg[i * 5 + 1] + seg[i * 5 + 3]) / 2 + GRID.yMax) / GRID.step));
-      shells.update(seg, (i) => !(ground && (seg[i * 5 + 1] < 0 || seg[i * 5 + 3] < 0)) && Math.floor(seg[i * 5 + 4] / 2) % 3 === 0,
+      shells.update(seg, (i) => Math.floor(seg[i * 5 + 4] / 2) % 3 === 0,
         (i) => { const f = mid(i); return Math.sqrt(Math.hypot(f.er, f.ey) / (eRef || 1)); });
     }
     if (layers.e && layers.space) {
       const seg = segAll, ns = seg.length / 5, pos = new Float32Array(ns * 12);
       let o = 0;
-      for (let i = 0; i < ns; i++) { const [r0, y0, r1, y1] = [seg[i * 5], seg[i * 5 + 1], seg[i * 5 + 2], seg[i * 5 + 3]]; if (ground && (y0 < 0 || y1 < 0)) continue; pos.set([r0, y0, 0, r1, y1, 0, -r0, y0, 0, -r1, y1, 0], o); o += 12; }
+      for (let i = 0; i < ns; i++) { const [r0, y0, r1, y1] = [seg[i * 5], seg[i * 5 + 1], seg[i * 5 + 2], seg[i * 5 + 3]]; pos.set([r0, y0, 0, r1, y1, 0, -r0, y0, 0, -r1, y1, 0], o); o += 12; }
       eLines.geometry.setAttribute("position", new THREE.BufferAttribute(pos, 3)); eLines.geometry.setDrawRange(0, o / 3);
       // Arrowheads: a few fixed anchor points, each showing the arrow of the nearest field line. Each one glides to
       // its new place and fades in or out rather than jumping, so about 18 arrows move smoothly with the lines.

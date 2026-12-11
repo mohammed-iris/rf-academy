@@ -235,3 +235,15 @@ travelling at VF·c), and the radiated wave as crest spheres kr − ωt = mπ wh
 doughnut appears by itself. Arrows ride one crest (E along θ, H along φ, travel outward) and a small graph shows E
 along one ray. Used by story chapters 2 to 4 (front matter `animation: dipole3d`, `camera: cable | antenna | space`).
 Limits: the near field is drawn as the far-field spheres (stated on the page); time slowed about 7 billion times.
+
+## Navigation rework (December 2026)
+
+- Top tabs replace the icon rail: **Story**, **Atlas**, **Roadmap**, **Lab**. Each section has its own sidebar (collapsible with the menu
+  button; closed by default on Story and Lab, a drawer on phones with the tabs moved to a bottom bar).
+- No visible scroll bars anywhere (`scrollbar-width:none`); everything still scrolls. The sidebar fades at its edges.
+- The Beginner/Engineer switch is gone. One mode: plain names with the technical name beside them; the rest sits in folded "More settings".
+- "The bench" is now the **Radio Lab** (`#lab`). The transmit chain is its first experiment; the sidebar lists ideas for more.
+- Atlas opens on an interactive mind map (`src/atlas-tree.ts`: pure data, tested). Solid nodes open pages, dashed ones are planned.
+  Curated content will hang on this tree. Roadmap is a frame of four shelves (syllabus, textbooks, certifications, tutorials).
+- Monopole over ground: E lines are now cut exactly at the plane (`clipAtGround`), so every line ends on it at a right angle. By image theory
+  the field above the plane equals that of the full dipole, whose midplane field has no radial component (tested).
