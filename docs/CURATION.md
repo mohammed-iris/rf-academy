@@ -5,8 +5,16 @@ Status: proposal for Iris's review. Nothing in the app reads this yet (no nav or
 ## The rule
 
 Claude writes **structure** (the tree, the syllabus order, which source answers which node). Every sentence a reader
-sees in Atlas or Roadmap comes **verbatim from an open source**, with its author, licence and revision beside it.
+sees in Atlas or Roadmap comes **verbatim from a source**, with its author, licence and revision beside it.
 No paraphrasing, no "my own words". Story chapters stay scripted and are not part of this.
+
+Sources come in two kinds (Iris, 11 Dec: any credible public source is fine, it does not have to be open):
+
+1. **Open text** (Wikipedia, Wikidata, OpenStax...): shown verbatim, under its licence, with a credit line.
+2. **Public pointers** (manufacturers, standards bodies, regulators, YouTube, publishers, university pages): shown as a
+   card with the page's own title and site name and a link. We reproduce none of the page's content. Every pointer
+   is **link-checked** by the pipeline (`src/curate/link.ts`): https only, answers 2xx, has a title, and does not
+   redirect to the site's front page. A card that fails is flagged in the report and not shown, so URLs point to real pages.
 
 ## What we found out (and what we could not)
 
@@ -63,6 +71,17 @@ No runtime network requests, which keeps the offline rule in CLAUDE.md.
 - Each Atlas page shows a credit line under the text (`creditLine()`: author, title, revision, URL, licence, retrieved, "used unchanged") and the site has one generated **Credits** page listing every part.
 - Consequences to accept: the published app is a collection that includes CC BY-SA text, so the Credits page must be reachable and the text stays under its licence. MIT OCW items are non-commercial: fine for a personal notebook, a problem if the site is ever sold or run with ads.
 
+## Reference layer (links, standards, regulations, videos, textbooks, glossary)
+
+One record type, `reference`, with a `group`: `standard`, `regulation`, `video`, `textbook`, `glossary`, `article`,
+`tool`, `product`. A binding of adapter `link` takes a URL and an `expectTitle`; the check above runs on every refresh,
+and the Actions workflow can be scheduled to re-check all links and open a PR listing the dead ones. Products are
+pointers to the maker's page (name, maker, link), never copied specs. Standards (IEEE 802.11, 3GPP, ITU-R) are
+pointers only because the documents are copyrighted. Regulations are pointers to each country's allocation table;
+band plans differ by country, so each band shows "check your country's table".
+
+The app shows these in a **Reference** tab and as short "Further reading" lists under any node that binds them.
+
 ## Atlas: what the explorer shows
 
 Interaction design waits for a mock-up (CLAUDE.md rule), so this is the content plan only.
@@ -79,7 +98,7 @@ Six stages (the existing RFtechnik-style skeleton) of topics; each topic lists i
 
 ## Proof of concept in this PR
 
-- Seed trees: 8 ITU bands, 14 uses, 2 systems, 15 blocks, 12 components, with VHF bound to Wikipedia and its Wikidata item (which Wikidata properties to read is still to choose). Roadmap seed with 8 items.
+- Seed trees: 8 ITU bands, 21 uses, each with a typical frequency range (indicative until the first fetch confirms it), 2 systems, 15 blocks, 12 components, with VHF bound to Wikipedia and its Wikidata item (which Wikidata properties to read is still to choose). Roadmap seed with 8 items.
 - Working adapters (Wikipedia, Wikidata, Open Library), pipeline, licence handling, CLI, workflow, 8 tests (all pass with the existing suite).
 - **Not done**: a real fetch. Run `node scripts/curate.ts atlas --only band/vhf --write` once the hosts are allowed, or run the `curate` workflow from the Actions tab. All Wikipedia titles and the two ISBNs in the seed are unverified until then; `expectTitle` will flag mistakes.
 
@@ -90,3 +109,13 @@ Six stages (the existing RFtechnik-style skeleton) of topics; each topic lists i
 3. Text depth: lead paragraph only (now), or also named article sections (richer, more licence bookkeeping)?
 4. Contact string for the Wikimedia User-Agent: repo URL, an email, or none (risk of throttling).
 5. Mock-up of the Atlas explorer: `docs/mockups/atlas-explorer.html` (spectrum ruler, uses, 3D radio-blocks view). Approve or redirect it before any app code.
+
+## Atlas tabs (Iris, 11 Dec; mock-up `docs/mockups/atlas-explorer.html`)
+
+**Spectrum** (bands, services; page tabs Overview, Services, Examples, Vendors, Modulation, Challenges, Compare, Sources),
+**Antennas** (types, terms, beam patterns, products, trade-offs, used by), **Radio** (chains, circuit variants,
+sub-components, products), **Concepts** (what it is, how it affects, fixes, practical example, ideal vs real),
+**Hardware** (cables, connectors, passive and active parts) and **Reference** (videos, textbooks, glossary, standards,
+regulations, articles, tools). Where a tab has no source bound yet it says so; it never shows text we wrote.
+Minimal animations are computed from our maths (wavelength strip, dipole pattern, VSWR standing wave) and stay still
+under reduced motion. Compare is a side-by-side table, not a tool.
