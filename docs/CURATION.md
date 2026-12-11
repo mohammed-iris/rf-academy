@@ -109,3 +109,13 @@ Six stages (the existing RFtechnik-style skeleton) of topics; each topic lists i
 3. Text depth: lead paragraph only (now), or also named article sections (richer, more licence bookkeeping)?
 4. Contact string for the Wikimedia User-Agent: repo URL, an email, or none (risk of throttling).
 5. Mock-up of the Atlas explorer: `docs/mockups/atlas-explorer.html` (spectrum ruler, uses, 3D radio-blocks view). Approve or redirect it before any app code.
+
+## Atlas tabs (Iris, 11 Dec; mock-up `docs/mockups/atlas-explorer.html`)
+
+**Spectrum** (bands, services; page tabs Overview, Services, Examples, Vendors, Modulation, Challenges, Compare, Sources),
+**Antennas** (types, terms, beam patterns, products, trade-offs, used by), **Radio** (chains, circuit variants,
+sub-components, products), **Concepts** (what it is, how it affects, fixes, practical example, ideal vs real),
+**Hardware** (cables, connectors, passive and active parts) and **Reference** (videos, textbooks, glossary, standards,
+regulations, articles, tools). Where a tab has no source bound yet it says so; it never shows text we wrote.
+Minimal animations are computed from our maths (wavelength strip, dipole pattern, VSWR standing wave) and stay still
+under reduced motion. Compare is a side-by-side table, not a tool.
