@@ -4,7 +4,7 @@ title: The journey
 level: story
 chapter: 7
 status: draft
-see: "#bench/path"
+see: "#lab/path"
 next: story-8
 links: ["[[Library]]"]
 ---

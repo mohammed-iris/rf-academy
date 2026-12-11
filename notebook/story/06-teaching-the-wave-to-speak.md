@@ -4,7 +4,7 @@ title: Teaching the wave to speak
 level: story
 chapter: 6
 status: draft
-see: "#bench/signal"
+see: "#lab/signal"
 next: story-7
 links: ["[[Library]]"]
 ---

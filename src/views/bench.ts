@@ -5,12 +5,12 @@ import { colour } from "../animations/common";
 import { world, steadyDriver, legendStrip, type Lens } from "../core/world";
 import { drawConstellation, drawLine, drawPath, drawPolar, drawSpectrum, drawWave } from "../bench-draw";
 import { el, esc, fmtHz, loop, still } from "./format";
-import { BENCH_TOUR, markSeen, mode, runTour, seen } from "../tour";
+import { BENCH_TOUR, markSeen, runTour, seen } from "../tour";
 import { Pane, type FolderApi } from "tweakpane";
 import * as Essentials from "@tweakpane/plugin-essentials";
 import type { RadioGridApi } from "@tweakpane/plugin-essentials";
 
-/** Plain names shown first in Beginner mode; the technical name stays beside them. */
+/** Plain names shown first; the technical name stays beside them. */
 const PLAIN: Record<string, string> = {
   "Frequency f": "Waves per second", "Power": "Transmit power", "Wavelength λ": "Wave length", "Phase φ": "Starting point of the wave",
   "Length": "Cable length", "Antenna load R": "Antenna resistance", "Impedance Z₀": "Cable impedance", "Velocity factor": "Speed in the cable", "Reactance X": "Antenna out of tune",
@@ -19,8 +19,8 @@ const PLAIN: Record<string, string> = {
   "Feed impedance": "Antenna resistance", "Peak gain": "Focus (gain)", "Beamwidth": "Beam width", "Polarisation": "Orientation", "Lobes": "Strong directions", "Peak direction": "Strongest direction",
   "Free-space loss": "Lost on the way", "Received": "Reaches your phone", "Link margin": "Spare signal",
 };
-/** Label for a Tweakpane control: the plain name in Beginner mode, the technical one in Engineer mode. */
-const tpl = (t: string) => (mode() === "beginner" ? PLAIN[t] ?? t : t);
+/** Label for a Tweakpane control: the plain name, with the technical one beside it. */
+const tpl = (t: string) => PLAIN[t] ?? t;
 const lbl = (t: string) => (PLAIN[t] && PLAIN[t] !== t ? `<span class="pl">${PLAIN[t]}</span> <span class="te">${t}</span>` : t);
 
 type Stage = "signal" | "feed" | "antenna" | "path";
@@ -177,7 +177,7 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
 
   function buildPanes() {
     panes.forEach((p) => p.dispose()); panes = []; grids = []; schemeGrid = null;
-    const eng = mode() === "engineer", top = newPane(side.querySelector(".bx-tp")), rd = newPane(side.querySelector(".bx-tpr"));
+    const eng = true, top = newPane(side.querySelector(".bx-tp")), rd = newPane(side.querySelector(".bx-tpr"));
     if (!top) return;
     if (s.stage === "signal") {
       const c = top.addFolder({ title: "Carrier" });
@@ -271,7 +271,7 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
     const b = (ev.target as HTMLElement).closest<HTMLElement>("button");
     if (!b) return;
     const d = b.dataset;
-    if (d.stage) { s.stage = d.stage as Stage; buildSide(); history.replaceState(null, "", `#bench/${s.stage}`); }
+    if (d.stage) { s.stage = d.stage as Stage; buildSide(); history.replaceState(null, "", `#lab/${s.stage}`); }
     else if (d.lineMode) s.lineMode = d.lineMode as S["lineMode"];
     else if (d.ant) { const a = ANTENNAS.find((x) => x.id === d.ant)!; if (b.hasAttribute("aria-disabled")) return; const kindChanged = isMono(a.kind) !== isMono(s.kind); Object.assign(s, { antenna: a.id, kind: a.kind, lWl: a.lWl, linked: true }); if (kindChanged) buildPanes(); }
     else if (d.a === "patonly" || d.a === "allfields") { const on = d.a === "allfields"; Object.assign(s.layers, { e: on, h: on, s: on, glow: on, charge: on, eShell: false, pattern: true, patternMesh: true }); qa<HTMLInputElement>("input[data-layer]").forEach((i) => (i.checked = s.layers[i.dataset.layer as keyof S["layers"]])); applyLayers(); if (!on) { follow = false; view.zoomBy(0.7); } }
@@ -410,11 +410,9 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
   buildSide();
   if (startStage === "tour") { s.stage = "signal"; setTimeout(startTour, 400); markSeen("bench"); }
   else if (!seen("bench")) q(".bx-hello").hidden = false;
-  const onMode = () => { buildSide(); update(); };
-  addEventListener("rc-mode", onMode);
   if (!playing) q('[data-a="play"]').textContent = "Play";
   update();
   const onResize = () => { view.resize(); update(); };
   addEventListener("resize", onResize);
-  return () => { stop(); panes.forEach((p) => p.dispose()); view.destroy(); endTour(); removeEventListener("resize", onResize); removeEventListener("rc-mode", onMode); };
+  return () => { stop(); panes.forEach((p) => p.dispose()); view.destroy(); endTour(); removeEventListener("resize", onResize); };
 }

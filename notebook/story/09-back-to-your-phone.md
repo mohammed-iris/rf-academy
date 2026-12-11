@@ -4,7 +4,7 @@ title: Back to your phone
 level: story
 chapter: 9
 status: draft
-see: "#bench"
+see: "#lab"
 
 links: ["[[Library]]"]
 ---
@@ -34,7 +34,7 @@ errors, and recovers your voice. Then it replies, and the same physics runs in r
 
 Every step in this story happens in that one call: charges changing motion, electrons moving in step, an antenna sized
 to the wave, a cable handing over the power, a carrier written with symbols, a wave thinning with distance, and a
-receiver reading it above the noise. Open the bench and build the link yourself.
+receiver reading it above the noise. Open the Radio Lab and build the link yourself.
 
 ## Turning point
 

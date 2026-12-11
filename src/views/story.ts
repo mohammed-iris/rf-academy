@@ -29,15 +29,15 @@ export function homeView(main: HTMLElement): () => void {
     <div class="rc-k hot">Radio communication</div>
     <h1 class="rc-q">Right now, your phone is talking to a tower you cannot see. Through walls. At the speed of light.</h1>
     <p class="rc-how">How?</p>
-    <div class="rc-cta"><a class="rc-btn hot" href="#story/1">Begin the story</a><a class="rc-btn" href="#bench/tour">Take the 2-minute tour</a><a class="rc-btn" href="#bench">Open the bench</a></div>
-    <p class="rc-hint">New to radio? Start with the story, or let the tour show you the bench. Use <b>Beginner</b> in the top bar for plain names.</p>
+    <div class="rc-cta"><a class="rc-btn hot" href="#story/1">Begin the story</a><a class="rc-btn" href="#lab/tour">Take the 2-minute tour</a><a class="rc-btn" href="#lab">Open the Radio Lab</a></div>
+    <p class="rc-hint">New to radio? Start with the story, or let the tour show you the lab.</p>
   </section>
   <section class="rc-doors">
     <a class="rc-door" href="#story"><span class="rc-k">Story</span><b>From one electron to a radio link</b><span>${ch.length} chapters, each starting from a question. Every idea is built from the one before.</span></a>
-    <a class="rc-door" href="#spectrum"><span class="rc-k">Atlas</span><b>The radio spectrum, zoomable</b><span>Bands, services, hardware and concepts, each with notes, real values and references.</span></a>
-    <a class="rc-door" href="#bench"><span class="rc-k">Bench</span><b>Build a link and test it</b><span>Signal, feed line, antenna and path. Start from Wi-Fi, FM radio or AM and change anything.</span></a>
-  </section>
-  <section class="rc-road"><div><span class="rc-k">Roadmap</span><b>RF engineer, step by step</b><span>Ten modules from decibels to radar, with progress saved in your browser.</span></div><a class="rc-btn" href="./mockups/roadmap.html">Open roadmap</a></section>`;
+    <a class="rc-door" href="#atlas"><span class="rc-k">Atlas</span><b>The map of radio</b><span>Spectrum, radio blocks, antennas and links, curated from the best sources.</span></a>
+    <a class="rc-door" href="#roadmap"><span class="rc-k">Roadmap</span><b>Your route into RF</b><span>Syllabus, textbooks, certifications and tutorials, free and open first.</span></a>
+    <a class="rc-door" href="#lab"><span class="rc-k">Radio Lab</span><b>Build a link and test it</b><span>Signal, feed line, antenna and path. Start from Wi-Fi, FM radio or AM and change anything.</span></a>
+  </section>`;
   main.replaceChildren(page);
   return () => {};
 }
@@ -66,16 +66,16 @@ export function chapterView(main: HTMLElement, n: number): () => void {
   page.innerHTML = `${progress}
     <div class="rc-k hot">Chapter ${n} · ${esc(e.title)}</div>
     <h1 class="rc-q">${esc(plain(S.Question))}</h1>
-    ${planned ? `<p class="rc-lede">This chapter is still being written. Until then, explore it here:</p><p><a class="rc-btn hot" href="${esc(String(e.meta.see ?? "#bench"))}">Explore now</a></p>` : `
+    ${planned ? `<p class="rc-lede">This chapter is still being written. Until then, explore it here:</p><p><a class="rc-btn hot" href="${esc(String(e.meta.see ?? "#lab"))}">Explore now</a></p>` : `
     <div class="rc-grid"><div class="rc-nar">${md(S.Opening)}</div>${notes(e, "The number")}</div>
-    ${e.meta.animation === "charges" ? chargeFigure(switchSteps(S["From one electron to many"])) : e.meta.animation === "electron" ? electronFigure() : e.meta.core ? coreFigure(String(e.meta.camera ?? "antenna") as Lens) : e.meta.animation === "dipole3d" ? dipoleFigure(String(e.meta.camera ?? "antenna")) : `<a class="rc-soon" href="${esc(String(e.meta.see ?? "#bench"))}"><span class="rc-k">Animation in progress</span><b>See it now in the bench →</b></a>`}
+    ${e.meta.animation === "charges" ? chargeFigure(switchSteps(S["From one electron to many"])) : e.meta.animation === "electron" ? electronFigure() : e.meta.core ? coreFigure(String(e.meta.camera ?? "antenna") as Lens) : e.meta.animation === "dipole3d" ? dipoleFigure(String(e.meta.camera ?? "antenna")) : `<a class="rc-soon" href="${esc(String(e.meta.see ?? "#lab"))}"><span class="rc-k">Animation in progress</span><b>See it now in the Radio Lab →</b></a>`}
     ${S["Turning point"] ? `<section class="rc-turn"><span class="rc-k hot">Turning point</span>${md(S["Turning point"])}</section>` : ""}
     ${e.meta.core && e.meta.lab === "load" ? coreFigure("cable", "load") : e.meta.core && e.meta.lab === "length" ? coreFigure("antenna", "length") : e.meta.lab === "length" || e.meta.lab === "load" ? dipoleFigure(e.meta.lab === "length" ? "antenna" : "cable", e.meta.lab) : ""}
     ${e.meta.switchon && S["Switching on"] ? switchFigure(switchSteps(S["Switching on"])) : ""}
     <div class="rc-grid"><div class="rc-nar">${md(S.After)}<div class="rc-take"><span class="rc-k hot">Takeaway</span>${md(S.Takeaway)}</div></div>
       <aside class="rc-notes">${e.links.length ? `<span class="rc-k">Go deeper</span>` : ""}<div class="rc-chips">${e.links.map((l) => { const t = vault.resolve(l); return t ? `<a class="chip" href="#${esc(t.id)}">${esc(t.title)}</a>` : `<span class="chip na" title="Atlas entry not written yet">${esc(l.replace(/\[\[|\]\]/g, ""))}</span>`; }).join("")}</div>
       ${S.References ? `<span class="rc-k">References</span><div class="rc-refs">${md(S.References)}</div>` : ""}</aside></div>`}
-    <nav class="rc-next">${next ? `<a href="#story/${n + 1}"><span class="rc-k">Next · Chapter ${n + 1}</span><b>${esc(next.title)}</b></a>` : `<a href="#bench"><span class="rc-k">The end of the story</span><b>Open the bench</b></a>`}
+    <nav class="rc-next">${next ? `<a href="#story/${n + 1}"><span class="rc-k">Next · Chapter ${n + 1}</span><b>${esc(next.title)}</b></a>` : `<a href="#lab"><span class="rc-k">The end of the story</span><b>Open the Radio Lab</b></a>`}
       <a href="#story" class="rc-all"><span class="rc-k">Story</span><b>All chapters</b></a></nav>`;
   main.replaceChildren(page);
   main.scrollTop = 0;

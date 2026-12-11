@@ -8,7 +8,7 @@ animation: dipole3d
 core: true
 camera: antenna
 lab: length
-see: "#bench/antenna"
+see: "#lab/antenna"
 next: story-4
 links: ["[[Library]]"]
 ---

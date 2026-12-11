@@ -10,17 +10,24 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex San
 a{color:var(--trace)}
 :focus-visible{outline:2px solid var(--trace);outline-offset:2px}
 
-/* shell */
-.app{display:grid;grid-template-columns:56px 232px minmax(0,1fr) 300px;grid-template-rows:56px minmax(0,1fr);height:100vh;height:100dvh}
+/* shell: top bar with section tabs, one sidebar for the section you are in, the page, and (on a few pages) an inspector */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr) 300px;grid-template-rows:56px minmax(0,1fr);height:100vh;height:100dvh}
+.app.side-off,.app.no-side{grid-template-columns:0 minmax(0,1fr) 300px}.app.no-insp{grid-template-columns:232px minmax(0,1fr)}
+.app.no-insp.side-off,.app.no-insp.no-side{grid-template-columns:0 minmax(0,1fr)}
+.side{grid-column:1;grid-row:2}.main{grid-column:2;grid-row:2}.insp{grid-column:3;grid-row:2}
+.app.side-off .side,.app.no-side .side,.app.no-insp .insp{display:none}.app.no-side .tg{visibility:hidden}
+/* no visible scroll bars anywhere: everything still scrolls with wheel, trackpad, touch and keys */
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
 .top{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--surf);border-bottom:1px solid var(--line)}
 .brand{font-weight:600;font-size:17px;white-space:nowrap;color:var(--ink);text-decoration:none}
+.tabs{display:flex;gap:4px;margin-left:8px}
+.tabs a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:9px;color:var(--mut);text-decoration:none;font-weight:500;font-size:15px}
+.tabs a:hover{color:var(--ink);background:var(--panel)}.tabs a.on{color:var(--ink);background:var(--panel);box-shadow:inset 0 -2px 0 var(--b-ctl)}
 .crumb{color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crumb b{color:var(--ink);font-weight:500}.crumb a{text-decoration:none}
 .top input{margin-left:auto;width:min(300px,40vw);min-height:38px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
-.tg{display:none}
-.rail{background:var(--surf2);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0}
-.rail a{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--mut)}.rail a.on{background:var(--panel);color:var(--trace);box-shadow:0 1px 0 var(--line),0 4px 12px #0003}
-.rail svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7}
-.side{background:var(--surf);border-right:1px solid var(--line);overflow:auto;padding:14px 10px}
+.tg{min-height:36px;padding:0 10px}
+.side{background:var(--surf);border-right:1px solid var(--line);overflow:auto;padding:14px 10px;-webkit-mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(transparent 0,#000 12px,#000 calc(100% - 16px),transparent)}
+.nav .na{display:flex;align-items:center;min-height:36px;padding:6px 10px;color:var(--mut);font-size:14.5px;font-style:italic}
 .side h3,.insp h3{font-size:12px;font-weight:600;color:var(--mut);margin:16px 8px 6px}.side h3:first-child,.insp h3:first-child{margin-top:2px}
 .nav a{display:flex;align-items:center;gap:10px;min-height:36px;padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14.5px}
 .nav a:hover{background:var(--panel)}.nav a.on{background:var(--panel);box-shadow:inset 3px 0 0 var(--trace)}
@@ -32,8 +39,9 @@ a{color:var(--trace)}
 .card2 h4{margin:0 0 8px}.card2 p{margin:8px 0 0;color:var(--mut);font-size:14px}
 .l a,.l .na{display:block;padding:5px 0;text-decoration:none;font-size:14.5px}.l .na{color:var(--mut)}
 .pill{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;color:#0b1418}
-@media(max-width:1180px){.app{grid-template-columns:56px 232px minmax(0,1fr)}.insp{display:none}}
-@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}.rail{display:none}.side{position:fixed;inset:56px 0 0 0;z-index:5;display:none}.app.menu .side{display:block}.tg{display:block}.crumb{display:none}}
+@media(max-width:1180px){.app,.app.side-off,.app.no-side{grid-template-columns:232px minmax(0,1fr)}.app.side-off,.app.no-side{grid-template-columns:0 minmax(0,1fr)}.insp{display:none}}
+@media(max-width:820px){.app,.app.side-off,.app.no-side,.app.no-insp,.app.no-insp.side-off,.app.no-insp.no-side{grid-template-columns:minmax(0,1fr);grid-template-rows:56px minmax(0,1fr) 54px}.side{position:fixed;inset:56px 0 54px 0;z-index:5}.main{grid-column:1}.app.side-off .side{display:none}.app:not(.side-off):not(.no-side) .side{display:block}.crumb{display:none}
+  .tabs{position:fixed;left:0;right:0;bottom:0;height:54px;z-index:6;margin:0;justify-content:space-around;background:var(--surf);border-top:1px solid var(--line);border-radius:0;padding:4px}.tabs a{flex:1;justify-content:center;border-radius:10px}}
 
 /* page */
 .page{max-width:1000px;margin:0 auto;padding:clamp(18px,3vw,36px) max(3vw,16px) 60px}
@@ -81,7 +89,7 @@ h2{font-size:22px;line-height:1.2;margin:32px 0 12px;font-weight:600}
 .lesson .stat.good b{color:var(--good)}.lesson .stat.warn b{color:var(--warn)}.lesson .stat.bad b{color:var(--bad)}
 .lesson .tbl{overflow-x:auto}.lesson table{border-collapse:collapse;width:100%}.lesson td,.lesson th{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}.lesson th{color:var(--mut);font-weight:500}
 [hidden]{display:none!important}
-.top .tg{display:none}
+.top .tg{min-height:36px;padding:0 10px}
 @media(max-width:820px){.top .tg{display:inline-flex}}
 
 /* antennas page (from the original lessons app), scoped to its figures */
@@ -94,9 +102,7 @@ h2{font-size:22px;line-height:1.2;margin:32px 0 12px;font-weight:600}
 
 /* Transmit Chain Bench: one screen like an instrument. Orange = what you control, blue = what you observe. */
 :root{--b-ctl:light-dark(#c2410c,#ffa24a);--b-obs:light-dark(#0369a1,#4cc2e8)}
-.app.wide{grid-template-columns:56px minmax(0,1fr)}.app.wide .side,.app.wide .insp{display:none}
-@media(max-width:820px){.app.wide{grid-template-columns:minmax(0,1fr)}.app.wide.menu .side{display:block}}
-.app.wide .main{overflow:hidden}
+.app.fit .main{overflow:hidden}
 .bench{height:100%;display:flex;flex-direction:column;font-size:14px}
 .bench .bx-k{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
 .bench h4.bx-k{margin:12px 0 6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -146,7 +152,7 @@ h2{font-size:22px;line-height:1.2;margin:32px 0 12px;font-weight:600}
 .bench [title]{cursor:help}.bench .bx-met[title]:hover span,.bench label[title]:hover{text-decoration:underline dotted;text-underline-offset:3px}
 .bx-more{margin-top:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:2px 10px}.bx-more summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:13px;font-weight:500}.bx-more[open]{padding-bottom:8px}.bx-more .bx-mets{margin-top:4px}
 .bx-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.bx-head>div:first-child b{display:block;white-space:nowrap;font:500 26px "IBM Plex Mono",ui-monospace,monospace;color:var(--b-ctl)}.bx-head>div:last-child{text-align:right;font-size:13px;color:var(--mut);max-width:60%}
-@media(max-width:1000px){.app.wide .main{overflow:auto}.bench{height:auto}.bx-body{grid-template-columns:minmax(0,1fr)}.bx-view{height:70vh;min-height:420px}.bx-budget{display:none}.bx-side{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:1000px){.app.fit .main{overflow:auto}.bench{height:auto}.bx-body{grid-template-columns:minmax(0,1fr)}.bx-view{height:70vh;min-height:420px}.bx-budget{display:none}.bx-side{border-left:0;border-top:1px solid var(--line)}}
 @media(max-width:600px){.bx-tools{right:8px;top:8px;max-width:calc(100% - 110px)}.bx-tools [data-a=saveA],.bx-tools [data-a=compare]{display:none}.bx-layers{left:8px;top:8px}.bx-rail-v{display:none}.bx-rail-h{right:12px}
 .bx-chain{gap:4px;padding:6px}.bx-stage{min-width:0;padding:6px 8px}.bx-stage .bx-t,.bx-stage b{display:none}.bx-stage small{font-size:11px}.bx-hop{min-width:0}.bx-hop b{display:none}.bx-check{display:none}.bx-stage .bx-k{font-size:10px;letter-spacing:.04em}.bx-view{height:56vh;min-height:340px}.bx-clock [data-o=clock]{display:none}}
 
@@ -154,7 +160,6 @@ h2{font-size:22px;line-height:1.2;margin:32px 0 12px;font-weight:600}
    orange for what you do, blue for what you watch. Fonts are local stacks (no downloads: the build works offline). */
 :root{--serif:"Newsreader","Charter","Sitka Text","Iowan Old Style",Cambria,Georgia,serif}
 .brand span{color:var(--mut);font-weight:400}@media(max-width:600px){.brand span{display:none}}
-.app.page-wide .main{overflow:auto}
 .rc-page{max-width:1120px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px) 72px}
 .rc-k{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
 .hot{color:var(--b-ctl)}
@@ -171,7 +176,7 @@ h2{font-size:22px;line-height:1.2;margin:32px 0 12px;font-weight:600}
 @media (prefers-reduced-motion:reduce){.rc-ripples circle{animation:none}}
 .rc-how{font:italic 400 clamp(20px,2.2vw,24px) var(--serif);color:var(--mut);margin:18px 0 0}
 .rc-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.rc-doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.rc-doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
 .rc-door,.rc-road,.rc-next a{display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;color:var(--ink);text-decoration:none}
 .rc-door:hover,.rc-next a:hover{border-color:var(--b-ctl)}
 .rc-door b,.rc-road b,.rc-next b{font:500 20px/1.25 var(--serif)}.rc-door>span:last-child,.rc-road span:last-child{color:var(--mut);font-size:15px}
@@ -205,16 +210,11 @@ h2{font-size:22px;line-height:1.2;margin:32px 0 12px;font-weight:600}
 .rc-next{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;margin-top:40px}
 @media(max-width:820px){.rc-grid{grid-template-columns:minmax(0,1fr)}.rc-next{grid-template-columns:minmax(0,1fr)}.rc-ripples{width:70vw;right:-25%;opacity:.5}}
 
-/* Beginner / Engineer and the guided tour */
-.modesw{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex:none}
-.modesw button{font:inherit;font-size:13px;min-height:34px;padding:0 10px;border:0;background:var(--panel);color:var(--mut);cursor:pointer}.modesw button[aria-pressed=true]{background:var(--b-ctl);color:var(--bg);font-weight:600}
-.top .modesw+input{margin-left:10px}
-.mode-engineer .pl{display:none}
+/* plain names with the technical name beside them, and the guided tour */
 .mode-beginner .te{font-size:.85em;color:var(--mut);opacity:.85}.mode-beginner .te::before{content:"("}.mode-beginner .te::after{content:")"}
-.mode-beginner .bx-stage .bx-t .te{display:none}.mode-engineer .bx-stage .bx-t .pl{display:none}
-.mode-beginner .bx-more.adv{display:none}
+.mode-beginner .bx-stage .bx-t .te{display:none}
 .mode-beginner .bx-met[title] span::after,.mode-beginner .bx-prm label[title]::after{content:" ?";color:var(--b-obs);font-weight:600}
-@media(max-width:600px){.modesw button{padding:0 7px;font-size:12px}.top input[type=search]{display:none}}
+@media(max-width:600px){.top input[type=search]{display:none}}
 .tour-spot{position:fixed;z-index:50;border-radius:10px;box-shadow:0 0 0 9999px rgba(3,8,11,.62),0 0 0 2px var(--b-ctl);pointer-events:none;transition:all .25s ease}
 .tour-card{position:fixed;z-index:51;background:var(--panel);color:var(--ink);border:1px solid var(--b-ctl);border-radius:14px;padding:14px 16px;box-shadow:0 12px 36px #0008}
 .tour-card h3{margin:4px 0 6px;font:500 20px/1.25 var(--serif)}.tour-card p{margin:0;font-size:15px;line-height:1.55;color:var(--ink)}
@@ -321,3 +321,15 @@ h2{font-size:22px;line-height:1.2;margin:32px 0 12px;font-weight:600}
 @media(max-width:600px){.rc-stagenav{top:auto;bottom:10px;right:10px}}
 .bx-gl{position:absolute;inset:0}.bx-gl canvas{cursor:grab;touch-action:none}
 .bx-view .cw-strip{left:14px;right:auto;top:auto;bottom:66px;max-width:calc(100% - 28px)}
+
+/* Atlas map: left to right mind map; columns are positioned in %, rows in px (src/views/atlasmap.ts) */
+.amap{position:relative;margin:28px 0 12px;min-width:640px}
+.amap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.amap path{fill:none;stroke:var(--line);stroke-width:1.5}
+.an{position:absolute;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font:inherit;text-align:left;cursor:pointer;overflow:hidden}
+.an b{font-weight:500;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.an small{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an.root{background:var(--b-ctl);border-color:var(--b-ctl);color:var(--bg);cursor:default}.an.root b{font-size:17px;font-weight:600}
+.an.branch{border-color:color-mix(in srgb,var(--b-ctl) 45%,var(--line))}.an.branch i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--b-ctl);font-size:18px}.an.branch b{padding-right:20px}
+.an:hover{border-color:var(--b-ctl)}.an.leaf{border-color:var(--line)}.an.leaf:not(.planned){box-shadow:inset 3px 0 0 var(--b-obs)}
+.an.planned{border-style:dashed;color:var(--mut);cursor:default}.an.planned:hover{border-color:var(--line)}
+@media(max-width:900px){.atlas-page{overflow-x:auto}}
+.rm-shelves .card.on{border-color:var(--b-ctl)}.rm-shelves .card b{font:500 20px var(--serif)}.rm-shelves .r{margin-top:12px}
