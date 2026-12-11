@@ -1,0 +1,27 @@
+{
+ "id": "block/modulator",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Signal modulation",
+   "text": "Signal modulation is the process of varying one or more properties of a periodic waveform in electronics and telecommunication for the purpose of transmitting information.",
+   "tagline": "Process of varying one or more properties of a periodic waveform",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Signal modulation",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Signal_modulation",
+    "revision": "1386437408",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

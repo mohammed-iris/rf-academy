@@ -1,0 +1,27 @@
+{
+ "id": "system/transmitter",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Transmitter",
+   "text": "In electronics and telecommunications, a radio transmitter or just transmitter is an electronic device which produces radio waves with an antenna with the purpose of signal transmission to a radio receiver. The transmitter itself generates a radio frequency alternating current, which is applied to the antenna. When excited by this alternating current, the antenna radiates radio waves.",
+   "tagline": "Electronic device that emits radio waves",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Transmitter",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Transmitter",
+    "revision": "1379870831",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

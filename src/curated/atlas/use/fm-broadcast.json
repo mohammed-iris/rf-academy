@@ -1,0 +1,27 @@
+{
+ "id": "use/fm-broadcast",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "FM broadcasting",
+   "text": "FM broadcasting is a radio broadcasting method that uses frequency modulation (FM) transmissions. In November 1919, Hans Idzerda began broadcasts, using narrow-band FM, over station PCGG, located at The Hague in the Netherlands. However, most early broadcasting stations instead employed Amplitude Modulation (AM) transmissions.",
+   "tagline": "Radio transmission of audio by frequency modulation",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "FM broadcasting",
+    "sourceUrl": "https://en.wikipedia.org/wiki/FM_broadcasting",
+    "revision": "1382284254",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

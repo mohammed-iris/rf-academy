@@ -1,0 +1,27 @@
+{
+ "id": "cert/amateur-us",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Amateur radio licensing in the United States",
+   "text": "In the United States, amateur radio licensing is governed by the Federal Communications Commission (FCC). Licenses to operate amateur stations for personal use are granted to individuals of any age once they demonstrate an understanding of both pertinent FCC regulations and knowledge of radio station operation and safety considerations. There is no minimum age for licensing; applicants as young as five years old have passed examinations and were granted licenses.",
+   "tagline": "Licensing of amateur radio in the US",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Amateur radio licensing in the United States",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Amateur_radio_licensing_in_the_United_States",
+    "revision": "1383978182",
+    "retrieved": "2026-12-11T06:52:50.268Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

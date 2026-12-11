@@ -1,0 +1,27 @@
+{
+ "id": "component/yagi",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Yagi–Uda antenna",
+   "text": "A Yagi–Uda antenna, or Yagi antenna, is a directional antenna consisting of two or more parallel resonant antenna elements in an end-fire array; these elements are most often metal rods acting as half-wave dipoles. Yagi–Uda antennas consist of a single driven element connected to a radio transmitter or receiver through a transmission line, and additional passive radiators with no electrical connection, usually including one so-called reflector and any number of directors. It was invented in 1926 by Shintaro Uda of Tohoku Imperial University, Japan, with a lesser role played by his boss Hidetsugu Yagi.",
+   "tagline": "Type of radio antenna",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Yagi–Uda antenna",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Yagi%E2%80%93Uda_antenna",
+    "revision": "1387379181",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

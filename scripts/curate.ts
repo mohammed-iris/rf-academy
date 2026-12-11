@@ -10,7 +10,7 @@ const [, , which, ...rest] = process.argv;
 const only = rest.includes("--only") ? rest[rest.indexOf("--only") + 1] : undefined;
 const write = rest.includes("--write");
 const contact = process.env.CURATE_CONTACT;
-const userAgent = `rf-academy-curator/0.1${contact ? ` (${contact})` : ""}`;
+const userAgent = `rf-academy-notebook/1.0${contact ? ` (${contact})` : ""}`;
 const root = join(dirname(new URL(import.meta.url).pathname), "..");
 const load = <T>(f: string) => JSON.parse(readFileSync(join(root, "curation", f), "utf8")) as T;
 
@@ -19,7 +19,7 @@ const roadmap = load<Roadmap>("roadmap.syllabus.json");
 const errs = [...validateTree(tree), ...validateRoadmap(roadmap, new Set(tree.nodes.map((n) => n.id)))];
 if (errs.length) { console.error("Structure errors:\n" + errs.join("\n")); process.exit(1); }
 
-const opts = { fetch: fetch as unknown as Fetch, userAgent, now: new Date().toISOString(), only, delayMs: 250 };
+const opts = { fetch: fetch as unknown as Fetch, userAgent, now: new Date().toISOString(), only, delayMs: 600 };
 const res = which === "roadmap" ? await curateRoadmap(roadmap, opts) : await curateAtlas(tree, opts);
 for (const r of res.records) console.log(`ok  ${r.id}: ${r.parts.map((p) => p.adapter).join(", ")}`);
 for (const p of res.problems) console.log(`BAD ${p.id} [${p.binding.adapter}:${p.binding.ref}] ${p.message}`);

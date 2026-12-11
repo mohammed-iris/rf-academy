@@ -1,0 +1,27 @@
+{
+ "id": "use/am-broadcast",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "AM broadcasting",
+   "text": "AM broadcasting is radio broadcasting using amplitude modulation (AM) transmissions. It was the first method developed for making audio radio transmissions, and is still used worldwide, primarily for medium wave transmissions, but also on the longwave and shortwave radio bands.",
+   "tagline": "Radio broadcasting using amplitude modulation",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "AM broadcasting",
+    "sourceUrl": "https://en.wikipedia.org/wiki/AM_broadcasting",
+    "revision": "1387862412",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

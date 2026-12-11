@@ -1,0 +1,27 @@
+{
+ "id": "component/lnb",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Low-noise block downconverter",
+   "text": "A low-noise block downconverter (LNB) is the receiving device mounted on satellite dishes used for satellite TV reception, which collects the radio waves from the dish and converts them to a signal which is sent through a cable to the receiver inside the building. Also called a low-noise block, low-noise converter (LNC), or even low-noise downconverter (LND), the device is sometimes inaccurately called a low-noise amplifier (LNA).",
+   "tagline": "Receiving device on satellite dishes",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Low-noise block downconverter",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Low-noise_block_downconverter",
+    "revision": "1313333361",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

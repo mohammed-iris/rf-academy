@@ -1,0 +1,62 @@
+{
+ "id": "band/uhf",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Ultra high frequency",
+   "text": "Ultra high frequency (UHF) is the ITU designation for radio frequencies in the range between 300 megahertz (MHz) and 3 gigahertz (GHz), also known as the decimetre band as the wavelengths range from one meter to one tenth of a meter. Radio waves with frequencies above the UHF band fall into the super-high frequency (SHF) or microwave frequency range. Lower frequency signals fall into the VHF or lower bands.",
+   "tagline": "Electromagnetic spectrum 300–3000 MHz",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Ultra high frequency",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Ultra_high_frequency",
+    "revision": "1382158005",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  },
+  {
+   "role": "facts",
+   "adapter": "wikidata",
+   "title": "ultra high frequency",
+   "tagline": "the 300–3000 MHz (or up to 1000 MHz, according to IEEE) range of the electromagnetic spectrum",
+   "facts": {
+    "P5447": [
+     {
+      "value": 300,
+      "unit": "Q732707"
+     }
+    ],
+    "P5448": [
+     {
+      "value": 3000,
+      "unit": "Q732707"
+     }
+    ]
+   },
+   "attribution": {
+    "author": "Wikidata contributors",
+    "title": "ultra high frequency",
+    "sourceUrl": "https://www.wikidata.org/wiki/Q628096",
+    "revision": "2580045457",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC0-1.0",
+     "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+     "attributionRequired": false,
+     "shareAlike": false,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "id": "use/airband",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Airband",
+   "text": "Airband or aircraft band is the name for a group of frequencies in the VHF radio spectrum allocated to radio communication in civil aviation, sometimes also referred to as VHF, or phonetically as \"Victor\". Different sections of the band are used for radionavigational aids and air traffic control.",
+   "tagline": "Radio frequencies used in civil aviation",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Airband",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Airband",
+    "revision": "1390047420",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

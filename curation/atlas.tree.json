@@ -25,6 +25,15 @@
      "role": "summary",
      "ref": "Very low frequency",
      "expectTitle": "Very"
+    },
+    {
+     "adapter": "wikidata",
+     "role": "facts",
+     "ref": "via:wikipedia",
+     "props": [
+      "P5447",
+      "P5448"
+     ]
     }
    ],
    "range": [
@@ -43,6 +52,15 @@
      "role": "summary",
      "ref": "Low frequency",
      "expectTitle": "Low"
+    },
+    {
+     "adapter": "wikidata",
+     "role": "facts",
+     "ref": "via:wikipedia",
+     "props": [
+      "P5447",
+      "P5448"
+     ]
     }
    ],
    "range": [
@@ -61,6 +79,15 @@
      "role": "summary",
      "ref": "Medium frequency",
      "expectTitle": "Medium"
+    },
+    {
+     "adapter": "wikidata",
+     "role": "facts",
+     "ref": "via:wikipedia",
+     "props": [
+      "P5447",
+      "P5448"
+     ]
     }
    ],
    "range": [
@@ -79,6 +106,15 @@
      "role": "summary",
      "ref": "High frequency",
      "expectTitle": "High"
+    },
+    {
+     "adapter": "wikidata",
+     "role": "facts",
+     "ref": "via:wikipedia",
+     "props": [
+      "P5447",
+      "P5448"
+     ]
     }
    ],
    "range": [
@@ -124,6 +160,15 @@
      "role": "summary",
      "ref": "Ultra high frequency",
      "expectTitle": "Ultra"
+    },
+    {
+     "adapter": "wikidata",
+     "role": "facts",
+     "ref": "via:wikipedia",
+     "props": [
+      "P5447",
+      "P5448"
+     ]
     }
    ],
    "range": [
@@ -142,6 +187,15 @@
      "role": "summary",
      "ref": "Super high frequency",
      "expectTitle": "Super"
+    },
+    {
+     "adapter": "wikidata",
+     "role": "facts",
+     "ref": "via:wikipedia",
+     "props": [
+      "P5447",
+      "P5448"
+     ]
     }
    ],
    "range": [
@@ -160,6 +214,15 @@
      "role": "summary",
      "ref": "Extremely high frequency",
      "expectTitle": "Extremely"
+    },
+    {
+     "adapter": "wikidata",
+     "role": "facts",
+     "ref": "via:wikipedia",
+     "props": [
+      "P5447",
+      "P5448"
+     ]
     }
    ],
    "range": [
@@ -319,7 +382,7 @@
     {
      "adapter": "wikipedia",
      "role": "summary",
-     "ref": "Wi-Fi"
+     "ref": "IEEE 802.11g-2003"
     }
    ],
    "edges": [
@@ -363,7 +426,7 @@
     {
      "adapter": "wikipedia",
      "role": "summary",
-     "ref": "Wi-Fi"
+     "ref": "IEEE 802.11a-1999"
     }
    ],
    "edges": [
@@ -747,7 +810,7 @@
     {
      "adapter": "wikipedia",
      "role": "summary",
-     "ref": "Electronic amplifier"
+     "ref": "Power amplifier classes"
     }
    ]
   },

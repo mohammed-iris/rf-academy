@@ -1,0 +1,27 @@
+{
+ "id": "component/class-e",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Power amplifier classes",
+   "text": "In electronics, power amplifier classes are letter symbols applied to different power amplifier types. The class gives a broad indication of an amplifier's efficiency, linearity and other characteristics.",
+   "tagline": "Classification of power amplifier",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Power amplifier classes",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Power_amplifier_classes",
+    "revision": "1381830272",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

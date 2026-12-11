@@ -1,0 +1,27 @@
+{
+ "id": "block/adc",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Analog-to-digital converter",
+   "text": "In electronics, an analog-to-digital converter is a system that converts an analog signal, such as from fingers touching a touchscreen, sound entering a microphone, or light entering a digital camera, into a digital signal.",
+   "tagline": "System that converts an analog signal into a digital signal",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Analog-to-digital converter",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Analog-to-digital_converter",
+    "revision": "1385482271",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

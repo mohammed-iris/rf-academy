@@ -1,0 +1,27 @@
+{
+ "id": "block/pll",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Phase-locked loop",
+   "text": "A phase-locked loop (PLL) is a control system that generates an output signal whose phase is fixed relative to the phase of an input signal. Keeping the input and output phase in lockstep also implies a constant relationship between input and output frequencies. By incorporating a frequency divider, a PLL can generate a stable frequency that is a multiple of the input frequency.",
+   "tagline": "Electronic control system",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Phase-locked loop",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Phase-locked_loop",
+    "revision": "1389074563",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

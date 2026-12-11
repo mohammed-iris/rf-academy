@@ -1,0 +1,27 @@
+{
+ "id": "concept/smith-chart",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Smith chart",
+   "text": "The Smith chart is a circular nomogram used in radio frequency (RF) engineering to solve transmission line and impedance-matching problems. It plots a complex reflection coefficient on a grid of normalized electrical impedance. Depending on the region, it is also known as the Smith diagram, Volpert–Smith chart, or Mizuhashi chart.",
+   "tagline": "Graphical calculator used in electrical engineering",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Smith chart",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Smith_chart",
+    "revision": "1386609163",
+    "retrieved": "2026-12-11T06:52:50.268Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

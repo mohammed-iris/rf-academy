@@ -1,0 +1,27 @@
+{
+ "id": "block/demodulator",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Demodulation",
+   "text": "Demodulation is the process of extracting the original information-bearing signal from a carrier wave. A demodulator is an electronic circuit that is used to recover the information content from the modulated carrier wave. There are many types of signal modulation, and there are many types of demodulators. The signal output from a demodulator may represent sound, images or binary data.",
+   "tagline": "Process of extracting the original information-bearing signal from a carrier wave",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Demodulation",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Demodulation",
+    "revision": "1376253150",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

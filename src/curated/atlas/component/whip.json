@@ -1,0 +1,27 @@
+{
+ "id": "component/whip",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Monopole antenna",
+   "text": "A monopole antenna is a class of radio antenna consisting of a straight rod-shaped conductor, often mounted perpendicularly over some type of conductive surface, called a ground plane. The current from the transmitter is applied, or for receiving antennas the output signal voltage to the receiver is taken, between the monopole and the ground plane. One side of the feedline to the transmitter or receiver is connected to the lower end of the monopole element, and the other side is connected to the ground plane, which may be the Earth. This contrasts with a dipole antenna which consists of two identical rod conductors, with the current from the transmitter applied between the two halves of the antenna. The monopole antenna is related mathematically to the dipole. The vertical monopole is an omnidirectional antenna with a low gain of 2 - 5 dBi, and radiates most of its power in horizontal directions or low elevation angles. Common types of monopole antenna are the whip, rubber ducky, umbrella, inverted-L and T-antenna, inverted-F, folded unipole antenna, mast radiator, and ground plane antennas.",
+   "tagline": "Class of radio antenna",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Monopole antenna",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Monopole_antenna",
+    "revision": "1388295081",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

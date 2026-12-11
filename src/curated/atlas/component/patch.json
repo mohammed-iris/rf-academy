@@ -1,0 +1,27 @@
+{
+ "id": "component/patch",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Microstrip antenna",
+   "text": "In telecommunication, a microstrip antenna usually is an antenna fabricated using photolithographic techniques on a printed circuit board (PCB). It is a kind of internal antenna. They are mostly used at microwave frequencies. An individual microstrip antenna consists of a patch of metal foil of various shapes on the surface of a PCB, with a metal foil ground plane on the other side of the board. Most microstrip antennas consist of multiple patches in a two-dimensional array. The antenna is usually connected to the transmitter or receiver through foil microstrip transmission lines. The radio-frequency current is applied between the antenna and ground plane. Microstrip antennas have become very popular in recent decades due to their thin planar profile which can be incorporated into the surfaces of consumer products, aircraft and missiles; their ease of fabrication using printed circuit techniques; the ease of integrating the antenna on the same board with the rest of the circuit, and the possibility of adding active devices such as microwave integrated circuits to the antenna itself to make active antennas \nPatch antenna. Based on its origin, microstrip consists of two words, namely micro and is defined as a type of antenna that has a blade/piece shape and is very thin/small.",
+   "tagline": "Antenna fabricated using photolithographic techniques",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Microstrip antenna",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Microstrip_antenna",
+    "revision": "1280988685",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

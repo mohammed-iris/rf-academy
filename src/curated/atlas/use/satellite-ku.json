@@ -1,0 +1,27 @@
+{
+ "id": "use/satellite-ku",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Ku band",
+   "text": "The Ku band is the portion of the electromagnetic spectrum in the microwave range of frequencies from 12 to 18 gigahertz (GHz). The symbol is short for \"K-under\", because it is the lower part of the original NATO K band, which was split into three bands because of the presence of the atmospheric water vapor resonance peak at 22.24 GHz, (1.35 cm) which made the center unusable for long range transmission. In radar applications, it ranges from 12 to 18 GHz according to the formal definition of radar frequency band nomenclature in IEEE Standard 521–2002.",
+   "tagline": "Range of radio frequencies from 11-20 GHz",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Ku band",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Ku_band",
+    "revision": "1384113930",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

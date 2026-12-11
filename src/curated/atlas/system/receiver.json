@@ -1,0 +1,27 @@
+{
+ "id": "system/receiver",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Radio receiver",
+   "text": "In radio communications, a radio receiver, also known as a receiver, a wireless receiver, or simply a radio, is an electronic device that receives radio waves and converts the information carried by them into a usable form. It is used with an antenna. The antenna responds to radio waves and converts them into tiny alternating currents that receiver applies, which then extracts the desired information. The receiver uses electronic filters to separate the desired radio-frequency signal from other signals picked up by the antenna, an electronic amplifier to increase the signal power for further processing, and finally recovers the desired information through demodulation.",
+   "tagline": "Device for receiving radio transmissions",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Radio receiver",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Radio_receiver",
+    "revision": "1381742115",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

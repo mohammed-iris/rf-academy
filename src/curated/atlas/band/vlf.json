@@ -1,0 +1,62 @@
+{
+ "id": "band/vlf",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Very low frequency",
+   "text": "Very low frequency or VLF is the ITU designation for radio frequencies (RF) in the range of 3–30 kHz, corresponding to wavelengths from 100 to 10 km, respectively. The band is also known as the myriameter band or myriameter wave as the wavelengths range from one to ten myriameters. Due to its limited bandwidth, audio (voice) transmission is highly impractical in this band, and therefore only low-data-rate coded signals are used. The VLF band is used for a few radio navigation services, government time radio stations and secure military communication. Since VLF waves can penetrate at least 40 meters (130 ft) into saltwater, they are used for military communication with submarines.",
+   "tagline": "3–30 kHz range of the electromagnetic spectrum",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Very low frequency",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Very_low_frequency",
+    "revision": "1388106951",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  },
+  {
+   "role": "facts",
+   "adapter": "wikidata",
+   "title": "very low frequency",
+   "tagline": "the 3–30 kHz range of the electromagnetic spectrum",
+   "facts": {
+    "P5447": [
+     {
+      "value": 3,
+      "unit": "Q2143992"
+     }
+    ],
+    "P5448": [
+     {
+      "value": 30,
+      "unit": "Q2143992"
+     }
+    ]
+   },
+   "attribution": {
+    "author": "Wikidata contributors",
+    "title": "very low frequency",
+    "sourceUrl": "https://www.wikidata.org/wiki/Q549933",
+    "revision": "2580045626",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC0-1.0",
+     "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+     "attributionRequired": false,
+     "shareAlike": false,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

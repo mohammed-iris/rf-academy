@@ -1,0 +1,27 @@
+{
+ "id": "block/mixer",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Frequency mixer",
+   "text": "In electronics, a mixer or frequency mixer is a circuit that outputs signals with new frequencies from two signals input to it. In its most common application, two signals are input and two signals are output, having frequencies equal to the sum and the difference of the original frequencies. Other frequency components may also be produced in a practical frequency mixer.",
+   "tagline": "Circuit that creates new frequencies from two signals",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Frequency mixer",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Frequency_mixer",
+    "revision": "1380404812",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

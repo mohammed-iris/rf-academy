@@ -1,0 +1,27 @@
+{
+ "id": "block/power-amplifier",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "RF power amplifier",
+   "text": "A radio-frequency power amplifier is a type of electronic amplifier that converts a low-power radio-frequency (RF) signal into a higher-power signal. Typically, RF power amplifiers are used in the final stage of a radio transmitter, their output driving the antenna. Design goals often include gain, power output, bandwidth, power efficiency, linearity, input and output impedance matching, and heat dissipation.",
+   "tagline": "Type of electronic amplifier",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "RF power amplifier",
+    "sourceUrl": "https://en.wikipedia.org/wiki/RF_power_amplifier",
+    "revision": "1390444269",
+    "retrieved": "2026-12-11T06:49:55.278Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}
