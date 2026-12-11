@@ -21,7 +21,7 @@ export function createRuler(host: HTMLElement, onPick: (n: AtlasNode) => void, i
   const g = cv.getContext("2d")!, mg = mini.getContext("2d")!;
   let W = 0, view: View = FULL, sel: AtlasNode | null = initial, anim = 0;
   const hit = new Map<string, [number, number, number, number]>();
-  const css = () => themeColours(host, ["ink", "mut", "line", "panel", "surf", "bg"]) as { ink: string; mut: string; line: string; panel: string; surf: string; bg: string };
+  const css = () => themeColours(host, ["ink", "mut", "line", "panel", "surf", "bg", "trace"]) as { ink: string; mut: string; line: string; panel: string; surf: string; bg: string; trace: string };
   const x = (lf: number) => ((lf - view[0]) / (view[1] - view[0])) * W, inv = (px: number) => view[0] + (px / W) * (view[1] - view[0]);
   const selBand = () => (sel ? (sel.kind === "band" ? sel : bands.find((b) => b.id === sel!.parent)) : undefined);
 
@@ -36,7 +36,7 @@ export function createRuler(host: HTMLElement, onPick: (n: AtlasNode) => void, i
     bands.forEach((b, i) => { // band strip
       const a = x(Math.log10(b.range![0])), z = x(Math.log10(b.range![1])); if (z < 0 || a > W) return;
       g.fillStyle = band?.id === b.id ? c.surf : i % 2 ? c.panel : c.surf; g.fillRect(a, 6, z - a - 1, STRIP_H);
-      if (band?.id === b.id) { g.fillStyle = c.ink; g.fillRect(a, 6 + STRIP_H - 2, z - a - 1, 2); }
+      if (band?.id === b.id) { g.fillStyle = c.trace; g.fillRect(a, 6 + STRIP_H - 2, z - a - 1, 2); }
       const w = z - a; g.fillStyle = band?.id === b.id ? c.ink : c.mut;
       g.fillText(w > 170 ? `${b.name}  ${fmtHz(b.range![0])} to ${fmtHz(b.range![1])}` : w > 36 ? b.name : "", Math.max(a, 0) + 8, 21);
       hit.set(b.id, [a, 6, z - a, STRIP_H]);
@@ -49,7 +49,7 @@ export function createRuler(host: HTMLElement, onPick: (n: AtlasNode) => void, i
       if (z < -80 || a > W + 80) { hit.delete(u.id); continue; }
       const inBand = !band || u.parent === band.id, on = sel?.id === u.id, col = familyOf(u).colour;
       g.globalAlpha = inBand ? 1 : 0.28; g.fillStyle = col + "40"; g.fillRect(a, y, w, 18); g.fillStyle = col; g.fillRect(a, y, w, 3);
-      if (on) { g.strokeStyle = c.ink; g.lineWidth = 2; g.strokeRect(a - 1, y - 1, w + 2, 20); g.lineWidth = 1; }
+      if (on) { g.strokeStyle = c.trace; g.lineWidth = 2; g.strokeRect(a - 1, y - 1, w + 2, 20); g.lineWidth = 1; }
       g.globalAlpha = 1; hit.set(u.id, [a, y, w, 18]);
     }
     const order = [...uses].filter((u) => hit.has(u.id)).sort((p, q) => hit.get(q.id)![2] - hit.get(p.id)![2]); // labels, widest first, no overlaps
@@ -66,7 +66,7 @@ export function createRuler(host: HTMLElement, onPick: (n: AtlasNode) => void, i
     mg.clearRect(0, 0, W, 26);
     bands.forEach((b, i) => { mg.fillStyle = i % 2 ? c.panel : c.surf; const a = mx(Math.log10(b.range![0])); mg.fillRect(a, 3, mx(Math.log10(b.range![1])) - a - 1, 20); });
     for (const u of uses) { mg.fillStyle = familyOf(u).colour; const a = mx(Math.log10(u.range![0])); mg.fillRect(a, 22 - (laneOf.get(u.id)! % 3) * 4, Math.max(2, mx(Math.log10(u.range![1])) - a), 2); }
-    mg.strokeStyle = c.ink; mg.lineWidth = 1.5; mg.strokeRect(mx(view[0]) + 0.5, 1.5, mx(view[1]) - mx(view[0]), 23);
+    mg.strokeStyle = c.trace; mg.lineWidth = 1.5; mg.strokeRect(mx(view[0]) + 0.5, 1.5, mx(view[1]) - mx(view[0]), 23);
   }
   function fly(to: View) {
     cancelAnimationFrame(anim); const from = view, t0 = performance.now(); to = clampView(to);
