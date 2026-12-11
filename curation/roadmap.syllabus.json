@@ -1,0 +1,191 @@
+{
+ "version": 1,
+ "stages": [
+  {
+   "id": "s1",
+   "name": "Fundamentals",
+   "topics": [
+    {
+     "id": "s1/em",
+     "name": "Electromagnetic waves",
+     "atlas": [
+      "spectrum"
+     ],
+     "items": [
+      "book/university-physics-3",
+      "course/mit-ocw-em"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "name": "Analog RF",
+   "topics": [
+    {
+     "id": "s2/osc",
+     "name": "Oscillators, mixers, modulation",
+     "atlas": [
+      "block/oscillator",
+      "block/mixer",
+      "block/modulator"
+     ],
+     "items": []
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "name": "EM and microwave",
+   "topics": [
+    {
+     "id": "s3/ant",
+     "name": "Antennas and transmission lines",
+     "atlas": [
+      "block/antenna"
+     ],
+     "items": [
+      "book/balanis-antenna",
+      "book/pozar-microwave",
+      "concept/smith-chart"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "name": "RF system design",
+   "topics": [
+    {
+     "id": "s4/rx",
+     "name": "Receivers, LNAs, power amplifiers",
+     "atlas": [
+      "system/receiver",
+      "block/lna",
+      "block/power-amplifier"
+     ],
+     "items": []
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "name": "Digital communication and measurement",
+   "topics": [
+    {
+     "id": "s5/mod",
+     "name": "QAM and OFDM",
+     "atlas": [
+      "component/ofdm"
+     ],
+     "items": []
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "name": "Real applications",
+   "topics": [
+    {
+     "id": "s6/wifi",
+     "name": "Wi-Fi, mobile, satellite, microwave links",
+     "atlas": [
+      "use/wifi-24",
+      "use/satellite-ku",
+      "use/microwave-p2p"
+     ],
+     "items": [
+      "cert/amateur-us",
+      "cert/amateur-uk",
+      "video/rftechnik"
+     ]
+    }
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "book/balanis-antenna",
+   "kind": "textbook",
+   "access": "paid",
+   "bindings": [
+    {
+     "adapter": "openlibrary",
+     "role": "book",
+     "ref": "9781118642061",
+     "expectTitle": "Antenna"
+    }
+   ]
+  },
+  {
+   "id": "book/pozar-microwave",
+   "kind": "textbook",
+   "access": "paid",
+   "bindings": [
+    {
+     "adapter": "openlibrary",
+     "role": "book",
+     "ref": "9780470631553",
+     "expectTitle": "Microwave"
+    }
+   ]
+  },
+  {
+   "id": "book/university-physics-3",
+   "kind": "textbook",
+   "access": "open-licensed",
+   "bindings": [],
+   "officialUrl": "https://openstax.org/subjects/science"
+  },
+  {
+   "id": "course/mit-ocw-em",
+   "kind": "course",
+   "access": "free",
+   "bindings": [],
+   "officialUrl": "https://ocw.mit.edu"
+  },
+  {
+   "id": "cert/amateur-us",
+   "kind": "certification",
+   "access": "free",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Amateur radio licensing in the United States"
+    }
+   ]
+  },
+  {
+   "id": "cert/amateur-uk",
+   "kind": "certification",
+   "access": "free",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Amateur radio licensing in the United Kingdom"
+    }
+   ]
+  },
+  {
+   "id": "video/rftechnik",
+   "kind": "video",
+   "access": "free",
+   "bindings": [],
+   "officialUrl": "https://www.youtube.com/@RFtechnik"
+  },
+  {
+   "id": "concept/smith-chart",
+   "kind": "tool",
+   "access": "free",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Smith chart"
+    }
+   ]
+  }
+ ]
+}

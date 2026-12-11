@@ -1,0 +1,815 @@
+{
+ "version": 1,
+ "nodes": [
+  {
+   "id": "spectrum",
+   "kind": "root",
+   "name": "Radio spectrum",
+   "parent": null,
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Radio spectrum"
+    }
+   ]
+  },
+  {
+   "id": "band/vlf",
+   "kind": "band",
+   "name": "VLF",
+   "parent": "spectrum",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Very low frequency",
+     "expectTitle": "Very"
+    }
+   ],
+   "range": [
+    3000.0,
+    30000.0
+   ]
+  },
+  {
+   "id": "band/lf",
+   "kind": "band",
+   "name": "LF",
+   "parent": "spectrum",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Low frequency",
+     "expectTitle": "Low"
+    }
+   ],
+   "range": [
+    30000.0,
+    300000.0
+   ]
+  },
+  {
+   "id": "band/mf",
+   "kind": "band",
+   "name": "MF",
+   "parent": "spectrum",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Medium frequency",
+     "expectTitle": "Medium"
+    }
+   ],
+   "range": [
+    300000.0,
+    3000000.0
+   ]
+  },
+  {
+   "id": "band/hf",
+   "kind": "band",
+   "name": "HF",
+   "parent": "spectrum",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "High frequency",
+     "expectTitle": "High"
+    }
+   ],
+   "range": [
+    3000000.0,
+    30000000.0
+   ]
+  },
+  {
+   "id": "band/vhf",
+   "kind": "band",
+   "name": "VHF",
+   "parent": "spectrum",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Very high frequency",
+     "expectTitle": "Very"
+    },
+    {
+     "adapter": "wikidata",
+     "role": "facts",
+     "ref": "via:wikipedia",
+     "props": []
+    }
+   ],
+   "range": [
+    30000000.0,
+    300000000.0
+   ]
+  },
+  {
+   "id": "band/uhf",
+   "kind": "band",
+   "name": "UHF",
+   "parent": "spectrum",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Ultra high frequency",
+     "expectTitle": "Ultra"
+    }
+   ],
+   "range": [
+    300000000.0,
+    3000000000.0
+   ]
+  },
+  {
+   "id": "band/shf",
+   "kind": "band",
+   "name": "SHF",
+   "parent": "spectrum",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Super high frequency",
+     "expectTitle": "Super"
+    }
+   ],
+   "range": [
+    3000000000.0,
+    30000000000.0
+   ]
+  },
+  {
+   "id": "band/ehf",
+   "kind": "band",
+   "name": "EHF",
+   "parent": "spectrum",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Extremely high frequency",
+     "expectTitle": "Extremely"
+    }
+   ],
+   "range": [
+    30000000000.0,
+    300000000000.0
+   ]
+  },
+  {
+   "id": "use/am-broadcast",
+   "kind": "use",
+   "name": "AM broadcasting",
+   "parent": "band/mf",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "AM broadcasting"
+    }
+   ],
+   "edges": [
+    {
+     "type": "needs",
+     "to": "component/whip"
+    }
+   ]
+  },
+  {
+   "id": "use/shortwave",
+   "kind": "use",
+   "name": "Shortwave",
+   "parent": "band/hf",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Shortwave radio"
+    }
+   ]
+  },
+  {
+   "id": "use/fm-broadcast",
+   "kind": "use",
+   "name": "FM broadcasting",
+   "parent": "band/vhf",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "FM broadcasting"
+    }
+   ],
+   "edges": [
+    {
+     "type": "needs",
+     "to": "component/superhet"
+    }
+   ]
+  },
+  {
+   "id": "use/airband",
+   "kind": "use",
+   "name": "Aircraft voice",
+   "parent": "band/vhf",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Airband"
+    }
+   ]
+  },
+  {
+   "id": "use/marine-vhf",
+   "kind": "use",
+   "name": "Marine VHF",
+   "parent": "band/vhf",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Marine VHF radio"
+    }
+   ]
+  },
+  {
+   "id": "use/amateur-2m",
+   "kind": "use",
+   "name": "2 m amateur",
+   "parent": "band/vhf",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "2-meter band"
+    }
+   ],
+   "edges": [
+    {
+     "type": "needs",
+     "to": "component/yagi"
+    }
+   ]
+  },
+  {
+   "id": "use/mobile-cellular",
+   "kind": "use",
+   "name": "Mobile phones",
+   "parent": "band/uhf",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Cellular network"
+    }
+   ],
+   "edges": [
+    {
+     "type": "needs",
+     "to": "component/direct-conversion"
+    }
+   ]
+  },
+  {
+   "id": "use/wifi-24",
+   "kind": "use",
+   "name": "Wi-Fi 2.4 GHz",
+   "parent": "band/uhf",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Wi-Fi"
+    }
+   ],
+   "edges": [
+    {
+     "type": "needs",
+     "to": "component/ofdm"
+    },
+    {
+     "type": "needs",
+     "to": "component/patch"
+    }
+   ]
+  },
+  {
+   "id": "use/gps-l1",
+   "kind": "use",
+   "name": "GPS",
+   "parent": "band/uhf",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Global Positioning System"
+    }
+   ]
+  },
+  {
+   "id": "use/wifi-5",
+   "kind": "use",
+   "name": "Wi-Fi 5 GHz",
+   "parent": "band/shf",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Wi-Fi"
+    }
+   ],
+   "edges": [
+    {
+     "type": "needs",
+     "to": "component/ofdm"
+    }
+   ]
+  },
+  {
+   "id": "use/microwave-p2p",
+   "kind": "use",
+   "name": "Point-to-point microwave",
+   "parent": "band/shf",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Microwave transmission"
+    }
+   ],
+   "edges": [
+    {
+     "type": "needs",
+     "to": "component/dish"
+    }
+   ]
+  },
+  {
+   "id": "use/satellite-ku",
+   "kind": "use",
+   "name": "Satellite TV (Ku)",
+   "parent": "band/shf",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Ku band"
+    }
+   ],
+   "edges": [
+    {
+     "type": "needs",
+     "to": "component/dish"
+    },
+    {
+     "type": "needs",
+     "to": "component/lnb"
+    },
+    {
+     "type": "needs",
+     "to": "component/twt"
+    }
+   ]
+  },
+  {
+   "id": "use/satellite-ka",
+   "kind": "use",
+   "name": "Satellite broadband (Ka)",
+   "parent": "band/ehf",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Ka band"
+    }
+   ],
+   "edges": [
+    {
+     "type": "needs",
+     "to": "component/lnb"
+    }
+   ]
+  },
+  {
+   "id": "use/mmwave-5g",
+   "kind": "use",
+   "name": "5G millimetre wave",
+   "parent": "band/ehf",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "5G"
+    }
+   ]
+  },
+  {
+   "id": "system/transmitter",
+   "kind": "system",
+   "name": "Transmitter",
+   "parent": "spectrum",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Transmitter"
+    }
+   ]
+  },
+  {
+   "id": "system/receiver",
+   "kind": "system",
+   "name": "Receiver",
+   "parent": "spectrum",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Radio receiver"
+    }
+   ]
+  },
+  {
+   "id": "block/oscillator",
+   "kind": "block",
+   "name": "Oscillator",
+   "parent": "system/transmitter",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Electronic oscillator"
+    }
+   ]
+  },
+  {
+   "id": "block/modulator",
+   "kind": "block",
+   "name": "Modulator",
+   "parent": "system/transmitter",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Modulation"
+    }
+   ]
+  },
+  {
+   "id": "block/mixer",
+   "kind": "block",
+   "name": "Mixer",
+   "parent": "system/transmitter",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Frequency mixer"
+    }
+   ]
+  },
+  {
+   "id": "block/driver",
+   "kind": "block",
+   "name": "Driver stage",
+   "parent": "system/transmitter",
+   "bindings": []
+  },
+  {
+   "id": "block/power-amplifier",
+   "kind": "block",
+   "name": "Power amplifier",
+   "parent": "system/transmitter",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "RF power amplifier"
+    }
+   ]
+  },
+  {
+   "id": "block/filter",
+   "kind": "block",
+   "name": "Filter",
+   "parent": "system/transmitter",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Electronic filter"
+    }
+   ]
+  },
+  {
+   "id": "block/antenna",
+   "kind": "block",
+   "name": "Antenna",
+   "parent": "system/transmitter",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Antenna (radio)"
+    }
+   ]
+  },
+  {
+   "id": "block/preselector",
+   "kind": "block",
+   "name": "Preselector",
+   "parent": "system/receiver",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Preselector"
+    }
+   ]
+  },
+  {
+   "id": "block/lna",
+   "kind": "block",
+   "name": "Low-noise amplifier",
+   "parent": "system/receiver",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Low-noise amplifier"
+    }
+   ]
+  },
+  {
+   "id": "block/local-oscillator",
+   "kind": "block",
+   "name": "Local oscillator",
+   "parent": "system/receiver",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Local oscillator"
+    }
+   ]
+  },
+  {
+   "id": "block/if-stage",
+   "kind": "block",
+   "name": "IF amplifier and filter",
+   "parent": "system/receiver",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Intermediate frequency"
+    }
+   ]
+  },
+  {
+   "id": "block/demodulator",
+   "kind": "block",
+   "name": "Demodulator",
+   "parent": "system/receiver",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Demodulation"
+    }
+   ]
+  },
+  {
+   "id": "block/agc",
+   "kind": "block",
+   "name": "Automatic gain control",
+   "parent": "system/receiver",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Automatic gain control"
+    }
+   ]
+  },
+  {
+   "id": "block/pll",
+   "kind": "block",
+   "name": "Phase-locked loop",
+   "parent": "system/transmitter",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Phase-locked loop"
+    }
+   ]
+  },
+  {
+   "id": "block/adc",
+   "kind": "block",
+   "name": "Analog-to-digital converter",
+   "parent": "system/transmitter",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Analog-to-digital converter"
+    }
+   ]
+  },
+  {
+   "id": "component/superhet",
+   "kind": "component",
+   "name": "Superheterodyne receiver",
+   "parent": "system/receiver",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Superheterodyne receiver"
+    }
+   ]
+  },
+  {
+   "id": "component/direct-conversion",
+   "kind": "component",
+   "name": "Direct-conversion receiver",
+   "parent": "system/receiver",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Direct-conversion receiver"
+    }
+   ]
+  },
+  {
+   "id": "component/vco",
+   "kind": "component",
+   "name": "Voltage-controlled oscillator",
+   "parent": "block/oscillator",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Voltage-controlled oscillator"
+    }
+   ]
+  },
+  {
+   "id": "component/crystal-osc",
+   "kind": "component",
+   "name": "Crystal oscillator",
+   "parent": "block/oscillator",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Crystal oscillator"
+    }
+   ]
+  },
+  {
+   "id": "component/class-e",
+   "kind": "component",
+   "name": "Class-E amplifier",
+   "parent": "block/power-amplifier",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Electronic amplifier"
+    }
+   ]
+  },
+  {
+   "id": "component/twt",
+   "kind": "component",
+   "name": "Travelling-wave tube",
+   "parent": "block/power-amplifier",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Traveling-wave tube"
+    }
+   ]
+  },
+  {
+   "id": "component/lnb",
+   "kind": "component",
+   "name": "Low-noise block downconverter",
+   "parent": "block/lna",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Low-noise block downconverter"
+    }
+   ]
+  },
+  {
+   "id": "component/yagi",
+   "kind": "component",
+   "name": "Yagi–Uda antenna",
+   "parent": "block/antenna",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Yagi–Uda antenna"
+    }
+   ]
+  },
+  {
+   "id": "component/dish",
+   "kind": "component",
+   "name": "Parabolic antenna",
+   "parent": "block/antenna",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Parabolic antenna"
+    }
+   ]
+  },
+  {
+   "id": "component/patch",
+   "kind": "component",
+   "name": "Microstrip antenna",
+   "parent": "block/antenna",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Microstrip antenna"
+    }
+   ]
+  },
+  {
+   "id": "component/whip",
+   "kind": "component",
+   "name": "Monopole antenna",
+   "parent": "block/antenna",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Monopole antenna"
+    }
+   ]
+  },
+  {
+   "id": "component/ofdm",
+   "kind": "component",
+   "name": "OFDM",
+   "parent": "block/modulator",
+   "bindings": [
+    {
+     "adapter": "wikipedia",
+     "role": "summary",
+     "ref": "Orthogonal frequency-division multiplexing"
+    }
+   ]
+  }
+ ],
+ "chains": [
+  {
+   "id": "superhet-rx",
+   "name": "Superheterodyne receiver",
+   "blocks": [
+    "block/antenna",
+    "block/preselector",
+    "block/lna",
+    "block/local-oscillator",
+    "block/mixer",
+    "block/if-stage",
+    "block/demodulator"
+   ]
+  },
+  {
+   "id": "tx",
+   "name": "Transmitter",
+   "blocks": [
+    "block/oscillator",
+    "block/modulator",
+    "block/mixer",
+    "block/driver",
+    "block/power-amplifier",
+    "block/filter",
+    "block/antenna"
+   ]
+  }
+ ]
+}

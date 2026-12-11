@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas explorer: mock-up</title>
+<style>
+/* MOCK-UP for review. Structure comes from curation/atlas.tree.json. All prose is a labelled placeholder: in the app it is
+   the source's own text (Wikipedia lead paragraph etc.), shown with its credit line. Nothing here is Claude-written content. */
+:root{--bg:#081116;--panel:#0d1a21;--line:#18303a;--ink:#e6eef0;--mut:#8aa1a8;--trace:#3fd6c4;--hl:#f3c969}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto auto auto minmax(0,1fr);height:100dvh;overflow:hidden;font-variant-numeric:tabular-nums}
+header{grid-column:1/-1;display:flex;gap:12px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--line)}
+header b{font-weight:600}.crumb{color:var(--mut)}.crumb button{all:unset;cursor:pointer;color:var(--trace)}.crumb button:focus-visible{outline:2px solid var(--trace)}
+.ruler{grid-column:1;padding:14px 18px 6px}.ruler svg{width:100%;height:92px;display:block}
+.band rect{cursor:pointer;transition:opacity .2s}.band text{fill:var(--ink);font-size:13px;pointer-events:none}
+.band.dim rect{opacity:.25}.band.on rect{stroke:var(--hl);stroke-width:2}
+.uses{display:flex;flex-wrap:wrap;gap:8px;padding:2px 18px 10px;min-height:44px;align-items:center;color:var(--mut)}
+.chip{font:inherit;min-height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.chip:hover,.chip:focus-visible{border-color:var(--trace);outline:none}.chip.on{border-color:var(--hl);color:var(--hl)}
+.stage{grid-column:1;position:relative;overflow:hidden;perspective:1100px;perspective-origin:50% 20%;border-top:1px solid var(--line);background:radial-gradient(ellipse at 50% 0,#10262e,transparent 70%)}
+.floor{position:absolute;left:50%;top:12%;width:1100px;transform:translateX(-50%) scale(.74) rotateX(40deg) rotateZ(-6deg);transform-style:preserve-3d;transform-origin:50% 0}
+.row{display:flex;gap:26px;margin:0 0 90px;position:relative}
+.row h4{position:absolute;left:0;top:-34px;margin:0;font-weight:500;color:var(--mut);font-size:15px}
+.blk{width:132px;height:84px;border:1px solid var(--line);border-radius:10px;background:#0f2028;padding:8px 10px;position:relative;transition:transform .35s,background .3s,border-color .3s;transform-style:preserve-3d;cursor:pointer;font-size:14px;color:var(--mut)}
+.blk.lit{background:#173039;border-color:var(--trace);color:var(--ink);transform:translateZ(26px);box-shadow:0 18px 22px #0008}
+.blk.sel{border-color:var(--hl)}
+.blk::after{content:"";position:absolute;right:-26px;top:50%;width:26px;border-top:2px solid var(--line)}.blk:last-child::after{display:none}
+.blk small{display:block;margin-top:4px;color:var(--hl)}
+.pulse{position:absolute;top:0;left:0;width:14px;height:14px;border-radius:50%;background:var(--trace);box-shadow:0 0 14px var(--trace);animation:go 6s linear infinite}
+@keyframes go{from{transform:translate(0,36px)}to{transform:translate(950px,36px)}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none;display:none}.blk{transition:none}}
+.note{position:absolute;left:18px;bottom:10px;color:var(--mut);font-size:13px;max-width:60ch}
+aside{grid-column:2;grid-row:2/5;border-left:1px solid var(--line);padding:16px;overflow:auto}
+aside h2{font-size:18px;font-weight:600;margin:0 0 4px}.kind{color:var(--mut);font-size:13px;margin-bottom:12px}
+.src{border:1px dashed var(--line);border-radius:10px;padding:12px;color:var(--mut)}
+.src .ph{color:var(--ink)}.credit{font-size:12px;margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+aside h3{font-size:12px;color:var(--mut);margin:16px 0 6px;letter-spacing:.03em}aside ul{margin:0;padding-left:18px}
+@media(max-width:820px){body{grid-template-columns:1fr;overflow:auto;height:auto}aside{grid-column:1;grid-row:auto}.stage{height:520px}}
+</style></head><body>
+<header><b>Atlas</b><span class="crumb" id="crumb"></span></header>
+<div class="ruler"><svg id="ruler" viewBox="0 0 1000 92" preserveAspectRatio="none" role="img" aria-label="Radio spectrum, log scale"></svg></div>
+<div class="uses" id="uses"></div>
+<div class="stage" id="stage"><div class="floor" id="floor"></div><div class="note">Mock-up. Block lighting and variants come from the tree's <code>needs</code> edges. Descriptions will be the sources' own words.</div></div>
+<aside id="insp"></aside>
+<script>
+const T={"nodes": [{"id": "spectrum", "kind": "root", "name": "Radio spectrum", "parent": null}, {"id": "band/vlf", "kind": "band", "name": "VLF", "parent": "spectrum", "range": [3000.0, 30000.0]}, {"id": "band/lf", "kind": "band", "name": "LF", "parent": "spectrum", "range": [30000.0, 300000.0]}, {"id": "band/mf", "kind": "band", "name": "MF", "parent": "spectrum", "range": [300000.0, 3000000.0]}, {"id": "band/hf", "kind": "band", "name": "HF", "parent": "spectrum", "range": [3000000.0, 30000000.0]}, {"id": "band/vhf", "kind": "band", "name": "VHF", "parent": "spectrum", "range": [30000000.0, 300000000.0]}, {"id": "band/uhf", "kind": "band", "name": "UHF", "parent": "spectrum", "range": [300000000.0, 3000000000.0]}, {"id": "band/shf", "kind": "band", "name": "SHF", "parent": "spectrum", "range": [3000000000.0, 30000000000.0]}, {"id": "band/ehf", "kind": "band", "name": "EHF", "parent": "spectrum", "range": [30000000000.0, 300000000000.0]}, {"id": "use/am-broadcast", "kind": "use", "name": "AM broadcasting", "parent": "band/mf", "edges": [{"type": "needs", "to": "component/whip"}]}, {"id": "use/shortwave", "kind": "use", "name": "Shortwave", "parent": "band/hf"}, {"id": "use/fm-broadcast", "kind": "use", "name": "FM broadcasting", "parent": "band/vhf", "edges": [{"type": "needs", "to": "component/superhet"}]}, {"id": "use/airband", "kind": "use", "name": "Aircraft voice", "parent": "band/vhf"}, {"id": "use/marine-vhf", "kind": "use", "name": "Marine VHF", "parent": "band/vhf"}, {"id": "use/amateur-2m", "kind": "use", "name": "2 m amateur", "parent": "band/vhf", "edges": [{"type": "needs", "to": "component/yagi"}]}, {"id": "use/mobile-cellular", "kind": "use", "name": "Mobile phones", "parent": "band/uhf", "edges": [{"type": "needs", "to": "component/direct-conversion"}]}, {"id": "use/wifi-24", "kind": "use", "name": "Wi-Fi 2.4 GHz", "parent": "band/uhf", "edges": [{"type": "needs", "to": "component/ofdm"}, {"type": "needs", "to": "component/patch"}]}, {"id": "use/gps-l1", "kind": "use", "name": "GPS", "parent": "band/uhf"}, {"id": "use/wifi-5", "kind": "use", "name": "Wi-Fi 5 GHz", "parent": "band/shf", "edges": [{"type": "needs", "to": "component/ofdm"}]}, {"id": "use/microwave-p2p", "kind": "use", "name": "Point-to-point microwave", "parent": "band/shf", "edges": [{"type": "needs", "to": "component/dish"}]}, {"id": "use/satellite-ku", "kind": "use", "name": "Satellite TV (Ku)", "parent": "band/shf", "edges": [{"type": "needs", "to": "component/dish"}, {"type": "needs", "to": "component/lnb"}, {"type": "needs", "to": "component/twt"}]}, {"id": "use/satellite-ka", "kind": "use", "name": "Satellite broadband (Ka)", "parent": "band/ehf", "edges": [{"type": "needs", "to": "component/lnb"}]}, {"id": "use/mmwave-5g", "kind": "use", "name": "5G millimetre wave", "parent": "band/ehf"}, {"id": "system/transmitter", "kind": "system", "name": "Transmitter", "parent": "spectrum"}, {"id": "system/receiver", "kind": "system", "name": "Receiver", "parent": "spectrum"}, {"id": "block/oscillator", "kind": "block", "name": "Oscillator", "parent": "system/transmitter"}, {"id": "block/modulator", "kind": "block", "name": "Modulator", "parent": "system/transmitter"}, {"id": "block/mixer", "kind": "block", "name": "Mixer", "parent": "system/transmitter"}, {"id": "block/driver", "kind": "block", "name": "Driver stage", "parent": "system/transmitter"}, {"id": "block/power-amplifier", "kind": "block", "name": "Power amplifier", "parent": "system/transmitter"}, {"id": "block/filter", "kind": "block", "name": "Filter", "parent": "system/transmitter"}, {"id": "block/antenna", "kind": "block", "name": "Antenna", "parent": "system/transmitter"}, {"id": "block/preselector", "kind": "block", "name": "Preselector", "parent": "system/receiver"}, {"id": "block/lna", "kind": "block", "name": "Low-noise amplifier", "parent": "system/receiver"}, {"id": "block/local-oscillator", "kind": "block", "name": "Local oscillator", "parent": "system/receiver"}, {"id": "block/if-stage", "kind": "block", "name": "IF amplifier and filter", "parent": "system/receiver"}, {"id": "block/demodulator", "kind": "block", "name": "Demodulator", "parent": "system/receiver"}, {"id": "block/agc", "kind": "block", "name": "Automatic gain control", "parent": "system/receiver"}, {"id": "block/pll", "kind": "block", "name": "Phase-locked loop", "parent": "system/transmitter"}, {"id": "block/adc", "kind": "block", "name": "Analog-to-digital converter", "parent": "system/transmitter"}, {"id": "component/superhet", "kind": "component", "name": "Superheterodyne receiver", "parent": "system/receiver"}, {"id": "component/direct-conversion", "kind": "component", "name": "Direct-conversion receiver", "parent": "system/receiver"}, {"id": "component/vco", "kind": "component", "name": "Voltage-controlled oscillator", "parent": "block/oscillator"}, {"id": "component/crystal-osc", "kind": "component", "name": "Crystal oscillator", "parent": "block/oscillator"}, {"id": "component/class-e", "kind": "component", "name": "Class-E amplifier", "parent": "block/power-amplifier"}, {"id": "component/twt", "kind": "component", "name": "Travelling-wave tube", "parent": "block/power-amplifier"}, {"id": "component/lnb", "kind": "component", "name": "Low-noise block downconverter", "parent": "block/lna"}, {"id": "component/yagi", "kind": "component", "name": "Yagi–Uda antenna", "parent": "block/antenna"}, {"id": "component/dish", "kind": "component", "name": "Parabolic antenna", "parent": "block/antenna"}, {"id": "component/patch", "kind": "component", "name": "Microstrip antenna", "parent": "block/antenna"}, {"id": "component/whip", "kind": "component", "name": "Monopole antenna", "parent": "block/antenna"}, {"id": "component/ofdm", "kind": "component", "name": "OFDM", "parent": "block/modulator"}], "chains": [{"id": "superhet-rx", "name": "Superheterodyne receiver", "blocks": ["block/antenna", "block/preselector", "block/lna", "block/local-oscillator", "block/mixer", "block/if-stage", "block/demodulator"]}, {"id": "tx", "name": "Transmitter", "blocks": ["block/oscillator", "block/modulator", "block/mixer", "block/driver", "block/power-amplifier", "block/filter", "block/antenna"]}]};
+const N=Object.fromEntries(T.nodes.map(n=>[n.id,n]));
+const hues=["#7a6cf0","#5a8cf0","#3fb6d6","#3fd6a0","#b6d63f","#f3c969","#f09a5a","#f0657a"];
+const bands=T.nodes.filter(n=>n.kind==="band");
+const lo=Math.log10(3e3),hi=Math.log10(3e11),X=f=>(Math.log10(f)-lo)/(hi-lo)*1000;
+const fmt=f=>f>=1e9?f/1e9+" GHz":f>=1e6?f/1e6+" MHz":f/1e3+" kHz";
+let band=null,use=null,sel=null;
+const $=id=>document.getElementById(id);
+function ruler(){ $("ruler").innerHTML=bands.map((b,i)=>`<g class="band ${band&&band.id!==b.id?"dim":""} ${band&&band.id===b.id?"on":""}" data-id="${b.id}" tabindex="0" role="button" aria-label="${b.name} band"><rect x="${X(b.range[0])+1}" y="14" width="${X(b.range[1])-X(b.range[0])-2}" height="46" rx="6" fill="${hues[i]}"/><text x="${(X(b.range[0])+X(b.range[1]))/2}" y="42" text-anchor="middle">${b.name}</text><text x="${X(b.range[0])+4}" y="80" style="font-size:11px;fill:#8aa1a8">${fmt(b.range[0])}</text></g>`).join("");
+ $("ruler").querySelectorAll(".band").forEach(g=>{const go=()=>{band=N[g.dataset.id];use=null;sel=null;render()};g.onclick=go;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")go()}})}
+function usesBar(){ const us=band?T.nodes.filter(n=>n.kind==="use"&&n.parent===band.id):[];
+ $("uses").innerHTML=band?(us.length?us.map(u=>`<button class="chip ${use&&use.id===u.id?"on":""}" data-id="${u.id}">${u.name}</button>`).join(""):"No uses bound to this band yet."):"Pick a band on the ruler.";
+ $("uses").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{use=N[c.dataset.id];sel=null;render()})}
+function needs(){const m={};if(!use)return m;for(const e of use.edges||[]){const c=N[e.to];if(c)(m[c.parent]=m[c.parent]||[]).push(c)}return m}
+function stage(){ const m=needs();
+ $("floor").innerHTML=T.chains.map((c,ri)=>`<div class="row"><h4>${c.name}</h4>${ri==0?"":""}${c.blocks.map(b=>{const n=N[b],v=m[b];return `<div class="blk ${v?"lit":""} ${sel===b?"sel":""}" data-id="${b}">${n.name}${v?`<small>${v.map(x=>x.name).join(", ")}</small>`:""}</div>`}).join("")}<div class="pulse"></div></div>`).join("");
+ $("floor").querySelectorAll(".blk").forEach(e=>e.onclick=()=>{sel=e.dataset.id;render()})}
+function insp(){ const n=sel?N[sel]:use||band; const m=needs();
+ if(!n){$("insp").innerHTML="<h2>The radio spectrum</h2><div class='kind'>root</div>"+src("Radio spectrum");return}
+ const variants=sel&&use&&m[sel]?`<h3>USED BY ${use.name.toUpperCase()}</h3><ul>${m[sel].map(c=>`<li>${c.name}</li>`).join("")}</ul>`:"";
+ const users=sel?T.nodes.filter(u=>u.kind==="use"&&(u.edges||[]).some(e=>N[e.to]&&N[e.to].parent===sel)):[];
+ const uh=users.length?`<h3>VARIES ACROSS USES</h3><ul>${users.map(u=>`<li>${u.name}: ${u.edges.filter(e=>N[e.to].parent===sel).map(e=>N[e.to].name).join(", ")}</li>`).join("")}</ul>`:"";
+ $("insp").innerHTML=`<h2>${n.name}</h2><div class="kind">${n.kind}${n.range?" · "+fmt(n.range[0])+" to "+fmt(n.range[1]):""}</div>`+src(n.name)+variants+uh}
+function src(t){return `<div class="src"><div class="ph">[ Lead paragraph of the Wikipedia article for "${t}" appears here, word for word. ]</div><div class="credit">Wikipedia contributors, "${t}", revision ####. en.wikipedia.org. CC BY-SA 4.0. Retrieved ####-##-##. Used unchanged.</div></div>`}
+function crumb(){ $("crumb").innerHTML=["<button id=c0>Spectrum</button>"].concat(band?[`<button id=c1>${band.name}</button>`]:[]).concat(use?[use.name]:[]).join(" › ");
+ const a=$("c0"),b=$("c1"); if(a)a.onclick=()=>{band=use=sel=null;render()}; if(b)b.onclick=()=>{use=sel=null;render()}}
+function render(){ruler();usesBar();stage();insp();crumb()}
+render();
+</script></body></html>
