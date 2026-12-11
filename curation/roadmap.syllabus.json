@@ -164,7 +164,8 @@
     {
      "adapter": "wikipedia",
      "role": "summary",
-     "ref": "Amateur radio licensing in the United Kingdom"
+     "ref": "Radio Society of Great Britain",
+     "expectTitle": "Radio Society"
     }
    ]
   },
