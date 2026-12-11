@@ -79,7 +79,7 @@ Six stages (the existing RFtechnik-style skeleton) of topics; each topic lists i
 
 ## Proof of concept in this PR
 
-- Seed trees: 8 ITU bands, 14 uses, 2 systems, 15 blocks, 12 components, with VHF bound to Wikipedia and its Wikidata item (which Wikidata properties to read is still to choose). Roadmap seed with 8 items.
+- Seed trees: 8 ITU bands, 21 uses, each with a typical frequency range (indicative until the first fetch confirms it), 2 systems, 15 blocks, 12 components, with VHF bound to Wikipedia and its Wikidata item (which Wikidata properties to read is still to choose). Roadmap seed with 8 items.
 - Working adapters (Wikipedia, Wikidata, Open Library), pipeline, licence handling, CLI, workflow, 8 tests (all pass with the existing suite).
 - **Not done**: a real fetch. Run `node scripts/curate.ts atlas --only band/vhf --write` once the hosts are allowed, or run the `curate` workflow from the Actions tab. All Wikipedia titles and the two ISBNs in the seed are unverified until then; `expectTitle` will flag mistakes.
 
