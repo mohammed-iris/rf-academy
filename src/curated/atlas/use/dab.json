@@ -1,0 +1,27 @@
+{
+ "id": "use/dab",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Digital Audio Broadcasting",
+   "text": "Digital Audio Broadcasting (DAB) is a digital radio standard for broadcasting digital audio radio services in many countries around the world, defined, supported, marketed and promoted by the WorldDAB organization. The standard is dominant in Europe and also used in Australia and in parts of Africa. As of 2025, 55 countries are actively running DAB broadcasts as an alternative platform to analogue FM.",
+   "tagline": "Digital radio standard",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Digital Audio Broadcasting",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Digital_Audio_Broadcasting",
+    "revision": "1390702148",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

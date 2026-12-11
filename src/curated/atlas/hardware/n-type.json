@@ -1,0 +1,27 @@
+{
+ "id": "hardware/n-type",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "N connector",
+   "text": "The N connector is a threaded, weatherproof, medium-size RF connector used to join coaxial cables. It was one of the first connectors capable of carrying microwave-frequency signals, and was invented in the 1940s by Paul Neill of Bell Labs, after whom the connector is named.",
+   "tagline": "RF connector for coaxial cables",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "N connector",
+    "sourceUrl": "https://en.wikipedia.org/wiki/N_connector",
+    "revision": "1301542204",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

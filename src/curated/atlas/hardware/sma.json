@@ -1,0 +1,27 @@
+{
+ "id": "hardware/sma",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "SMA connector",
+   "text": "SMA connectors are semi-precision coaxial RF connectors developed in the 1960s as a minimal connector interface for coaxial cable with a screw-type coupling mechanism. The connector has a 50 Ω impedance. SMA was originally designed for use from DC (0 Hz) to 12 GHz, but this has been extended over time and variants are available to 18 GHz and 26.5 GHz. There are also mechanically compatible connectors such as the K-connector which operate up to 40 GHz. The SMA connector is most commonly used in microwave systems, hand-held radio and mobile telephone antennas and, more recently, with WiFi antenna systems and USB software-defined radio dongles. It is also commonly used in radio astronomy, particularly at higher frequencies (5 GHz+).",
+   "tagline": "Coaxial cable connector",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "SMA connector",
+    "sourceUrl": "https://en.wikipedia.org/wiki/SMA_connector",
+    "revision": "1388688242",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

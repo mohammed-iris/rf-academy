@@ -1,0 +1,27 @@
+{
+ "id": "component/phased-array",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Phased array",
+   "text": "In antenna theory, a phased array usually means an electronically scanned array, a computer-controlled array of antennas which creates a beam of radio waves that can be electronically steered to point in different directions without moving the antennas.",
+   "tagline": "Array of antennas creating a steerable beam",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Phased array",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Phased_array",
+    "revision": "1390221815",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

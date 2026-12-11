@@ -1,0 +1,27 @@
+{
+ "id": "hardware/tnc",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "TNC connector",
+   "text": "The TNC connector is a threaded version of the BNC connector.",
+   "tagline": "Threaded BNC connector",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "TNC connector",
+    "sourceUrl": "https://en.wikipedia.org/wiki/TNC_connector",
+    "revision": "1301181351",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

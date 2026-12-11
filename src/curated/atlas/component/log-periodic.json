@@ -1,0 +1,27 @@
+{
+ "id": "component/log-periodic",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Log-periodic antenna",
+   "text": "A log-periodic antenna (LP), also known as a log-periodic array or log-periodic aerial, is a multi-element, directional antenna designed to operate over a wide band of frequencies. It was invented by John Dunlavy in 1952.",
+   "tagline": "Multi-element, directional antenna useable over a wide band of frequencies",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Log-periodic antenna",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Log-periodic_antenna",
+    "revision": "1320710464",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

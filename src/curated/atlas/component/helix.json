@@ -1,0 +1,27 @@
+{
+ "id": "component/helix",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Helical antenna",
+   "text": "A helical antenna is an antenna consisting of one or more conducting wires wound in the form of a helix. A helical antenna made of one helical wire, the most common type, is called monofilar, while antennas with two or four wires in a helix are called bifilar, or quadrifilar, respectively.",
+   "tagline": "Antenna with conducting wires in a helix",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Helical antenna",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Helical_antenna",
+    "revision": "1365456654",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

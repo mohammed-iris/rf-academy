@@ -1,0 +1,27 @@
+{
+ "id": "hardware/waveguide",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Waveguide (radio frequency)",
+   "text": "In radio-frequency engineering and communications engineering, a waveguide is a hollow metal pipe used to carry radio waves. This type of waveguide is used as a transmission line mostly at microwave frequencies, for such purposes as connecting microwave transmitters and receivers to their antennas, in equipment such as microwave ovens, radar sets, satellite communications, and microwave radio links.",
+   "tagline": "Hollow metal pipe used to carry radio waves",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Waveguide (radio frequency)",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Waveguide_(radio_frequency)",
+    "revision": "1379680953",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

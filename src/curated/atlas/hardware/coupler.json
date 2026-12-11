@@ -1,0 +1,27 @@
+{
+ "id": "hardware/coupler",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Power dividers and directional couplers",
+   "text": "Power dividers and directional couplers are passive devices used mostly in the field of radio technology. They couple a defined amount of the electromagnetic power in a transmission line to a port enabling the signal to be used in another circuit. An essential feature of directional couplers is that they only couple power flowing in one direction. Power entering the output port is coupled to the isolated port but not to the coupled port. A directional coupler designed to split power equally between two ports is called a hybrid coupler.",
+   "tagline": "Radio technology devices",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Power dividers and directional couplers",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Power_dividers_and_directional_couplers",
+    "revision": "1330543120",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

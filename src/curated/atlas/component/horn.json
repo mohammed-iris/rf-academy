@@ -1,0 +1,27 @@
+{
+ "id": "component/horn",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Horn antenna",
+   "text": "A horn antenna or microwave horn is an antenna that consists of a flaring metal waveguide shaped like a horn to direct radio waves in a beam. Horns are widely used as antennas at UHF and microwave frequencies, above 300 MHz. They are used as feed antennas for larger antenna structures such as parabolic antennas, as standard calibration antennas to measure the gain of other antennas, and as directive antennas for such devices as radar guns, automatic door openers, and microwave radiometers. Their advantages are moderate directivity, broad bandwidth, low losses, and simple construction and adjustment.",
+   "tagline": "Funnel-shaped waveguide radio device",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Horn antenna",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Horn_antenna",
+    "revision": "1388382243",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

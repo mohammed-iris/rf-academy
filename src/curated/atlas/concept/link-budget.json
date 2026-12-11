@@ -1,0 +1,27 @@
+{
+ "id": "concept/link-budget",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Link budget",
+   "text": "A link budget is an accounting of all of the power gains and losses that a communication signal experiences in a telecommunication system, from a transmitter, through a communication channel such as radio waves, cables, waveguides, or optical fibers, to the receiver. It is an equation giving the received power from the transmitter power, after the attenuation of the transmitted signal due to propagation, as well as the antenna gains and feedline and other losses, and amplification of the signal in the receiver or any repeaters it passes through. A link budget is a design aid, calculated during the design of a communication system to determine the received power, to ensure that the information is received intelligibly with an adequate signal-to-noise ratio. In most real-world systems, the losses must be estimated to some degree, and may vary. A link margin is therefore specified as a safety margin between the received power and minimum power required by the receiver to accurately detect the signal. The link margin is chosen based on the anticipated severity of a communications dropout and can be reduced by the use of mitigating techniques such as antenna diversity or multiple-input and multiple-output (MIMO).",
+   "tagline": "Accounting of signal gains and losses in communications",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Link budget",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Link_budget",
+    "revision": "1379736720",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}
