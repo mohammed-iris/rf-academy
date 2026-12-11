@@ -1,0 +1,27 @@
+{
+ "id": "use/cb-radio",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Citizens band radio",
+   "text": "Citizens band radio is a land mobile radio system, a system allowing short-distance one-to-many bidirectional voice communication among individuals, using two-way radios operating near 27 MHz in the high frequency or shortwave band. Citizens band is distinct from other personal radio service allocations such as FRS, GMRS, MURS, UHF CB and the Amateur Radio Service. In many countries, CB operation does not require a license and may be used for business or personal communications.",
+   "tagline": "Land mobile radio system",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Citizens band radio",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Citizens_band_radio",
+    "revision": "1385900948",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

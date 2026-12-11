@@ -1,0 +1,27 @@
+{
+ "id": "use/nfc",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Near-field communication",
+   "text": "Near-field communication (NFC) is a set of communication protocols that enables communication between two electronic devices over a distance of 4 cm or less. NFC offers a low-speed connection through a simple setup that can be used for the bootstrapping of capable wireless connections. Like other proximity card technologies, NFC is based on inductive coupling between two electromagnetic coils present on an NFC-enabled device such as a smartphone. NFC communicating in one or both directions uses a frequency of 13.56 MHz in the globally available unlicensed radio-frequency ISM band, compliant with the ISO/IEC 18000-3 air-interface standard at data rates ranging from 106 to 848 kbit/s.",
+   "tagline": "Set of device communication protocols",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Near-field communication",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Near-field_communication",
+    "revision": "1390200707",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

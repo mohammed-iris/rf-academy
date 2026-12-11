@@ -1,0 +1,27 @@
+{
+ "id": "hardware/circulator",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Circulator",
+   "text": "In electrical engineering, a circulator is a passive, non-reciprocal three- or four-port device that only allows a microwave or radio-frequency (RF) signal to exit through the port directly after the one it entered. Optical circulators have similar behavior. Ports are where an external waveguide or transmission line, such as a microstrip line or a coaxial cable, connects to the device. For a three-port circulator, a signal applied to port 1 only comes out of port 2; a signal applied to port 2 only comes out of port 3; a signal applied to port 3 only comes out of port 1. An ideal three-port circulator thus has the following scattering matrix:",
+   "tagline": "Electronic circuit in which a signal entering any port exits at the next port",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Circulator",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Circulator",
+    "revision": "1369612375",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "id": "hardware/balun",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Balun",
+   "text": "A balun is an electrical device that allows balanced and unbalanced lines to be interfaced without disturbing the impedance arrangement of either line. A balun can take many forms and may include devices that also transform impedances but need not do so. Sometimes, in the case of transformer baluns, they use magnetic coupling but need not do so. Common-mode chokes are also used as baluns and work by eliminating, rather than rejecting, common mode signals.",
+   "tagline": "Electrical device",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Balun",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Balun",
+    "revision": "1385179995",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

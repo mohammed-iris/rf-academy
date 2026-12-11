@@ -1,0 +1,27 @@
+{
+ "id": "use/bluetooth",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Bluetooth",
+   "text": "Bluetooth is a short-range wireless technology standard that is used for exchanging data between fixed and mobile devices over short distances and building personal area networks (PANs). In the most widely used mode, transmission power is limited to 2.5 milliwatts, giving it a very short range of up to 10 metres (33 ft). It employs UHF radio waves in the ISM bands, from 2.402 GHz to 2.48 GHz. It serves as an alternative to wired connections, and is mainly used to exchange files between nearby portable devices, to connect cell phones and music players with wireless headphones, wireless speakers, HIFI systems, or car audio, and for wireless transmission between TVs and soundbars.",
+   "tagline": "Short-range wireless technology standard",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Bluetooth",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Bluetooth",
+    "revision": "1387923531",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

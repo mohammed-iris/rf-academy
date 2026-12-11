@@ -1,0 +1,27 @@
+{
+ "id": "concept/noise-figure",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Noise figure",
+   "text": "Noise figure (NF) and noise factor (F) are figures of merit that indicate degradation of the signal-to-noise ratio (SNR) that is caused by components in a signal chain. These figures of merit are used to evaluate the performance of an amplifier or a radio receiver, with lower values indicating better performance.",
+   "tagline": "Number used to evaluate the performance of an amplifier",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Noise figure",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Noise_figure",
+    "revision": "1336033637",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

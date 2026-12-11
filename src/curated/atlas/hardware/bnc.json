@@ -1,0 +1,27 @@
+{
+ "id": "hardware/bnc",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "BNC connector",
+   "text": "The BNC connector is a miniature quick-connect/disconnect radio-frequency connector for coaxial cable. It was introduced on military radio equipment in the 1940s and has since become widely used in radio systems and as a common type of video connector. It has a twist-to-lock design, where two lugs on the female connector engage slots in the shell of the male one.",
+   "tagline": "Radio-frequency connector for coaxial cable",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "BNC connector",
+    "sourceUrl": "https://en.wikipedia.org/wiki/BNC_connector",
+    "revision": "1381403264",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

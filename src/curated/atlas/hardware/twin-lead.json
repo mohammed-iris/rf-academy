@@ -1,0 +1,27 @@
+{
+ "id": "hardware/twin-lead",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Twin-lead",
+   "text": "Twin lead cable is a two-conductor flat cable used as a balanced transmission line to carry radio frequency (RF) signals. It is constructed of two, stranded copper wires, or solid copper-clad steel wires. The wires are held a fixed distance apart by a plastic ribbon that is a good insulator at radio frequencies. It is also called ribbon cable. The uniform spacing of the wires is the key to the cable's function as a transmission line: Any abrupt change in spacing would cause some of the signal to reflect back toward the source, rather than passing through. The plastic also covers and insulates the wires.",
+   "tagline": "Two-conductor flat cable used to carry radio frequency signals",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Twin-lead",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Twin-lead",
+    "revision": "1374799441",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "id": "component/dipole",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Dipole antenna",
+   "text": "In radio and telecommunications, a dipole antenna or doublet\nis one of the two simplest and most widely used types of antenna; the other is the monopole. The dipole is any one of a class of antennas producing a radiation pattern approximating that of an elementary electric dipole with a radiating structure supporting a line current so energized that the current has only one node at each far end. A dipole antenna commonly consists of two identical conductive elements such as metal wires or rods. The driving current from the transmitter is applied, or for receiving antennas the output signal to the receiver is taken, between the two halves of the antenna. Each side of the feedline to the transmitter or receiver is connected to one of the conductors. This contrasts with a monopole antenna, which consists of a single rod or conductor with one side of the feedline connected to it, and the other side connected to some type of ground. A common example of a dipole is the rabbit ears television antenna found on broadcast television sets. All dipoles are electrically equivalent to two monopoles mounted end-to-end and fed with opposite phases, with the ground plane between them made virtual by the opposing monopole.",
+   "tagline": "Antenna consisting of two rod-shaped conductors",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Dipole antenna",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Dipole_antenna",
+    "revision": "1382744782",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

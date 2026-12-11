@@ -1,0 +1,27 @@
+{
+ "id": "concept/sensitivity",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Sensitivity (electronics)",
+   "text": "The sensitivity of an electronic device, such as a communications system receiver, or detection device, such as a PIN diode, is the minimum magnitude of input signal required to produce a specified output signal having a specified signal-to-noise ratio, or other specified criteria. In general, it is the signal level required for a particular quality of received information.",
+   "tagline": "Minimum magnitude of input signal to produce a specified output by an electronic device",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Sensitivity (electronics)",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Sensitivity_(electronics)",
+    "revision": "1371043333",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

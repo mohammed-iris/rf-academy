@@ -1,0 +1,27 @@
+{
+ "id": "hardware/attenuator",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Attenuator (electronics)",
+   "text": "An attenuator is a passive broadband electronic device that reduces the power of a signal without appreciably distorting its waveform.",
+   "tagline": "Type of electronic component",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Attenuator (electronics)",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Attenuator_(electronics)",
+    "revision": "1373727243",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "id": "use/tv-uhf",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Digital terrestrial television",
+   "text": "Digital terrestrial television is a broadcast technology that transmits television signals digitally over the air, replacing analog transmission methods. It has become the primary form of free-to-air broadcasting in many countries, offering improved picture quality and the capacity to carry multiple channels within a single frequency. Reception typically requires a television antenna and a compatible receiver, such as a HD/UHD TV or set-top box.",
+   "tagline": "Broadcast television technology",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Digital terrestrial television",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Digital_terrestrial_television",
+    "revision": "1389180504",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}

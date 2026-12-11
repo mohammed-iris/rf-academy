@@ -1,0 +1,27 @@
+{
+ "id": "hardware/coax",
+ "parts": [
+  {
+   "role": "summary",
+   "adapter": "wikipedia",
+   "title": "Coaxial cable",
+   "text": "Coaxial cable, or coax, is a type of electrical cable consisting of an inner center conductor surrounded by a concentric conducting shield, with the two separated by a dielectric ; many coaxial cables also have a protective outer sheath or jacket. The term coaxial refers to the inner conductor and the outer shield sharing a geometric axis.",
+   "tagline": "Electrical cable with concentric conductors",
+   "attribution": {
+    "author": "Wikipedia contributors",
+    "title": "Coaxial cable",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Coaxial_cable",
+    "revision": "1388591020",
+    "retrieved": "2026-12-11T08:14:11.531Z",
+    "licence": {
+     "spdx": "CC-BY-SA-4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "attributionRequired": true,
+     "shareAlike": true,
+     "nonCommercial": false
+    },
+    "verbatim": true
+   }
+  }
+ ]
+}
