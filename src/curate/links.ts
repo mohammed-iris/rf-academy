@@ -82,8 +82,8 @@ const registrable = (u: string): string => new URL(u).hostname.split(".").slice(
 
 export async function checkLink(l: RefLink, fetchFn: LinkFetch, userAgent: string, now: string, timeoutMs = 30_000): Promise<LinkCheck> {
   const first = await checkOnce(l, fetchFn, userAgent, now, timeoutMs);
-  if (first.status !== "error") return first;
-  await new Promise((r) => setTimeout(r, 2000));
+  if (first.status !== "error" && first.httpStatus !== 429) return first;
+  await new Promise((r) => setTimeout(r, first.httpStatus === 429 ? 10_000 : 2000));
   return checkOnce(l, fetchFn, userAgent, now, timeoutMs);
 }
 
