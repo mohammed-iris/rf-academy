@@ -285,5 +285,186 @@
    ]
   }
  ],
- "checks": []
+ "checks": [
+  {
+   "id": "textbook/steer-rf",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "ok",
+   "httpStatus": 200,
+   "finalUrl": "https://repository.lib.ncsu.edu/server/api/core/bitstreams/a20b497c-5449-44ad-a010-80b1becbe5ec/content",
+   "pageTitle": "NC State University Libraries Bot Detection"
+  },
+  {
+   "id": "textbook/openstax-physics-2",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "ok",
+   "httpStatus": 200,
+   "finalUrl": "https://openstax.org/details/books/university-physics-volume-2",
+   "pageTitle": "OpenStax"
+  },
+  {
+   "id": "textbook/pozar-wiley",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "redirected",
+   "httpStatus": 200,
+   "finalUrl": "https://www.wiley.com/en-us/shop/general-introductory-electrical-electronics-engineering/microwave-engineering-4th-edition-p-9780470631553",
+   "pageTitle": "Microwave Engineering, 4th Edition | Wiley"
+  },
+  {
+   "id": "course/mit-6013",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "ok",
+   "httpStatus": 200,
+   "finalUrl": "https://ocw.mit.edu/courses/6-013-electromagnetics-and-applications-spring-2009/",
+   "pageTitle": "Electromagnetics and Applications | Electrical Engineering and Computer Science | MIT OpenCourseWare"
+  },
+  {
+   "id": "course/hackaday-antenna-basics",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "blocked",
+   "httpStatus": 403,
+   "message": "HTTP 403"
+  },
+  {
+   "id": "video/hackaday-antenna-series",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "ok",
+   "httpStatus": 200,
+   "finalUrl": "https://hackaday.com/2021/07/15/new-video-series-learning-antenna-basics-with-karen-rucker/",
+   "pageTitle": "New Video Series: Learning Antenna Basics With Karen Rucker | Hackaday"
+  },
+  {
+   "id": "video/gammell-rf",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "blocked",
+   "httpStatus": 403,
+   "message": "HTTP 403"
+  },
+  {
+   "id": "video/w2aew-index",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "ok",
+   "httpStatus": 200,
+   "finalUrl": "https://www.qsl.net/w2aew/youtube/W2AEW_video_index.pdf"
+  },
+  {
+   "id": "video/rftechnik",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "ok",
+   "httpStatus": 200,
+   "finalUrl": "https://www.youtube.com/@RFtechnik"
+  },
+  {
+   "id": "standard/ieee-802-11",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "ok",
+   "httpStatus": 200,
+   "finalUrl": "https://www.ieee802.org/11/",
+   "pageTitle": "IEEE 802.11, The Working Group Setting the Standards for Wireless LANs"
+  },
+  {
+   "id": "standard/3gpp",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "ok",
+   "httpStatus": 200,
+   "finalUrl": "https://www.3gpp.org/specifications-technologies",
+   "pageTitle": "Specifications & Technologies: 3GPP"
+  },
+  {
+   "id": "standard/itu-rr",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "ok",
+   "httpStatus": 200,
+   "finalUrl": "https://www.itu.int/pub/R-REG-RR",
+   "pageTitle": "Radio Regulations"
+  },
+  {
+   "id": "standard/etsi",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "ok",
+   "httpStatus": 200,
+   "finalUrl": "https://www.etsi.org/standards/",
+   "pageTitle": "Search & Download ETSI Standards (EN, TS, TR) - ETSI"
+  },
+  {
+   "id": "regulation/fcc-table",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "blocked",
+   "httpStatus": 403,
+   "message": "HTTP 403"
+  },
+  {
+   "id": "regulation/ecfr-2-106",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "redirected",
+   "httpStatus": 200,
+   "finalUrl": "https://unblock.federalregister.gov/",
+   "pageTitle": "Federal Register :: Request Access"
+  },
+  {
+   "id": "regulation/ntia-chart",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "ok",
+   "httpStatus": 200,
+   "finalUrl": "https://www.ntia.gov/page/united-states-frequency-allocation-chart",
+   "pageTitle": "United States Frequency Allocation Chart | National Telecommunications and Information Administration"
+  },
+  {
+   "id": "regulation/ofcom-table",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "blocked",
+   "httpStatus": 403,
+   "message": "HTTP 403"
+  },
+  {
+   "id": "regulation/cept-efis",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "ok",
+   "httpStatus": 200,
+   "finalUrl": "https://efis.cept.org/",
+   "pageTitle": "ECO Frequency Information System"
+  },
+  {
+   "id": "glossary/electropedia",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "blocked",
+   "httpStatus": 403,
+   "message": "HTTP 403"
+  },
+  {
+   "id": "vendor/analog-devices-rf",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "error",
+   "message": "The operation was aborted due to timeout"
+  },
+  {
+   "id": "vendor/minicircuits",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "ok",
+   "httpStatus": 200,
+   "finalUrl": "https://www.minicircuits.com/",
+   "pageTitle": "Mini Circuits | Global Leader of RF and Microwave Components"
+  },
+  {
+   "id": "vendor/qorvo",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "blocked",
+   "httpStatus": 429,
+   "message": "HTTP 429"
+  },
+  {
+   "id": "site/arrl",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "ok",
+   "httpStatus": 200,
+   "finalUrl": "https://www.arrl.org/",
+   "pageTitle": "ARRL - Home"
+  },
+  {
+   "id": "site/rsgb",
+   "checked": "2026-12-11T07:21:05.943Z",
+   "status": "error",
+   "message": "fetch failed"
+  }
+ ]
 }
