@@ -382,4 +382,4 @@ a.at-ref:hover{border-color:var(--ink)}.at-ref b{font-weight:600;overflow-wrap:a
 .lb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .lb td.num{font-variant-numeric:tabular-nums;white-space:nowrap}.lb tr.key td{font-weight:600}.lb tr.on td{background:color-mix(in srgb,var(--trace) 18%,transparent);font-weight:600}
 .lb-sec p{max-width:70ch}
-@media(max-width:640px){.lb-controls,.lb-cards{grid-template-columns:minmax(0,1fr)}.lb-cv{height:320px}}
+@media(max-width:640px){.lb .tbl{overflow:visible}.lb table{font-size:12.5px}.lb td,.lb th{padding:5px 4px}.lb td.num{white-space:normal}.lb-controls,.lb-cards{grid-template-columns:minmax(0,1fr)}.lb-cv{height:320px}}
