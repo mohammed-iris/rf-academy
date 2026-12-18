@@ -131,7 +131,7 @@ export function linkBudgetView(main: HTMLElement): () => void {
     if (!w || !h) return;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     const g = cv.getContext("2d")!; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-    const narrow = w < 520, L = narrow ? 44 : 56, R = narrow ? 52 : 66, T = 14, B = 44, pw = w - L - R, ph = h - T - B;
+    const narrow = w < 520, L = narrow ? 58 : 60, R = narrow ? 74 : 72, T = 14, B = 44, pw = w - L - R, ph = h - T - B;
     const top = yTop(p), span = 1.8 * v.bwMHz, x0 = -span / 2;
     const X = (f: number) => L + ((f - x0) / span) * pw, Y = (d: number) => T + ((top - d) / (top - Y_MIN)) * ph;
     g.font = `${narrow ? 11 : 12}px system-ui, sans-serif`; g.lineWidth = 1;
@@ -140,12 +140,12 @@ export function linkBudgetView(main: HTMLElement): () => void {
     g.textAlign = "right";
     for (let d = Y_MIN; d <= top; d += 10) { g.beginPath(); g.moveTo(L, Y(d)); g.lineTo(L + pw, Y(d)); g.stroke(); if (d % 20 === 0) g.fillText(String(d), L - 6, Y(d)); }
     g.textAlign = "left";
-    for (let d = Math.ceil(Y_MIN / 20) * 20; d <= top; d += 20) g.fillText(fmtMw(dbmToMw(d)).replace(/^1\.00 /, "1 "), L + pw + 6, Y(d));
+    for (let d = Math.ceil(Y_MIN / 20) * 20; d <= top; d += 20) g.fillText(fmtMw(dbmToMw(d)).replace(/^1\.00 /, "1 ").replace(/^10\.0 /, "10 "), L + pw + 4, Y(d));
     const tick = v.bwMHz >= 80 ? 20 : v.bwMHz >= 40 ? 10 : 5; g.textAlign = "center"; g.textBaseline = "top";
     for (let f = Math.ceil(x0 / tick) * tick; f <= -x0; f += tick) { g.beginPath(); g.moveTo(X(f), T); g.lineTo(X(f), T + ph); g.stroke(); g.fillText(String(f), X(f), T + ph + 4); }
     g.fillText("Frequency offset from channel centre (MHz)", L + pw / 2, h - 18);
-    g.save(); g.translate(12, T + ph / 2); g.rotate(-Math.PI / 2); g.textBaseline = "top"; g.fillText("dBm per MHz", 0, 0); g.restore();
-    g.save(); g.translate(w - 12, T + ph / 2); g.rotate(Math.PI / 2); g.textBaseline = "top"; g.fillText("linear, per MHz", 0, 0); g.restore();
+    g.save(); g.translate(10, T + ph / 2); g.rotate(-Math.PI / 2); g.textBaseline = "top"; g.fillText("dBm per MHz", 0, 0); g.restore();
+    g.save(); g.translate(w - 10, T + ph / 2); g.rotate(Math.PI / 2); g.textBaseline = "top"; g.fillText("linear, per MHz", 0, 0); g.restore();
     g.strokeStyle = col.line; g.strokeRect(L, T, pw, ph);
     // channel edges
     g.setLineDash([2, 4]); g.beginPath(); for (const e of [-v.bwMHz / 2, v.bwMHz / 2]) { g.moveTo(X(e), T); g.lineTo(X(e), T + ph); } g.stroke();
