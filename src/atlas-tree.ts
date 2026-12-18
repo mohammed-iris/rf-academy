@@ -17,7 +17,7 @@ export const ATLAS_TREE: MapNode = {
     { id: "lines", label: "Lines and matching", note: "Getting the power there", children: [
       { id: "standing-waves", label: "Standing waves and VSWR", href: "#standing-waves" }, { id: "smith", label: "Smith chart" }] },
     { id: "links", label: "Radio links", note: "How the parts change with the carrier", children: [
-      { id: "mw", label: "MW and FM broadcasting" }, { id: "mobile", label: "Mobile networks" }, { id: "wifi", label: "Wi-Fi", href: "#wifi" },
+      { id: "mw", label: "MW and FM broadcasting" }, { id: "mobile", label: "Mobile networks" }, { id: "wifi", label: "Wi-Fi", href: "#wifi" }, { id: "wifi-link-budget", label: "Wi-Fi link budget and SNR", href: "#lab/link-budget" },
       { id: "microwave", label: "Microwave point to point", href: "#microwave" }, { id: "satellite", label: "Satellite", href: "#satellite" }] },
   ],
 };
