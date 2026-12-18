@@ -13,6 +13,7 @@ import { bands as atlasBands, toHash, uses as atlasUses } from "./atlas/data";
 import { roadmapView, SHELVES } from "./views/roadmap";
 import { entryView } from "./views/entry";
 import { lessonView } from "./views/lesson";
+import { linkBudgetView } from "./views/linkbudget";
 import { spectrumView } from "./views/spectrum";
 
 const app = document.querySelector<HTMLElement>("#app")!;
@@ -33,10 +34,10 @@ const SIDE: Record<Section, () => string> = {
     <h3>Bands and services</h3><div class="nav">${atlasBands.map((b) => link(`#atlas/spectrum/${toHash(b.id)}`, esc(b.name)) + atlasUses.filter((u) => u.parent === b.id).map((u) => link(`#atlas/spectrum/${toHash(u.id)}`, esc(u.name), 'class="sub"')).join("")).join("")}</div>
     <h3>Earlier pages</h3><div class="nav">${link("#atlas/map", "Map")}${link("#spectrum", "Spectrum (classic)")}${link("#antennas", "Antenna lessons")}</div>
     ${[...groups].map(([k, list]) => `<h3>${esc(LEVEL[k] ?? k)}</h3><div class="nav">${list.map((e) => link(`#${e.id}`, esc(e.title))).join("")}</div>`).join("")}
-    <h3>Lessons</h3><div class="nav">${Object.entries(LESSONS).map(([k, l]) => link(`#${k}`, esc(l.title))).join("")}</div>`,
+    <h3>Lessons</h3><div class="nav">${Object.entries(LESSONS).map(([k, l]) => link(`#${k}`, esc(l.title)) + (k === "wifi" ? link("#lab/link-budget", "Link budget and SNR", 'class="sub"') : "")).join("")}</div>`,
   roadmap: () => `<h3>Roadmap</h3><div class="nav">${link("#roadmap", "Overview")}${SHELVES.map((x) => link(`#roadmap/${x.id}`, esc(x.title))).join("")}</div>`,
   lab: () => `<h3>Radio Lab</h3><div class="nav">${link("#lab", "Transmit chain")}${link("#lab/tour", "2-minute tour")}</div>
-    <h3>Ideas</h3><div class="nav"><span class="na">Antenna length</span><span class="na">Link budget</span><span class="na">Switch-on transient</span></div>`,
+    <h3>More experiments</h3><div class="nav">${link("#lab/link-budget", "Wi-Fi link budget")}</div><h3>Ideas</h3><div class="nav"><span class="na">Antenna length</span><span class="na">Switch-on transient</span></div>`,
 };
 
 document.documentElement.classList.add("mode-beginner"); // plain names first, technical names beside them
@@ -81,6 +82,8 @@ function route() {
     cleanup = atlasView(main, insp, tab, sel);
   } else if (h === "roadmap" || h.startsWith("roadmap/")) {
     sec = "roadmap"; crumb.innerHTML = ""; app.classList.add("no-insp"); insp.replaceChildren(); cleanup = roadmapView(main, h.split("/")[1]);
+  } else if (h === "lab/link-budget" || h === "wifi-link-budget") {
+    sec = "lab"; crumb.innerHTML = `<a href="#lab">Radio Lab</a> › <a href="#wifi">Wi-Fi</a> › <b>Link budget</b>`; app.classList.add("no-insp"); insp.replaceChildren(); cleanup = linkBudgetView(main);
   } else if (h === "lab" || h.startsWith("lab/")) {
     sec = "lab"; sideDefault = true; crumb.innerHTML = `<b>Radio Lab</b> › Transmit chain`;
     app.classList.add("fit", "no-insp"); insp.replaceChildren(); cleanup = benchView(main, h.split("/")[1]);
@@ -100,7 +103,7 @@ function route() {
   if (sec !== sideFor) { sideFor = sec; side.innerHTML = sec ? SIDE[sec]() : ""; setSide(sideDefault); }
   else setSide(sideOff);
   app.querySelectorAll<HTMLAnchorElement>(".tabs a").forEach((a) => { const on = a.dataset.s === sec; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  side.querySelectorAll<HTMLAnchorElement>("a").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${h}` || (h === "story" && a.getAttribute("href") === "#story") || (h === "lab" && a.getAttribute("href") === "#lab")));
+  side.querySelectorAll<HTMLAnchorElement>("a").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${h}` || (h === "story" && a.getAttribute("href") === "#story") || (h === "lab" && a.getAttribute("href") === "#lab") || (h === "wifi-link-budget" && a.getAttribute("href") === "#lab/link-budget")));
   if (window.matchMedia("(max-width:820px)").matches) setSide(true); // on a phone the sidebar is a drawer: closed after every move
   main.scrollTop = 0;
 }

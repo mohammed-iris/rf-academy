@@ -373,3 +373,13 @@ a.at-ref:hover{border-color:var(--ink)}.at-ref b{font-weight:600;overflow-wrap:a
 .at-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin:3px 7px 0 0;flex:none;border:1.5px solid var(--mut)}.at-dot.t{background:var(--ink);border-color:var(--ink)}.at-dot.p{background:linear-gradient(90deg,var(--mut) 50%,transparent 50%)}.at-dot.n{border-style:dotted}
 .at-key{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;font-size:11.5px;color:var(--mut);padding:0 8px 6px}.at-key .at-dot{margin:0 2px 0 6px}.at-key .at-dot:first-child{margin-left:0}
 .at-tp .tp-rotv{--tp-blade-value-width:230px}
+/* Wi-Fi link budget lesson */
+.lb-cards{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.lb-cards .stat small{display:block;font-size:12px;margin-top:2px}
+.lb-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:8px 0 10px}
+.lb fieldset.ctl{margin:0;min-width:0;gap:6px}.lb fieldset.ctl legend{font-weight:600;padding:0 6px}.lb .lb-f label{display:flex;justify-content:space-between;gap:8px;font-weight:500}.lb .lb-f label span{color:var(--trace);white-space:nowrap}
+.lb .lb-f input[type=range]{width:100%;min-height:32px;accent-color:var(--trace);margin:0}.lb .lb-f select{width:100%;margin-top:4px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px;font:inherit}
+.lb-graph{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}.lesson.lb canvas.lb-cv{background:transparent;border:0;border-radius:0}.lb-cv{display:block;width:100%;height:clamp(300px,46vh,420px)}
+.lb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lb td.num{font-variant-numeric:tabular-nums;white-space:nowrap}.lb tr.key td{font-weight:600}.lb tr.on td{background:color-mix(in srgb,var(--trace) 18%,transparent);font-weight:600}
+.lb-sec p{max-width:70ch}
+@media(max-width:640px){.lb-controls,.lb-cards{grid-template-columns:minmax(0,1fr)}.lb-cv{height:320px}}
