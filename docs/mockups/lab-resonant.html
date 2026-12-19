@@ -85,30 +85,23 @@ canvas{display:block;width:100%}
 @media(max-width:1180px){.app{grid-template-columns:220px minmax(0,1fr)}.right{display:none}}
 @media(max-width:800px){body{height:auto}.app{display:block;overflow:visible;padding:12px}.col{overflow:visible;margin-bottom:14px}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}.right{display:block}.big{font-size:36px}.top{gap:10px;padding:0 12px;overflow:auto}.brand span{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.big small{margin:0 0 0 6px}
-.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:center}
-.res .l .big{margin:8px 0 10px}
-.bar{position:relative;height:10px;border-radius:6px;background:var(--line2);margin:42px 0 24px}
-.bar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--acc);opacity:.9}
-.bar.bad .fill{background:var(--fail)}.bar.good .fill{background:var(--pass)}
-.bar .tick{position:absolute;top:-4px;width:1px;height:18px;background:var(--line)}
-.bar .tick.tg{background:var(--ink);width:2px;top:-7px;height:24px}
-.bar .tl{position:absolute;top:19px;transform:translateX(-50%);font:10px var(--micro);color:var(--faint);white-space:nowrap}
-.bar .tgl{position:absolute;top:-26px;transform:translateX(-50%);font:500 10px var(--micro);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
-.bar .pin{position:absolute;top:-7px;width:4px;height:24px;border-radius:2px;background:var(--ink);transform:translateX(-50%)}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line2)}
-.stat b{display:block;font-size:20px;font-weight:600;letter-spacing:-.01em;margin-top:4px}.stat span{font-size:12px;color:var(--mut)}
-.fgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
-.field label{font:500 10.5px var(--micro);letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
-.hint{font-size:11.5px;color:var(--faint)}
-.mtable tr.cur td{background:var(--acc-weak);color:var(--acc);font-weight:500}.mtable tr.tg td:first-child{box-shadow:inset 3px 0 0 var(--ink)}
-.explain{max-width:72ch;color:var(--mut);margin:0 0 8px}
-.warnchip{background:var(--warn-bg);color:var(--warn);border-color:transparent}
-.scope{background:var(--card)}
-@media(max-width:800px){.res{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tool{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card);color:var(--ink)}
+.tool:hover{border-color:var(--acc);text-decoration:none}
+.tool b{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.tool p{margin:0;color:var(--mut);font-size:13px;flex:1}
+.tool .go{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--acc);font-weight:500}
+.tool .go small{font:10.5px var(--micro);letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:400}
+.pairs{display:flex;gap:5px;flex-wrap:wrap}
+.pairs .chip{font-size:11.5px;padding:2px 8px}
+.rule{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rule .card{margin:0;background:var(--bg);box-shadow:none}
+.rule .card h3{margin-bottom:6px}
+.hero{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:800px){.rule{grid-template-columns:1fr}}
 
 </style></head><body>
-<div class="mockbar"><b>Mock-up</b> for review, not the app. Direction: “resonant curiosity”. Anything marked <span class="ph">placeholder</span> is dummy. Light and dark: use the toggle (or add <code>?theme=dark</code>).</div>
+<div class="mockbar"><b>Mock-up</b> for review, not the app. Direction: “resonant curiosity”. Anything marked <span class="ph">placeholder</span> is dummy. Light by default; the toggle switches to dark (or add <code>?theme=dark</code>).</div>
 <header class="top">
  <a class="brand" href="#" aria-label="RF Academy"><svg viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round"><path d="M2 12c2.5-8 4.5-8 7 0s4.5 8 7 0 3-6 6-3"/></svg><span>RF Academy</span></a>
  <nav class="tabs" aria-label="Sections"><span class="off" title="Not part of this mock-up">Story</span><a href="atlas-resonant.html" class="">Atlas</a><span class="off" title="Not part of this mock-up">Roadmap</span><a href="lab-resonant.html" class="on">Lab</a></nav>
@@ -116,10 +109,9 @@ canvas{display:block;width:100%}
  <button class="iconbtn" id="theme" type="button" aria-label="Toggle dark theme"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg><span>Dark</span></button>
 </header>
 <div class="app">
- <aside class="col left" aria-label="Experiments"><div class="card" style="padding:8px"><div class="list" id="exps"></div></div>
-  <p class="note" style="padding:0 6px">Only the two experiments that exist in the app today are live here. “Planned” ones are labels, not designs.</p></aside>
+ <aside class="col left" aria-label="Lab sections"><div class="card" style="padding:8px"><div class="list" id="exps"></div></div></aside>
  <main class="col" id="main"></main>
- <aside class="col right" id="right" aria-label="Related and next"></aside>
+ <aside class="col right" id="right" aria-label="About this split"></aside>
 </div>
 
 <script>
@@ -127,161 +119,47 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function setTheme(t){document.documentElement.dataset.theme=t;const b=$("#theme");if(b)b.querySelector("span").textContent=t==="dark"?"Light":"Dark";document.dispatchEvent(new Event("themechange"))}
-(function(){const q=new URLSearchParams(location.search).get("theme");setTheme(q||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));
+(function(){const q=new URLSearchParams(location.search).get("theme");setTheme(q==="dark"?"dark":"light");
  $("#theme").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"))})();
 function fitCanvas(cv,h){const d=devicePixelRatio||1,w=cv.clientWidth;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.height=h+"px";const c=cv.getContext("2d");c.setTransform(d,0,0,d,0,0);return[c,w,h]}
 
-/* Maths below is a straight port of src/linkbudget.ts and src/chain.ts (same formulas, same defaults). */
-const KT=-174,INTERF_OFF=-110;
-const LIM={txDbm:[0,30,1],cableDb:[0,10,.5],txGainDbi:[0,14,.5],distM:[1,200,1],wallsDb:[0,50,1],rxGainDbi:[-3,8,.5],nfDb:[2,12,.5],interfDbm:[-110,-50,1]};
-const BANDS=[[2437,"2.4 GHz (2437 MHz)"],[5500,"5 GHz (5500 MHz)"],[6500,"6 GHz (6500 MHz)"]],BWS=[20,40,80,160];
-const MCS=[[2,"BPSK 1/2"],[5,"QPSK 1/2"],[9,"QPSK 3/4"],[11,"16-QAM 1/2"],[15,"16-QAM 3/4"],[18,"64-QAM 2/3"],[20,"64-QAM 3/4"],[25,"64-QAM 5/6"],[29,"256-QAM 3/4"],[31,"256-QAM 5/6"],[34,"1024-QAM 3/4"],[37,"1024-QAM 5/6"]].map(([snr,name],mcs)=>({mcs,name,snr}));
-const DEF={txDbm:20,cableDb:0,txGainDbi:4,bandMHz:5500,distM:15,wallsDb:10,rxGainDbi:0,bwMHz:80,nfDb:6,interfDbm:INTERF_OFF,target:7};
-let v={...DEF};
-const dbm2mw=d=>10**(d/10),mw2dbm=m=>10*Math.log10(m),fspl=(m,f)=>20*Math.log10(m)+20*Math.log10(f)-27.55,sumDbm=(a,b)=>mw2dbm(dbm2mw(a)+dbm2mw(b));
-function budget(i){const eirp=i.txDbm-i.cableDb+i.txGainDbi,loss=fspl(i.distM,i.bandMHz),rx=eirp-loss-i.wallsDb+i.rxGainDbi,thermal=KT+10*Math.log10(i.bwMHz*1e6),floor=thermal+i.nfDb,on=i.interfDbm>INTERF_OFF,noise=on?sumDbm(floor,i.interfDbm):floor,snr=rx-noise;let m=-1;MCS.forEach(r=>{if(snr>=r.snr)m=r.mcs});return{eirp,loss,rx,thermal,floor,on,noise,snr,mcs:m}}
-const UN=[["W",1e3],["mW",1],["µW",1e-3],["nW",1e-6],["pW",1e-9],["fW",1e-12],["aW",1e-15],["zW",1e-18]];
-function fmtMw(mw){if(!(mw>0))return"0 W";let k=UN.findIndex(([,s],n)=>mw>=s*(n===0?1:.9995)||n===UN.length-1),x=mw/UN[k][1];if(+x.toPrecision(3)>=1000&&k>0){k--;x=mw/UN[k][1]}return x.toPrecision(3)+" "+UN[k][0]}
-const sig3=x=>x>=100?String(Math.round(+x.toPrecision(3))):x.toPrecision(3);
-const mult=db=>(db<0?"÷ ":"× ")+sig3(10**(Math.abs(db)/10));
-const f1=(x,u="dB")=>(x<0?"−":"")+Math.abs(x).toFixed(1)+" "+u;
-/* ---- tiny helpers for number+unit boxes ---- */
-const clamp=(x,[lo,hi,st])=>Math.min(hi,Math.max(lo,Math.round(x/st)*st));
-function nbox(id,label){return `<div class="field"><label for="${id}">${label}</label><div class="box"><input id="${id}" inputmode="decimal" autocomplete="off" aria-describedby="${id}-h"><select id="${id}-u" aria-label="${label} unit"></select></div><span class="hint" id="${id}-h"></span></div>`}
-const BIND=[];
-function bind(id,key,units,lim){const inp=$("#"+id),sel=$("#"+id+"-u"),hint=$("#"+id+"-h");sel.innerHTML=units.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join("");sel.disabled=units.length<2;let ui=0;
- const show=()=>{const x=units[ui][2](v[key]);inp.value=+x.toFixed(2)};
- const hintTxt=()=>{const lo=units[ui][2](lim[0]),hi=units[ui][2](lim[1]);hint.textContent=`range ${+Math.min(lo,hi).toFixed(1)} to ${+Math.max(lo,hi).toFixed(1)} ${units[ui][0]}`};
- inp.oninput=()=>{const n=parseFloat(inp.value);if(Number.isFinite(n)){v[key]=clamp(units[ui][1](n),lim);update()}};
- inp.onchange=show;sel.onchange=()=>{ui=+sel.value;show();hintTxt()};
- BIND.push(show);show();hintTxt()}
-const ID=[x=>x,x=>x];
-const mkU=(n,to,from)=>[n,to,from];
-const UDBM=[mkU("dBm",x=>x,x=>x),mkU("mW",x=>mw2dbm(x),x=>dbm2mw(x)),mkU("W",x=>mw2dbm(x*1e3),x=>dbm2mw(x)/1e3)];
-const UDB=[mkU("dB",x=>x,x=>x)],UDBI=[mkU("dBi",x=>x,x=>x)];
-const UDIST=[mkU("m",x=>x,x=>x),mkU("ft",x=>x*.3048,x=>x/.3048)];
-/* ================= experiment: Wi-Fi link budget ================= */
-function viewBudget(){return `
-<div class="card" id="res"><div class="res"><div class="l"><div class="micro">SNR at the receiver</div><div class="big" id="snr">–</div><span class="chip" id="verdict"></span><p class="note" id="vtext" style="margin:10px 0 0"></p></div>
-<div><div class="field" style="max-width:320px;margin-bottom:6px"><label for="tg">Target rate</label><div class="box"><select class="solo" id="tg">${MCS.map(r=>`<option value="${r.mcs}">MCS ${r.mcs} · ${r.name} · needs ${r.snr} dB</option>`).join("")}</select></div></div>
-<div class="bar" id="bar" aria-hidden="true"></div></div></div>
-<div class="stats"><div class="stat"><span class="micro">EIRP</span><b id="s-eirp"></b><span id="s-eirp2"></span></div><div class="stat"><span class="micro">Received</span><b id="s-rx"></b><span id="s-rx2"></span></div><div class="stat"><span class="micro">Noise floor</span><b id="s-nz"></b><span id="s-nz2"></span></div><div class="stat"><span class="micro">Best rate</span><b id="s-mcs"></b><span id="s-mcs2"></span></div></div></div>
-<div class="card"><h3>Transmitter</h3><div class="fgrid">${nbox("i-tx","Radio output power")}${nbox("i-cab","Cable loss")}${nbox("i-txg","Tx antenna gain")}</div></div>
-<div class="card"><h3>Path</h3><div class="fgrid"><div class="field"><label for="i-band">Band</label><div class="box"><select class="solo" id="i-band">${BANDS.map(b=>`<option value="${b[0]}">${b[1]}</option>`).join("")}</select></div><span class="hint">Free-space loss is computed at this centre frequency.</span></div>${nbox("i-dist","Distance")}${nbox("i-wall","Walls and body loss")}</div></div>
-<div class="card"><h3>Receiver</h3><div class="fgrid">${nbox("i-rxg","Rx antenna gain")}<div class="field"><label for="i-bw">Bandwidth</label><div class="box"><select class="solo" id="i-bw">${BWS.map(b=>`<option value="${b}">${b} MHz</option>`).join("")}</select></div></div>${nbox("i-nf","Noise figure")}<div class="field"><label for="i-if">In-band interference (total)</label><div class="box"><input id="i-if" inputmode="decimal" autocomplete="off"><select id="i-ifu" aria-label="Interference"><option value="off">off</option><option value="on">dBm</option></select></div><span class="hint" id="i-if-h"></span></div></div>
-<div style="margin-top:14px"><button class="btn" id="reset" type="button">Reset to defaults</button></div></div>
-<div class="card scope"><h3>Signal against noise on a spectrum analyser</h3><canvas id="an" role="img" aria-label="Spectrum analyser view of signal and noise floor" aria-describedby="an-sum"></canvas><p class="note" id="an-sum" style="margin:8px 0 0"></p></div>
-<div class="card"><h3>Step by step</h3><table id="steps"></table><p class="note" style="margin:10px 0 0">Gains and losses also show as multipliers on the power: 20 dB of loss divides it by 100, 3 dB by about 2.</p></div>
-<div class="card"><h3>Which Wi-Fi rate does this SNR support?</h3><table class="mtable" id="mt"></table><p class="note" style="margin:10px 0 0">Approximate minimum SNR, Wi-Fi 6 style. Real chipsets differ by a few dB and want extra margin for fading and movement. Power limits (EIRP) and band plans vary by country: check your regulator.</p></div>
-<div class="card"><h3>Model and what it leaves out</h3><p class="explain">Free-space path loss plus a manual wall allowance, a flat noise floor (thermal noise at 290 K plus noise figure), interference as one flat in-band level. No fading, no adjacent-channel leakage, no multipath. The numbers are the app's own (<code>src/linkbudget.ts</code>), ported unchanged.</p></div>`}
-function initBudget(){
- bind("i-tx","txDbm",UDBM,LIM.txDbm);bind("i-cab","cableDb",UDB,LIM.cableDb);bind("i-txg","txGainDbi",UDBI,LIM.txGainDbi);
- bind("i-dist","distM",UDIST,LIM.distM);bind("i-wall","wallsDb",UDB,LIM.wallsDb);bind("i-rxg","rxGainDbi",UDBI,LIM.rxGainDbi);bind("i-nf","nfDb",UDB,LIM.nfDb);
- const bn=$("#i-band"),bw=$("#i-bw"),tg=$("#tg"),ifi=$("#i-if"),ifu=$("#i-ifu");
- const syncIf=()=>{const off=v.interfDbm<=INTERF_OFF;ifu.value=off?"off":"on";ifi.disabled=off;ifi.value=off?"":v.interfDbm;$("#i-if-h").textContent=off?"No interference. Choose dBm to add some (−109 to −50).":"range −109 to −50 dBm"};
- bn.value=v.bandMHz;bw.value=v.bwMHz;tg.value=v.target;syncIf();
- bn.onchange=()=>{v.bandMHz=+bn.value;update()};bw.onchange=()=>{v.bwMHz=+bw.value;update()};tg.onchange=()=>{v.target=+tg.value;update()};
- ifu.onchange=()=>{v.interfDbm=ifu.value==="off"?INTERF_OFF:-80;syncIf();update()};
- ifi.oninput=()=>{const n=parseFloat(ifi.value);if(Number.isFinite(n)){v.interfDbm=clamp(n,[-109,-50,1]);update()}};ifi.onchange=syncIf;
- $("#reset").onclick=()=>{v={...DEF};BIND.forEach(f=>f());bn.value=v.bandMHz;bw.value=v.bwMHz;tg.value=v.target;syncIf();update()};
- update=updBudget;updBudget()}
-function updBudget(){const b=budget(v),T=MCS[v.target],ok=b.snr>=T.snr,margin=b.snr-T.snr;
- $("#snr").innerHTML=`${b.snr.toFixed(1)}<small>dB</small>`;
- const ch=$("#verdict");ch.className="chip "+(ok?"pass":"fail");ch.textContent=ok?"PASS":"FAIL";
- $("#vtext").textContent=ok?`${f1(margin)} above the ${T.snr} dB that MCS ${T.mcs} needs. SNR is about ${sig3(10**(b.snr/10))} : 1.`:`${f1(-margin)} short of the ${T.snr} dB that MCS ${T.mcs} needs. Try less distance, fewer walls or more antenna gain.`;
- const max=40,pct=x=>Math.max(0,Math.min(100,x/max*100));
- $("#bar").className="bar "+(ok?"good":"bad");
- $("#bar").innerHTML=`<div class="fill" style="width:${pct(b.snr)}%"></div>${MCS.map(r=>`<div class="tick" style="left:${pct(r.snr)}%"></div>`).join("")}<div class="tick tg" style="left:${pct(T.snr)}%"></div><div class="tgl" style="left:${Math.min(94,Math.max(6,pct(T.snr)))}%">target ${T.snr} dB</div><div class="pin" style="left:${pct(b.snr)}%"></div>${[0,10,20,30,40].map(x=>`<div class="tl" style="left:${pct(x)}%">${x}</div>`).join("")}`;
- $("#s-eirp").textContent=f1(b.eirp,"dBm");$("#s-eirp2").textContent=fmtMw(dbm2mw(b.eirp));
- $("#s-rx").textContent=f1(b.rx,"dBm");$("#s-rx2").textContent=fmtMw(dbm2mw(b.rx));
- $("#s-nz").textContent=f1(b.noise,"dBm");$("#s-nz2").textContent=fmtMw(dbm2mw(b.noise))+(b.on?" with interference":"");
- $("#s-mcs").textContent=b.mcs<0?"below MCS 0":"MCS "+b.mcs;$("#s-mcs2").textContent=b.mcs<0?"no link":MCS[b.mcs].name;
- const rows=[["Radio output power",f1(v.txDbm,"dBm"),fmtMw(dbm2mw(v.txDbm))],["Cable loss",f1(-v.cableDb),mult(-v.cableDb)],["Tx antenna gain",f1(v.txGainDbi,"dBi"),mult(v.txGainDbi)],["EIRP",f1(b.eirp,"dBm"),fmtMw(dbm2mw(b.eirp)),1],
-  ["Free-space path loss",f1(-b.loss),mult(-b.loss)],["Walls and body",f1(-v.wallsDb),mult(-v.wallsDb)],["Rx antenna gain",f1(v.rxGainDbi,"dBi"),mult(v.rxGainDbi)],["Received signal",f1(b.rx,"dBm"),fmtMw(dbm2mw(b.rx)),1],
-  [`Thermal noise, ${v.bwMHz} MHz`,f1(b.thermal,"dBm"),fmtMw(dbm2mw(b.thermal))],["Noise figure","+ "+f1(v.nfDb),mult(v.nfDb)],["Noise floor",f1(b.floor,"dBm"),fmtMw(dbm2mw(b.floor)),1]];
- if(b.on)rows.push(["In-band interference",f1(v.interfDbm,"dBm"),fmtMw(dbm2mw(v.interfDbm))],["Noise plus interference",f1(b.noise,"dBm"),fmtMw(dbm2mw(b.noise)),1]);
- rows.push(["SNR",f1(b.snr),sig3(10**(b.snr/10))+" : 1",2]);
- $("#steps").innerHTML=`<tr><th>Step</th><th class="n">Level</th><th class="n">Linear</th></tr>`+rows.map(r=>`<tr class="${r[3]===2?"tot":""}"><td>${r[3]===1?"<b>"+r[0]+"</b>":r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join("");
- $("#mt").innerHTML=`<tr><th>MCS</th><th>Modulation and coding</th><th class="n">Min SNR</th></tr>`+MCS.map(r=>`<tr class="${r.mcs===b.mcs?"cur":""} ${r.mcs===v.target?"tg":""}"><td>MCS ${r.mcs}</td><td>${r.name}</td><td class="n">${r.snr} dB</td></tr>`).join("");
- drawAn(b)}
-/* analyser: port of psd / traceDb, drawn without jitter */
-const skirt=(o,bw)=>{const d=Math.abs(o)-bw/2;if(d<=0)return 0;if(d<2){const t=d/2;return 30*(3*t*t-2*t*t*t)}return 30+1.5*(d-2)};
-function drawAn(b){const cv=$("#an");if(!cv)return;const [c,W,H]=fitCanvas(cv,250),bw=v.bwMHz,per=10*Math.log10(bw);
- const P={signal:b.rx-per,noise:b.floor-per,floorIn:b.noise-per};const top=Math.ceil(Math.max(-50,P.signal+8)/10)*10,bot=-140,span=bw*1.1;
- const L=62,R=14,Tp=10,Bt=30,X=o=>L+(o+span)/(2*span)*(W-L-R),Y=d=>Tp+(top-d)/(top-bot)*(H-Tp-Bt);
- const ink=cssv("--ink"),mut=cssv("--mut"),faint=cssv("--faint"),line=cssv("--line2"),acc=cssv("--acc"),fail=cssv("--fail");
- c.clearRect(0,0,W,H);c.font='11px "IBM Plex Sans",system-ui,sans-serif';c.textBaseline="middle";
- c.strokeStyle=line;c.fillStyle=faint;c.lineWidth=1;c.textAlign="right";
- for(let d=bot;d<=top;d+=10){const y=Math.round(Y(d))+.5;c.beginPath();c.moveTo(L,y);c.lineTo(W-R,y);c.stroke();c.fillText(d,L-6,y)}
- c.textAlign="center";c.textBaseline="top";const step=bw>=80?40:20;for(let o=-Math.floor(span/step)*step;o<=span;o+=step){c.fillText((o>0?"+":"")+o+" MHz",X(o),H-Bt+8)}
- c.save();c.translate(10,(Tp+H-Bt)/2);c.rotate(-Math.PI/2);c.textAlign="center";c.fillText("dBm per MHz",0,0);c.restore();
- c.setLineDash([5,4]);c.strokeStyle=faint;c.beginPath();c.moveTo(L,Y(P.noise));c.lineTo(W-R,Y(P.noise));c.stroke();c.setLineDash([]);
- const tr=o=>{const inside=Math.abs(o)<=bw/2,rip=inside?.6*Math.sin(o*2.1)*Math.cos(o*.37):0,sg=P.signal+rip-skirt(o,bw),fl=inside?P.floorIn:P.noise;return 10*Math.log10(10**(sg/10)+10**(fl/10))};
- c.beginPath();for(let i=0;i<=400;i++){const o=-span+2*span*i/400,x=X(o),y=Math.min(H-Bt,Y(tr(o)));i?c.lineTo(x,y):c.moveTo(x,y)}
- c.strokeStyle=acc;c.lineWidth=2;c.stroke();c.lineTo(X(span),H-Bt);c.lineTo(X(-span),H-Bt);c.closePath();c.globalAlpha=.1;c.fillStyle=acc;c.fill();c.globalAlpha=1;
- c.textAlign="left";c.textBaseline="bottom";c.fillStyle=mut;c.fillText("noise floor "+f1(P.noise,"dBm/MHz"),L+6,Y(P.noise)-3);
- c.fillStyle=ink;c.textAlign="center";c.fillText("signal "+f1(P.signal,"dBm/MHz")+"  ·  SNR "+f1(b.snr),X(0),Math.max(Tp+12,Y(P.signal)-5));
- $("#an-sum").textContent=`Channel ${bw} MHz wide. Signal ${P.signal.toFixed(1)} dBm/MHz against a noise floor of ${P.noise.toFixed(1)} dBm/MHz, so SNR ${b.snr.toFixed(1)} dB. The trace is the app's analyser model without the live jitter.`}
-/* ================= experiment: transmit chain (feed line + antenna) ================= */
-const CARR=[["MW AM",999e3],["Shortwave",9.5e6],["FM radio",100e6],["UHF PMR",446.00625e6],["Wi-Fi 2.4",2.437e9],["Wi-Fi 5",5.18e9],["L-band sat",1.575e9],["X-band",10e9]];
-const CAB=[["RG-58",50,106],["LMR-400",50,22],["RG-213",50,50],["RG-6",75,33],["Ladder line",450,6]];
-const ANT={dipole:["Dipole",1e6,30e9,"Wire dipoles work from HF to microwave; below about 1 MHz they become hundreds of metres long"],monopole:["Monopole",100e3,10e9,"Needs a ground plane about λ/4 across"],"rubber-duck":["Rubber duck",27e6,6e9,"Handheld whips are made for CB to Wi-Fi bands"],yagi:["Yagi",3e6,6e9,"Elements must be about λ/2; impractical above a few GHz"],patch:["Patch",800e6,40e9,"A patch is about λ/2 square: too big below about 1 GHz"],mast:["Mast",150e3,3e6,"A tall radiating mast is for LF and MF broadcast only"]};
-let cv_={carrier:4,cable:1,len:5,r:65,x:12,ant:"patch"};
-function lineMatch(z0,r,x){const nr=r-z0,dr=r+z0,den=dr*dr+x*x,gRe=(nr*dr+x*x)/den,gIm=(x*dr-nr*x)/den,g=Math.hypot(gRe,gIm);return{g,phase:Math.atan2(gIm,gRe),vswr:g>=1?Infinity:(1+g)/(1-g),rl:g>0?-20*Math.log10(g):Infinity,ml:g>=1?Infinity:-10*Math.log10(1-g*g),dl:1-g*g}}
-function viewChain(){return `
-<div class="card"><div class="res"><div class="l"><div class="micro">VSWR at the load</div><div class="big" id="c-v">–</div><span class="chip" id="c-verdict"></span> <span class="chip" id="c-ant" style="margin-left:4px"></span><p class="note" id="c-text" style="margin:10px 0 0"></p></div>
-<div><div class="bar" id="c-bar" aria-hidden="true"></div><p class="note" style="margin:0">Pass mark: VSWR of 2:1 or better, a common rule of thumb (it means about 11% of the power is reflected). Your own limit may differ.</p></div></div>
-<div class="stats"><div class="stat"><span class="micro">Reflection |Γ|</span><b id="c-g"></b><span id="c-g2"></span></div><div class="stat"><span class="micro">Return loss</span><b id="c-rl"></b><span>dB</span></div><div class="stat"><span class="micro">Mismatch loss</span><b id="c-ml"></b><span id="c-ml2"></span></div><div class="stat"><span class="micro">Cable loss</span><b id="c-cl"></b><span id="c-cl2"></span></div></div></div>
-<div class="card"><h3>Carrier and antenna</h3><div class="fgrid"><div class="field"><label for="c-car">Carrier</label><div class="box"><select class="solo" id="c-car">${CARR.map((c,i)=>`<option value="${i}">${c[0]} · ${c[1]>=1e9?c[1]/1e9+" GHz":c[1]>=1e6?c[1]/1e6+" MHz":c[1]/1e3+" kHz"}</option>`).join("")}</select></div></div><div class="field"><label for="c-ant-s">Antenna type</label><div class="box"><select class="solo" id="c-ant-s">${Object.entries(ANT).map(([k,a])=>`<option value="${k}">${a[0]}</option>`).join("")}</select></div><span class="hint" id="c-ant-h"></span></div></div></div>
-<div class="card"><h3>Feed line</h3><div class="fgrid"><div class="field"><label for="c-cab">Cable</label><div class="box"><select class="solo" id="c-cab">${CAB.map((c,i)=>`<option value="${i}">${c[0]} · ${c[1]} Ω</option>`).join("")}</select></div><span class="hint">Loss per 100 m at 2.4 GHz is a typical datasheet figure, scaled with √f.</span></div>${nbox("c-len","Cable length")}</div></div>
-<div class="card"><h3>Load (antenna input)</h3><div class="fgrid">${nbox("c-r","Resistance R")}${nbox("c-x","Reactance X")}</div><p class="note" style="margin:10px 0 0">A resonant 50 Ω antenna on 50 Ω cable matches (R = 50, X = 0). Move R or X to see the reflection grow.</p></div>
-<div class="card scope"><h3>Standing wave on the cable</h3><canvas id="sw" role="img" aria-label="Standing-wave voltage envelope along the cable"></canvas><p class="note" id="sw-sum" style="margin:8px 0 0"></p></div>
-<div class="card"><h3>Model and what it leaves out</h3><p class="explain">Lossless-line reflection formulas for the match, cable loss scaled from its 2.4 GHz figure, antenna suitability from typical frequency ranges. Same maths as the app's transmit chain (<code>src/chain.ts</code>), ported unchanged. This mock-up shows the feed-line and antenna stages only; the app's bench also has the carrier, modulation and 3D field view.</p></div>`}
-function initChain(){const car=$("#c-car"),cab=$("#c-cab"),an=$("#c-ant-s");car.value=cv_.carrier;cab.value=cv_.cable;an.value=cv_.ant;
- const bindc=(id,key,units,lim)=>{const inp=$("#"+id),sel=$("#"+id+"-u"),hint=$("#"+id+"-h");sel.innerHTML=units.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join("");let ui=0;const show=()=>inp.value=+units[ui][2](cv_[key]).toFixed(2);
-  inp.oninput=()=>{const n=parseFloat(inp.value);if(Number.isFinite(n)){cv_[key]=clamp(units[ui][1](n),lim);updChain()}};inp.onchange=show;sel.disabled=units.length<2;sel.onchange=()=>{ui=+sel.value;show()};show();hint.textContent=`range ${units[0][2](lim[0])} to ${units[0][2](lim[1])} ${units[0][0]}`};
- bindc("c-len","len",[mkU("m",x=>x,x=>x),mkU("ft",x=>x*.3048,x=>x/.3048)],[0,100,.5]);bindc("c-r","r",[mkU("Ω",x=>x,x=>x)],[1,1000,1]);bindc("c-x","x",[mkU("Ω",x=>x,x=>x)],[-500,500,1]);
- car.onchange=()=>{cv_.carrier=+car.value;updChain()};cab.onchange=()=>{cv_.cable=+cab.value;updChain()};an.onchange=()=>{cv_.ant=an.value;updChain()};update=updChain;updChain()}
-function updChain(){const hz=CARR[cv_.carrier][1],cab=CAB[cv_.cable],m=lineMatch(cab[1],cv_.r,cv_.x),loss=cab[2]*Math.sqrt(hz/2.4e9)*cv_.len/100,A=ANT[cv_.ant],suit=hz>=A[1]&&hz<=A[2],ok=m.vswr<=2;
- const vs=m.vswr===Infinity?"∞":m.vswr.toFixed(2);$("#c-v").innerHTML=`${vs}<small>: 1</small>`;
- const ch=$("#c-verdict");ch.className="chip "+(ok?"pass":"fail");ch.textContent=ok?"PASS":"FAIL";
- const ca=$("#c-ant");ca.className="chip "+(suit?"acc":"warnchip");ca.textContent=suit?"Antenna suits this carrier":"Antenna unsuitable here";$("#c-ant-h").textContent=A[3];
- $("#c-text").textContent=`${(m.g*m.g*100).toFixed(1)}% of the power reaching the load is reflected on a ${cab[1]} Ω line. ${suit?"":A[3]+"."}`;
- const lo=1,hi=5,pct=x=>Math.max(0,Math.min(100,(x-lo)/(hi-lo)*100));
- $("#c-bar").className="bar "+(ok?"good":"bad");$("#c-bar").innerHTML=`<div class="fill" style="width:${pct(Math.min(m.vswr,hi))}%"></div><div class="tick tg" style="left:${pct(2)}%"></div><div class="tgl" style="left:${pct(2)}%">limit 2:1</div><div class="pin" style="left:${pct(Math.min(m.vswr,hi))}%"></div>${[1,2,3,4,5].map(x=>`<div class="tl" style="left:${pct(x)}%">${x}:1</div>`).join("")}`;
- $("#c-g").textContent=m.g.toFixed(3);$("#c-g2").textContent="phase "+(m.phase*180/Math.PI).toFixed(0)+"°";$("#c-rl").textContent=m.rl===Infinity?"∞":m.rl.toFixed(1);
- $("#c-ml").textContent=m.ml.toFixed(2)+" dB";$("#c-ml2").textContent=(m.dl*100).toFixed(1)+"% delivered";$("#c-cl").textContent=loss.toFixed(2)+" dB";$("#c-cl2").textContent=`${cv_.len} m of ${cab[0]}`;
- drawSW(m,hz,cab)}
-function drawSW(m,hz,cab){const cv=$("#sw");if(!cv)return;const[c,W,H]=fitCanvas(cv,190),lam=299792458*cab_vf(cab)/hz,len=Math.min(Math.max(cv_.len,.01),3*lam),L=56,R=12,Tp=12,Bt=28;
- const ink=cssv("--ink"),faint=cssv("--faint"),line=cssv("--line2"),acc=cssv("--acc"),mut=cssv("--mut");c.clearRect(0,0,W,H);c.font='11px "IBM Plex Sans",system-ui,sans-serif';
- const ymax=2,Y=u=>Tp+(1-u/ymax)*(H-Tp-Bt),X=d=>L+(1-d/len)*(W-L-R);// load on the right
- c.strokeStyle=line;c.fillStyle=faint;c.textAlign="right";c.textBaseline="middle";[0,.5,1,1.5,2].forEach(u=>{const y=Math.round(Y(u))+.5;c.beginPath();c.moveTo(L,y);c.lineTo(W-R,y);c.stroke();c.fillText(u.toFixed(1),L-6,y)});
- c.setLineDash([5,4]);c.strokeStyle=faint;c.beginPath();c.moveTo(L,Y(1))+0;c.lineTo(W-R,Y(1));c.stroke();c.setLineDash([]);
- c.beginPath();const n=Math.min(1200,Math.max(200,W*2));for(let i=0;i<=n;i++){const d=len*i/n,a=m.phase-4*Math.PI*d/lam,u=Math.hypot(1+m.g*Math.cos(a),m.g*Math.sin(a))/(1+0)*1;i?c.lineTo(X(d),Y(u)):c.moveTo(X(d),Y(u))}
- c.strokeStyle=acc;c.lineWidth=2;c.stroke();c.fillStyle=faint;c.textAlign="center";c.textBaseline="top";c.fillText("generator",L+20,H-Bt+8);c.fillText("load",W-R-14,H-Bt+8);c.fillText(`last ${(len/lam).toFixed(1)} wavelengths before the load (λ in this cable = ${lam>=1?lam.toFixed(2)+" m":(lam*100).toFixed(1)+" cm"})`,(L+W-R)/2,H-Bt+8);
- c.save();c.translate(10,(Tp+H-Bt)/2);c.rotate(-Math.PI/2);c.fillStyle=faint;c.textAlign="center";c.fillText("voltage, relative to the forward wave",0,0);c.restore();
- $("#sw-sum").textContent=m.g<.005?"Matched: the envelope is flat at 1.0, so all the power goes to the load.":`The envelope swings between ${(1-m.g).toFixed(2)} and ${(1+m.g).toFixed(2)}: the ratio of the two is the VSWR (cable loss is left out of this picture), ${m.vswr===Infinity?"infinite":m.vswr.toFixed(2)}.`}
-const cab_vf=c=>({"RG-58":.66,"LMR-400":.85,"RG-213":.66,"RG-6":.85,"Ladder line":.91}[c[0]]);
-/* ================= shell ================= */
-let update=()=>{};let page="link-budget";
-const EXPS=[["link-budget","Wi-Fi link budget","live"],["chain","Transmit chain","live"],["x1","Antenna length","planned"],["x2","Switch-on transient","planned"]];
-function go(p){page=p;$("#exps").innerHTML='<div class="micro">Experiments</div>'+EXPS.map(e=>e[2]==="live"?`<button data-p="${e[0]}" class="${e[0]===p?"on":""}">${e[1]}<small>${e[2]}</small></button>`:`<span class="soon list-item" style="display:flex;justify-content:space-between;padding:7px 10px;font-size:13.5px">${e[1]}<small style="font:11px var(--micro)">${e[2]}</small></span>`).join("");
- $$("#exps button").forEach(b=>b.onclick=()=>{history.replaceState(null,"","#"+b.dataset.p);go(b.dataset.p)});
- const wb=p==="link-budget";
- $("#main").innerHTML=`<div class="card" style="margin-bottom:14px;padding:16px 18px"><div class="micro">Radio Lab · experiment</div><h2 style="font-size:22px;margin-top:6px">${wb?"Wi-Fi link budget: from transmit power to SNR":"Transmit chain: feed line and antenna"}</h2><p class="sub" style="margin:6px 0 0;max-width:70ch">${wb?"Follow one Wi-Fi signal from the radio to the receiver. Change a number and watch the power shrink by tens of decibels on the way, until it has to stand above the noise.":"Does the antenna match the cable, how much power does the cable eat, and is this antenna even sensible at this frequency?"}</p></div>`+(wb?viewBudget():viewChain());
- (wb?initBudget:initChain)();
- $("#right").innerHTML=wb?`<div class="card"><h3>Related in the Atlas</h3><div class="related"><a href="atlas-resonant.html"><span>Wi-Fi 2.4 GHz</span><small>service</small></a><a href="atlas-resonant.html"><span>Wi-Fi 5 GHz</span><small>service</small></a><a href="atlas-resonant.html"><span>OFDM</span><small>concept</small></a><a href="atlas-resonant.html"><span>Microstrip antenna</span><small>antenna</small></a></div><p class="note" style="margin:10px 0 0">Links open the Atlas mock-up (it does not deep-link yet).</p></div>
- <div class="card"><h3>Ideas to try</h3><div class="related"><a href="#" data-try="walls"><span>Add a wall: 10 dB to 20 dB</span><small>try</small></a><a href="#" data-try="band"><span>Move 5 GHz to 2.4 GHz</span><small>try</small></a><a href="#" data-try="gain"><span>Double the range with +6 dB</span><small>try</small></a></div></div>
- <div class="card next"><h3>Next</h3><p class="sub" style="color:var(--ink)">Before the air: check the feed line and antenna that make up the EIRP.</p><a class="btn pri" href="#chain" id="nx" style="margin-top:8px">Transmit chain →</a></div>`
- :`<div class="card"><h3>Related in the Atlas</h3><div class="related"><a href="atlas-resonant.html"><span>Yagi–Uda antenna</span><small>antenna</small></a><a href="atlas-resonant.html"><span>Parabolic antenna</span><small>antenna</small></a><a href="atlas-resonant.html"><span>Monopole antenna</span><small>antenna</small></a><a href="atlas-resonant.html"><span>Power amplifier</span><small>block</small></a></div></div>
- <div class="card"><h3>Ideas to try</h3><div class="related"><a href="#" data-try="mismatch"><span>Mismatch the load: R = 100 Ω</span><small>try</small></a><a href="#" data-try="longcable"><span>Long thin cable at 5 GHz</span><small>try</small></a></div></div>
- <div class="card next"><h3>Next</h3><p class="sub" style="color:var(--ink)">Put the result into a whole link: EIRP, path loss, noise and SNR.</p><a class="btn pri" href="#link-budget" id="nx" style="margin-top:8px">Wi-Fi link budget →</a></div>`;
- const nx=$("#nx");nx.onclick=e=>{e.preventDefault();history.replaceState(null,"","#"+(wb?"chain":"link-budget"));go(wb?"chain":"link-budget")};
- $$("[data-try]").forEach(a=>a.onclick=e=>{e.preventDefault();const t=a.dataset.try;
-  if(t==="walls")v.wallsDb=20;if(t==="band")v.bandMHz=2437;if(t==="gain")v.txGainDbi=Math.min(14,v.txGainDbi+6);
-  if(t==="mismatch"){cv_.r=100;cv_.x=0}if(t==="longcable"){cv_.carrier=5;cv_.cable=0;cv_.len=30}go(page)})}
-go(["link-budget","chain"].includes(location.hash.slice(1))?location.hash.slice(1):"link-budget");
-addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["link-budget","chain"].includes(h)&&h!==page)go(h)});
-document.addEventListener("themechange",()=>update());addEventListener("resize",()=>update());
+const RF="https://rftools.io/calculators/";
+const ANIM=[
+ ["transmit-chain-bench.html","Transmit chain bench","Carrier, modulation, feed line and antenna in one picture, with the field around it.",["Transmitter","Power amplifier","Antenna"]],
+ ["standing-waves.html","Standing waves and VSWR","Watch a wave bounce back from a mismatched load and see the standing pattern build up.",["Antenna","Monopole antenna"]],
+ ["antenna-length-lab.html","Antenna length lab","Change an antenna's length in wavelengths and watch its pattern change.",["Dipole antenna","Yagi–Uda antenna"]],
+ ["rubber-duck-antenna.html","Rubber duck antenna","Why the short whip on a handheld radio or router works, and what it gives up.",["Monopole antenna","Wi-Fi 2.4 GHz"]],
+ ["one-electron.html","From one electron","How one accelerating charge makes a ripple that travels outward, and many charges make a wave.",["Antenna"]]];
+const CAL=[
+ ["link","rf/rf-link-budget/","RF link budget","Transmit power, gains, losses, frequency and distance in; EIRP, path loss, received power, margin and range out.",["Wi-Fi 2.4 GHz","Wi-Fi 5 GHz","GPS"]],
+ ["link","rf/free-space-path-loss/","Free-space path loss","Path loss in dB from frequency and distance, by the Friis formula.",["Satellite TV (Ku)","Point-to-point microwave"]],
+ ["link","antenna/eirp-calculator/","EIRP and ERP","EIRP from power, cable loss and antenna gain, with FCC and ETSI limit checks. Limits vary by country.",["Wi-Fi 2.4 GHz","Antenna"]],
+ ["lines","rf/vswr-return-loss/","VSWR and return loss","Convert between VSWR, return loss, reflection coefficient and mismatch loss.",["Antenna","Power amplifier"]],
+ ["lines","rf/smith-chart/","Smith chart","Enter R + jX and see the reflection coefficient, VSWR and losses on a live chart.",["Antenna"]],
+ ["lines","rf/coax-loss/","Coax cable loss","Pick a cable, a frequency and a length; get the loss in dB and the power at the load.",["Transmitter","Antenna"]],
+ ["lines","rf/coax-impedance/","Coax impedance","Characteristic impedance, capacitance and inductance from the conductor dimensions.",["Antenna"]],
+ ["ant","antenna/dipole-antenna/","Dipole antenna","Half- and quarter-wave lengths from frequency and velocity factor, with gain and feed resistance.",["Dipole antenna","Monopole antenna"]],
+ ["ant","antenna/patch-antenna/","Patch antenna","Patch width and length from frequency, substrate and height.",["Microstrip antenna","Wi-Fi 2.4 GHz"]],
+ ["ant","antenna/antenna-beamwidth/","Antenna beamwidth","Half-power beamwidth, gain and effective area for dishes, horns and apertures.",["Parabolic antenna","Satellite TV (Ku)"]],
+ ["sig","signal/snr-calculator/","SNR and sensitivity","Signal-to-noise ratio, noise floor, receiver sensitivity and dynamic range.",["Low-noise amplifier","OFDM"]],
+ ["sig","rf/noise-figure-cascade/","Cascaded noise figure","Noise figure and IIP3 of a chain of stages, with each stage's share.",["Low-noise amplifier","Superheterodyne receiver"]],
+ ["sig","rf/radar-range-equation/","Radar range","Detection range and SNR from power, gain, frequency, target size and noise.",["X-band radar"]],
+ ["conv","rf/wavelength-frequency/","Wavelength and frequency","λ = c/f in free space or a dielectric, with half- and quarter-wave lengths.",["Radio spectrum","Antenna"]],
+ ["conv","rf/db-converter/","dBm, watts and volts","dBm to watts, milliwatts, dBW, dBµV and Vrms for any impedance.",["Transmitter","Receiver"]]];
+const GROUPS=[["anim","Animations","On this site"],["link","Links and power","rftools.io"],["lines","Lines and matching","rftools.io"],["ant","Antennas","rftools.io"],["sig","Signal and noise","rftools.io"],["conv","Converters","rftools.io"]];
+let cur="all";
+const ext=`<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>`;
+const card=(href,title,txt,pairs,kind)=>`<a class="tool" href="${href}" target="_blank" rel="noopener"><b>${title}</b><p>${txt}</p><div class="pairs">${pairs.map(p=>`<span class="chip">${p}</span>`).join("")}</div><div class="go"><span>${kind==="a"?"Open animation":"Open on rftools.io"} ${kind==="a"?"→":ext}</span><small>${kind==="a"?"this site":"external"}</small></div></a>`;
+function render(){const L=$("#exps");
+ L.innerHTML=`<button data-g="all" class="${cur==="all"?"on":""}">Everything</button><div class="micro">On this site</div><button data-g="anim" class="${cur==="anim"?"on":""}">Animations<small>${ANIM.length}</small></button><div class="micro">On rftools.io</div>`+GROUPS.slice(1).map(g=>`<button data-g="${g[0]}" class="${cur===g[0]?"on":""}">${g[1]}<small>${CAL.filter(c=>c[0]===g[0]).length}</small></button>`).join("");
+ $$("#exps button").forEach(b=>b.onclick=()=>{cur=b.dataset.g;render()});
+ let h=`<div class="card"><div class="hero"><div><div class="micro">Radio Lab</div><h2 style="font-size:24px;margin-top:6px">See it move here. Work it out on rftools.io.</h2><p class="sub" style="max-width:62ch;margin-top:8px">This site keeps to what it does best: curated explanations and animations computed from the physics. Every calculator is a link to the matching tool on rftools.io, so the numbers come from a maintained tool, not from us.</p></div></div></div>`;
+ if(cur==="all"||cur==="anim")h+=`<div class="card"><h3>Animations · on this site</h3><div class="cards">${ANIM.map(a=>card(a[0],a[1],a[2],a[3],"a")).join("")}</div><p class="note" style="margin:12px 0 0">These open the current mock-ups of each animation, still in their earlier style. Restyling them to match this look is not part of this mock-up.</p></div>`;
+ GROUPS.slice(1).forEach(g=>{if(cur==="all"||cur===g[0])h+=`<div class="card"><h3>${g[1]} · rftools.io</h3><div class="cards">${CAL.filter(c=>c[0]===g[0]).map(c=>card(RF+c[1],c[2],c[3],c[4],"c")).join("")}</div></div>`});
+ $("#main").innerHTML=h;
+ $("#right").innerHTML=`<div class="card"><h3>How the split works</h3><div class="related"><a style="display:block"><b style="font-weight:600">Here</b><br><span class="note">Story, Atlas, Roadmap and animations. Everything is explained and works offline in the single file.</span></a><a style="display:block"><b style="font-weight:600">rftools.io</b><br><span class="note">Calculators, in a new tab. The site sends a header that stops other sites framing it, so an embedded copy would show blank.</span></a></div></div>
+ <div class="card"><h3>Related in the Atlas</h3><div class="related"><a href="atlas-resonant.html"><span>Wi-Fi 2.4 GHz</span><small>service</small></a><a href="atlas-resonant.html"><span>Antenna</span><small>block</small></a><a href="atlas-resonant.html"><span>OFDM</span><small>concept</small></a></div><p class="note" style="margin:10px 0 0">Atlas pages link to the matching calculator in return.</p></div>
+ <div class="card next"><h3>Next</h3><p class="sub" style="color:var(--ink)">Start from the link budget: it ties together power, antennas, path loss and noise.</p><a class="btn pri" href="${RF}rf/rf-link-budget/" target="_blank" rel="noopener" style="margin-top:8px">RF link budget ${ext}</a></div>`}
+render();
 
 </script></body></html>

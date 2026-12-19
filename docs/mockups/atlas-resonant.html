@@ -110,7 +110,7 @@ canvas{display:block;width:100%}
 .big small{margin:0 6px}
 
 </style></head><body>
-<div class="mockbar"><b>Mock-up</b> for review, not the app. Direction: “resonant curiosity”. Anything marked <span class="ph">placeholder</span> is dummy. Light and dark: use the toggle (or add <code>?theme=dark</code>).</div>
+<div class="mockbar"><b>Mock-up</b> for review, not the app. Direction: “resonant curiosity”. Anything marked <span class="ph">placeholder</span> is dummy. Light by default; the toggle switches to dark (or add <code>?theme=dark</code>).</div>
 <header class="top">
  <a class="brand" href="#" aria-label="RF Academy"><svg viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round"><path d="M2 12c2.5-8 4.5-8 7 0s4.5 8 7 0 3-6 6-3"/></svg><span>RF Academy</span></a>
  <nav class="tabs" aria-label="Sections"><span class="off" title="Not part of this mock-up">Story</span><a href="atlas-resonant.html" class="on">Atlas</a><span class="off" title="Not part of this mock-up">Roadmap</span><a href="lab-resonant.html" class="">Lab</a></nav>
@@ -128,7 +128,7 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function setTheme(t){document.documentElement.dataset.theme=t;const b=$("#theme");if(b)b.querySelector("span").textContent=t==="dark"?"Light":"Dark";document.dispatchEvent(new Event("themechange"))}
-(function(){const q=new URLSearchParams(location.search).get("theme");setTheme(q||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));
+(function(){const q=new URLSearchParams(location.search).get("theme");setTheme(q==="dark"?"dark":"light");
  $("#theme").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"))})();
 function fitCanvas(cv,h){const d=devicePixelRatio||1,w=cv.clientWidth;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.height=h+"px";const c=cv.getContext("2d");c.setTransform(d,0,0,d,0,0);return[c,w,h]}
 
@@ -200,8 +200,8 @@ function right(){let h="";const R=$("#right");
  const refs=DATA.ref.filter(l=>(l.atlas||[]).includes(sel.id)||(l.atlas||[]).includes(sel.parent));
  h+=`<div class="card"><h3>Related</h3>${rel.length?`<div class="related">${rel.slice(0,8).map(([n,w])=>`<a href="#" data-go="${n.id}"><span>${esc(n.name)}</span><small>${w}</small></a>`).join("")}</div>`:'<div class="empty">Nothing linked yet.</div>'}</div>`;
  h+=`<div class="card"><h3>Read further</h3>${refs.length?`<div class="related">${refs.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener"><span>${esc(l.title)}</span><small>${esc(l.access||"")}</small></a>`).join("")}</div>`:'<div class="empty">No reference bound to this entry yet.</div>'}</div>`;
- const wifi=sel.id.startsWith("use/wifi");
- h+=`<div class="card next"><h3>Next</h3><p class="sub" style="color:var(--ink)">${wifi?"Put numbers on this link: from transmit power to noise floor and SNR.":"See how a transmit chain behaves: line match, cable loss and antenna."}</p><a class="btn pri" href="lab-resonant.html#${wifi?"link-budget":"chain"}" style="margin-top:8px">Open in the Lab →</a></div>`;
+ const RF="https://rftools.io/calculators/",ant=viewOf(sel)==="antennas",lnk=/wifi|gps|satellite|microwave|mmwave/.test(sel.id)?[RF+"rf/rf-link-budget/","RF link budget","Put numbers on a link: power, gains, path loss, margin."]:ant?[RF+"antenna/dipole-antenna/","Dipole antenna calculator","Lengths, gain and feed resistance for a wire antenna."]:sel.range?[RF+"rf/wavelength-frequency/","Wavelength and frequency","Turn this band's frequency into a wavelength and antenna length."]:[RF+"rf/noise-figure-cascade/","Cascaded noise figure","How each stage in a chain adds noise."];
+ h+=`<div class="card next"><h3>Calculate · rftools.io</h3><p class="sub" style="color:var(--ink)">${lnk[2]}</p><a class="btn pri" href="${lnk[0]}" target="_blank" rel="noopener" style="margin-top:8px">${lnk[1]} ↗</a><p class="note" style="margin:8px 0 0">Opens in a new tab. Calculators live there; this site keeps the explanations and animations.</p></div>`;
  R.innerHTML=h;$$("[data-go]",R).forEach(b=>b.onclick=e=>{e.preventDefault();pick(N[b.dataset.go])})}
 /* ---------- zoomable ruler ---------- */
 const FULL=[Math.log10(3e3),Math.log10(3e11)];let vw=[...FULL],rc,RW=0,RH=0;
