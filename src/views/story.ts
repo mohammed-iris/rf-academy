@@ -36,7 +36,7 @@ export function homeView(main: HTMLElement): () => void {
     <a class="rc-door" href="#story"><span class="rc-k">Story</span><b>From one electron to a radio link</b><span>${ch.length} chapters, each starting from a question. Every idea is built from the one before.</span></a>
     <a class="rc-door" href="#atlas"><span class="rc-k">Atlas</span><b>The map of radio</b><span>Spectrum, radio blocks, antennas and links, curated from the best sources.</span></a>
     <a class="rc-door" href="#roadmap"><span class="rc-k">Roadmap</span><b>Your route into RF</b><span>Syllabus, textbooks, certifications and tutorials, free and open first.</span></a>
-    <a class="rc-door" href="#lab"><span class="rc-k">Radio Lab</span><b>Build a link and test it</b><span>Signal, feed line, antenna and path. Start from Wi-Fi, FM radio or AM and change anything.</span></a>
+    <a class="rc-door" href="#lab"><span class="rc-k">Radio Lab</span><b>Build a link and test it</b><span>Animations of the transmit chain, plus links to the matching calculators on rftools.io.</span></a>
   </section>`;
   main.replaceChildren(page);
   return () => {};

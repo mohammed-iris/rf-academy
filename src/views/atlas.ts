@@ -61,7 +61,8 @@ export function atlasView(main: HTMLElement, insp: HTMLElement, tab: Tab, selHas
     const t = n ?? byId.get("spectrum")!;
     const range = t.range ? `<dl><dt>Range</dt><dd>${fmtHz(t.range[0])} to ${fmtHz(t.range[1])}</dd><dt>Centre</dt><dd>${fmtHz(centre(t.range[0], t.range[1]))}</dd><dt>Wavelength</dt><dd>${fmtLength(lambdaM(centre(t.range[0], t.range[1])))}</dd></dl>` : "";
     insp.innerHTML = `<h3>Selected</h3><div class="card2"><h4>${esc(t.name)}</h4><div class="at-kind">${kindLine(t)}</div>${range}${withWave && t.range ? `<canvas class="at-wave" data-h="84" aria-label="One wavelength drawn to scale"></canvas><p class="at-capt"></p>` : ""}${t.kind === "band" && t.range ? "<p>ITU band limits. Band plans vary by country.</p>" : t.kind === "use" ? "<p>Typical range. Band plans and power limits vary by country.</p>" : ""}</div>
-      <h3>From the source</h3><div class="card2 at-srcbox">${sourced(t)}</div>`;
+      <h3>From the source</h3><div class="card2 at-srcbox">${sourced(t)}</div>
+      <h3>Calculate</h3><div class="card2"><p>${/wifi|gps|satellite|microwave|mmwave/.test(t.id) ? "Put numbers on a link: power, gains, path loss and margin." : t.range ? "Turn this frequency into a wavelength and antenna lengths." : "Check a feed line or an antenna with a calculator."}</p><a class="btn pri" href="#lab/calc/${/wifi|gps|satellite|microwave|mmwave/.test(t.id) ? "rf-link-budget" : t.range ? "wavelength-frequency" : "vswr-return-loss"}">Open in the Lab</a></div>`;
     const cv = insp.querySelector<HTMLCanvasElement>(".at-wave");
     if (cv && t.range) waveAnim = waveStrip(cv, t, insp.querySelector<HTMLElement>(".at-capt")!);
   }

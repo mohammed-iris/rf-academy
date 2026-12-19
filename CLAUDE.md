@@ -35,7 +35,7 @@ CI runs typecheck, tests and build on every push and PR. `.github/workflows/page
   `src/notebook.ts` loads `notebook/**/*.md` at build time.
 - `src/main.ts`: app shell (top tabs Story / Atlas / Roadmap / Lab, one sidebar per section, no visible scroll bars) and hash routes: `#home` (default, Radio home), `#story`, `#story/<n>`,
   `#atlas` (mind map, `src/atlas-tree.ts` + `src/views/atlasmap.ts`), `#spectrum`, `#band-vhf`, `#<entry id>`, `#wifi|microwave|satellite`, `#roadmap`, `#roadmap/<shelf>`
-  (`src/views/roadmap.ts`, frame only), `#lab` (Radio Lab, `#lab/feed` etc.; `#bench` still redirects). The Lab's first experiment, the transmit chain, is `src/views/bench.ts`
+  (`src/views/roadmap.ts`, frame only), `#lab` (Radio Lab, `#lab/feed` etc.; `#bench` still redirects). `#lab` is a hub (`src/views/lab.ts`): animations that live here, plus links to rftools.io calculators (`src/embed.ts` lists them; a calculator page loads the rftools.io embed only when the reader clicks, so the offline build stays offline; `#lab/calc/<id>`). We keep no calculators of our own. The transmit chain bench, at `#lab/chain`, is `src/views/bench.ts`
   (its 3D view is the core scene) + `src/bench-draw.ts` (side graphs). Add a section: one entry in `TABS` and `SIDE` in `main.ts`.
 - `src/views/`: spectrum home, entry page, the first-version lessons. `src/animations/`: one module per animation,
   named by an entry's `animation:` front matter.
@@ -47,6 +47,7 @@ CI runs typecheck, tests and build on every push and PR. `.github/workflows/page
 
 ## Rules
 
+- Theme: light by default, dark by the toggle in the top bar (`data-theme` on `<html>`, remembered). Palette and mono micro-labels (`--micro`) are in the first lines of `src/style.css`; mock-ups in `docs/mockups/*-resonant.html` are the reference.
 - Never edit the "## My notes" section of a notebook entry. It is Iris's.
 - Keep words and numbers in the vault, code in `src/`. Link entries with `[[wikilinks]]`.
 - Real-world values say where they come from, or say "typical". Power limits and band plans vary by country: say so.
