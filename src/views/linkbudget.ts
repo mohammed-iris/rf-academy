@@ -1,6 +1,7 @@
 // Wi-Fi link budget lesson (#wifi-link-budget): change the link, see EIRP, path loss, signal, noise floor, SNR, MCS and an analyser trace.
 import { BANDS, BANDWIDTHS, DEFAULTS, INTERF_OFF, LIMITS, MCS_TABLE, Y_MIN, budget, clampInputs, dbmToMw, fmtDb, fmtDbmLinear, fmtMultiplier, fmtMw, fmtRatio, psd, traceDb, yTop, type BudgetIn } from "../linkbudget";
 import { el, loop, still, themeColours } from "./format";
+import { RFTOOLS_PAGE, embedUrl, hex6 } from "../embed";
 
 const t = (tag: keyof HTMLElementTagNameMap, cls = "", text = "") => { const e = el(tag, cls); e.textContent = text; return e; };
 type Num = keyof typeof LIMITS;
@@ -80,6 +81,21 @@ export function linkBudgetView(main: HTMLElement): () => void {
   sec("The noise floor", "Thermal noise is −174 dBm in every hertz at room temperature (290 K). A 20 MHz channel collects 73 dB more, so its floor is −101 dBm; an 80 MHz channel gives −95 dBm. Each doubling of bandwidth adds 3 dB of noise, so going from 20 MHz to 160 MHz costs 9 dB of SNR. The receiver then adds its own noise, the noise figure: with 6 dB, the 80 MHz floor is −89 dBm.");
   sec("Why the numbers look so extreme", "A 100 mW transmitter (20 dBm) against an 80 MHz noise floor of about 1.3 pW (−89 dBm) is 109 dB, roughly 80 billion times smaller. Radios work because the receiver only needs the signal to stand a few dB to a few tens of dB above that floor, and it does not need much absolute power to do it.");
   sec("Limits of this model", "Free-space loss plus a manual allowance for walls and bodies. A flat noise floor. Interference is a single flat power inside the channel. No adjacent-channel leakage, no fading, no multipath and no transmit noise. Real rooms differ; use a site survey for real designs.");
+
+  // ---- external professional tool (loaded only on request, so the offline build makes no network request by itself) ----
+  const ext = el("section", "lb-sec lb-ext");
+  const extBody = el("div", "lb-ext-body");
+  const extLink = el("a"); (extLink as HTMLAnchorElement).href = RFTOOLS_PAGE; extLink.textContent = "RF Link Budget Calculator on rftools.io"; (extLink as HTMLAnchorElement).target = "_blank"; (extLink as HTMLAnchorElement).rel = "noopener";
+  const extBtn = t("button", "btn", "Load the calculator here");
+  const extNote = t("p", "cap"); extNote.append("External tool, not part of RF Academy: ", extLink, ". It is free, made by rftools.io, and always shows a \u201cPowered by rftools.io\u201d link. Loading it contacts rftools.io, so it needs a connection. This page's own calculator above works offline.");
+  extBtn.onclick = () => {
+    const probe = themeColours(page, ["trace", "panel"]), bg = (hex6(probe.panel) ?? "ffffff").match(/../g)!.map((x) => parseInt(x, 16)), dark = (0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2]) < 128; // follows the site's theme, light or dark
+    const fr = el("iframe") as HTMLIFrameElement; fr.src = embedUrl(dark ? "dark" : "light", hex6(probe.trace)); fr.title = "RF Link Budget Calculator (external, rftools.io)"; fr.loading = "lazy"; fr.className = "lb-ext-frame";
+    extBody.replaceChildren(fr); extBtn.remove();
+  };
+  extBody.append(extBtn);
+  ext.append(t("h2", "", "Check it against a professional calculator"), t("p", "", "This page keeps the link simple on purpose. If you want receiver sensitivity, fade margin and other line items of a general RF link, a free calculator from rftools.io does the same sum with more inputs. Try the same numbers in both and see where they differ."), extBody, extNote);
+  page.append(ext);
 
   // ---- rendering ----
   function sync() {
