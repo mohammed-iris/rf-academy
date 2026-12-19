@@ -1,9 +1,10 @@
 /* RF notebook. Layers: rail and sidebars (surface), the notebook canvas (base), raised cards (float).
    Night bench: blue-black surfaces, phosphor teal trace, warm amber for loss; paper white in light mode. Sans only. */
-:root{color-scheme:light dark;--bg:light-dark(#f6f7f4,#081116);--panel:light-dark(#fff,#0d1a21);--surf:light-dark(#eef1ee,#0b151b);--surf2:light-dark(#e3e8e5,#060d11);
+:root{color-scheme:light;--bg:light-dark(#f6f7f4,#081116);--panel:light-dark(#fff,#0d1a21);--surf:light-dark(#eef1ee,#0b151b);--surf2:light-dark(#e3e8e5,#060d11);
 --line:light-dark(#d9dfdc,#18303a);--grid:light-dark(#e7ece9,#0f2229);--ink:light-dark(#10191d,#e3eef0);--mut:light-dark(#57666b,#8aa2a9);
 --trace:light-dark(#0b7d6c,#7ee2c8);--hot:light-dark(#c2410c,#ffb070);--body:light-dark(#cfd6d3,#1c2b33);--good:light-dark(#15803d,#5bd69a);--warn:light-dark(#b45309,#f4a261);--bad:light-dark(#b91c1c,#ff6b6b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.themebtn{min-height:36px;min-width:36px;border-radius:9px;margin-left:8px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,"Segoe UI",sans-serif;overflow:hidden;font-variant-numeric:tabular-nums}

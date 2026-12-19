@@ -40,15 +40,21 @@ const SIDE: Record<Section, () => string> = {
     <h3>More experiments</h3><div class="nav">${link("#lab/link-budget", "Wi-Fi link budget")}</div><h3>Ideas</h3><div class="nav"><span class="na">Antenna length</span><span class="na">Switch-on transient</span></div>`,
 };
 
+let theme = "light"; try { if (localStorage.getItem("rc-theme") === "dark") theme = "dark"; } catch { /* fine */ } // light is the default
+document.documentElement.dataset.theme = theme;
 document.documentElement.classList.add("mode-beginner"); // plain names first, technical names beside them
 app.className = "app";
 app.innerHTML = `<header class="top"><button class="tg btn" aria-label="Show or hide the sidebar" aria-expanded="false">☰</button><a class="brand" href="#home">Resonant Curiosity <span>· Radio</span></a>
   <nav class="tabs" aria-label="Sections">${TABS.map((t) => `<a href="${t.href}" data-s="${t.id}">${t.label}</a>`).join("")}</nav>
-  <span class="crumb"></span><input type="search" list="entries" placeholder="Search entries" aria-label="Search entries"><datalist id="entries">${vault.entries.map((e) => `<option value="${esc(e.title)}">`).join("")}</datalist></header>
+  <span class="crumb"></span><button class="themebtn btn" type="button" aria-label="Switch to dark theme" title="Light / dark">☾</button><input type="search" list="entries" placeholder="Search entries" aria-label="Search entries"><datalist id="entries">${vault.entries.map((e) => `<option value="${esc(e.title)}">`).join("")}</datalist></header>
   <aside class="side" aria-label="Section navigation"></aside>
   <main class="main" tabindex="-1"></main><aside class="insp" aria-label="Inspector"></aside>`;
 const main = app.querySelector<HTMLElement>(".main")!, insp = app.querySelector<HTMLElement>(".insp")!, crumb = app.querySelector<HTMLElement>(".crumb")!, side = app.querySelector<HTMLElement>(".side")!;
 const tg = app.querySelector<HTMLButtonElement>(".tg")!;
+const themeBtn = app.querySelector<HTMLButtonElement>(".themebtn")!;
+const paintTheme = () => { themeBtn.textContent = theme === "dark" ? "☀" : "☾"; themeBtn.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme"); };
+themeBtn.onclick = () => { theme = theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = theme; try { localStorage.setItem("rc-theme", theme); } catch { /* fine */ } paintTheme(); };
+paintTheme();
 let sideOff = false, sideFor: Section | "" = "";
 const setSide = (off: boolean) => { sideOff = off; app.classList.toggle("side-off", off); tg.setAttribute("aria-expanded", String(!off)); };
 tg.onclick = () => setSide(!sideOff);
