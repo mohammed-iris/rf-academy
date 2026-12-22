@@ -176,7 +176,7 @@ h2{font-size:22px;line-height:1.2;margin:32px 0 12px;font-weight:600}
 @media (prefers-reduced-motion:reduce){.rc-ripples circle{animation:none}}
 .rc-how{font:italic 400 clamp(20px,2.2vw,24px) var(--serif);color:var(--mut);margin:18px 0 0}
 .rc-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.rc-doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+.rc-doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:16px}
 .rc-door,.rc-road,.rc-next a{display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;color:var(--ink);text-decoration:none}
 .rc-door:hover,.rc-next a:hover{border-color:var(--b-ctl)}
 .rc-door b,.rc-road b,.rc-next b{font:500 20px/1.25 var(--serif)}.rc-door>span:last-child,.rc-road span:last-child{color:var(--mut);font-size:15px}
