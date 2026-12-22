@@ -10,6 +10,7 @@ import { chapterView, chapters, homeView, storyIndex } from "./views/story";
 import { atlasMapView } from "./views/atlasmap";
 import { ATLAS_TABS, atlasView } from "./views/atlas";
 import { bands as atlasBands, toHash, uses as atlasUses } from "./atlas/data";
+import { radarView } from "./views/radar";
 import { roadmapView, SHELVES } from "./views/roadmap";
 import { entryView } from "./views/entry";
 import { lessonView } from "./views/lesson";
@@ -37,7 +38,7 @@ const SIDE: Record<Section, () => string> = {
     <h3>Lessons</h3><div class="nav">${Object.entries(LESSONS).map(([k, l]) => link(`#${k}`, esc(l.title)) + (k === "wifi" ? link("#lab/link-budget", "Link budget and SNR", 'class="sub"') : "")).join("")}</div>`,
   roadmap: () => `<h3>Roadmap</h3><div class="nav">${link("#roadmap", "Overview")}${SHELVES.map((x) => link(`#roadmap/${x.id}`, esc(x.title))).join("")}</div>`,
   lab: () => `<h3>Radio Lab</h3><div class="nav">${link("#lab", "Transmit chain")}${link("#lab/tour", "2-minute tour")}</div>
-    <h3>More experiments</h3><div class="nav">${link("#lab/link-budget", "Wi-Fi link budget")}</div><h3>Ideas</h3><div class="nav"><span class="na">Antenna length</span><span class="na">Switch-on transient</span></div>`,
+    <h3>More experiments</h3><div class="nav">${link("#lab/link-budget", "Wi-Fi link budget")}${link("#lab/radar", "AESA radar and jet")}</div><h3>Ideas</h3><div class="nav"><span class="na">Antenna length</span><span class="na">Switch-on transient</span></div>`,
 };
 
 document.documentElement.classList.add("mode-beginner"); // plain names first, technical names beside them
@@ -84,8 +85,11 @@ function route() {
     sec = "roadmap"; crumb.innerHTML = ""; app.classList.add("no-insp"); insp.replaceChildren(); cleanup = roadmapView(main, h.split("/")[1]);
   } else if (h === "lab/link-budget" || h === "wifi-link-budget") {
     sec = "lab"; crumb.innerHTML = `<a href="#lab">Radio Lab</a> › <a href="#wifi">Wi-Fi</a> › <b>Link budget</b>`; app.classList.add("no-insp"); insp.replaceChildren(); cleanup = linkBudgetView(main);
+  } else if (h === "lab/radar") {
+    sec = "lab"; sideDefault = true; crumb.innerHTML = `<a href="#lab">Radio Lab</a> › <b>AESA radar</b>`;
+    app.classList.add("fit", "no-insp"); insp.replaceChildren(); cleanup = radarView(main);
   } else if (h === "lab" || h.startsWith("lab/")) {
-    sec = "lab"; sideDefault = true; crumb.innerHTML = `<b>Radio Lab</b> › Transmit chain`;
+    sec = "lab"; sideDefault = true; crumb.innerHTML = `<b>Radio Lab</b> › Transmit chain · <a href="#lab/radar">AESA radar</a>`;
     app.classList.add("fit", "no-insp"); insp.replaceChildren(); cleanup = benchView(main, h.split("/")[1]);
   } else if (h in LESSONS) {
     crumb.innerHTML = `${atlasCrumb} › <b>${esc(LESSONS[h].title)}</b>`;

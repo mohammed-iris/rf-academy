@@ -247,3 +247,17 @@ Limits: the near field is drawn as the far-field spheres (stated on the page); t
   Curated content will hang on this tree. Roadmap is a frame of four shelves (syllabus, textbooks, certifications, tutorials).
 - Monopole over ground: E lines are now cut exactly at the plane (`clipAtGround`), so every line ends on it at a right angle. By image theory
   the field above the plane equals that of the full dipole, whose midplane field has no radial component (tested).
+
+## AESA radar against a jet (December 2026)
+
+Radio Lab experiment at `#lab/radar` (`src/views/radar.ts`, `src/views/radar.css`; maths `src/radar.ts`, tested in
+`tests/radar.test.ts`). Two scenes share one array model: the airspace (search, detection, track, one pulse followed out
+and back) and the array face (each module's phase, its electrons, and the summed E, H and power). Perspective by default,
+with side and top views and a slicer. Iris reviewed the prototype and asked for every control on one screen, so the
+controls are tabs of native inputs that lay out in columns, not a Tweakpane column that would scroll.
+
+- Model: 10 GHz, half-wave spacing, up to 32 x 32 modules; array factor summed over rows and columns; radar range
+  equation; Swerling 1 detection at a false-alarm probability of 1e-6; 4/3-Earth horizon. Near the face, the spherical
+  waves of all modules are added at each point (on the GPU, repeating `fieldAt()`).
+- Left out: clutter, weather, jamming, Doppler ambiguity. Jet and radar site are drawn far larger than life.
+- Next: Atlas links from "X-band radar" and "Phased array" once those nodes are curated.
