@@ -49,6 +49,9 @@ export function snr(a: AesaArray, gain: number, rcsM2: number, pulses: number, r
 export const echoW = (a: AesaArray, gain: number, rcsM2: number, rangeM: number): number =>
   (a.txW * gain * gain * RADAR.lambda ** 2 * rcsM2) / ((4 * Math.PI) ** 3 * rangeM ** 4 * RADAR.losses);
 
+/** Receiver noise in one pulse, W: kT0 x noise figure x bandwidth, with bandwidth = 1 / pulse length. */
+export const noiseW = (): number => (KT0 * RADAR.noiseFigure) / RADAR.pulseS;
+
 /** Swerling 1 (slowly fluctuating echo): Pd = Pfa^(1 / (1 + SNR)). */
 export const detectChance = (s: number, pfa: number = RADAR.pfa): number => pfa ** (1 / (1 + s));
 /** SNR needed for a detection chance pd: the same formula turned round. */

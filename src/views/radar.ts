@@ -3,7 +3,7 @@
 import * as T from "three";
 import "./radar.css";
 import { C as LIGHT } from "../units";
-import { RADAR, detectChance, dopplerHz, echoW, faceFieldVm, fieldAt, halfChanceRangeM, horizonKm, makeArray, pattern, snr, threshold, type AesaArray, type UV } from "../radar";
+import { RADAR, detectChance, dopplerHz, echoW, faceFieldVm, fieldAt, halfChanceRangeM, horizonKm, makeArray, noiseW, pattern, snr, threshold, type AesaArray, type UV } from "../radar";
 
 const PI = Math.PI, D = PI / 180;
 const HTML = `<div class="rd-wrap"><div id="left">
@@ -171,7 +171,7 @@ function steerNear(b:UV,now?:boolean){old=nb;nb=b;frontT=now?-99:nearT;S.sw=near
 function buildArr(){const N=A.n;for(const m of[mod,rod,ele])m.count=N*N;for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=(i-(N-1)/2)*.5,y=(j-(N-1)/2)*.5;mod.setMatrixAt(i*N+j,mtx.makeTranslation(x,y,-.95));rod.setMatrixAt(i*N+j,mtx.makeTranslation(x,y,0))}mod.instanceMatrix.needsUpdate=rod.instanceMatrix.needsUpdate=true;plate.scale.set(N*.5+.3,N*.5+.3,1);plate.position.z=-.22;nu.half_.value=N/4}
 /* ---------- simulation ---------- */
 type Track={p:T.Vector3;v:T.Vector3;m:number;trail:T.Vector3[]};type Pulse={q:number;t:number;R:number;b:UV;tr?:number};
-let J={d:112},trk=null as Track|null,hits:(T.Vector3|null)[]=[],pl:T.Vector3[]=[],sT=0,tT=0,simT=0,strobe=0,sN=0,beam:UV=[0,0],pulse=null as Pulse|null,shown=false,trace=null as{a:Float32Array;s:number}|null,lastHit=-9;
+let J={d:112},trk=null as Track|null,hits:(T.Vector3|null)[]=[],pl:T.Vector3[]=[],sT=0,tT=0,simT=0,strobe=0,sN=0,beam:UV=[0,0],pulse=null as Pulse|null,shown=false,trace=null as{a:Float32Array;s:number;n:number}|null,lastHit=-9;
 const RUNS=[[24,14],[-32,-10],[6,22],[-14,6]];
 function jetAt(d:number){const[az,off]=RUNS[S.run%RUNS.length],a=az*D,f=V(Math.sin(a),0,-Math.cos(a)),n=V(Math.cos(a),0,Math.sin(a)),h=val('alt');const o=off*clamp(1-d/118,0,1);const g=Math.sqrt(Math.max(1,d*d-h*h-o*o));return f.multiplyScalar(g).addScaledVector(n,o).setY(h)}
 function reset(){J={d:112};trk=null;hits=[];pl=[];sT=tT=simT=0;pulse=null;strobe=0;S.cutAir=null;endPulse()}
@@ -193,16 +193,21 @@ function step(dt:number){simT+=dt;J.d-=val('spd')*dt/1000;if(J.d<8){S.run++;rese
  if(trk){trk.p.addScaledVector(trk.v,dt);tT+=dt;while(tT>=1){tT-=1;const z=look(man?manB():uv2(trk.p),64);if(z){const e=z.clone().sub(trk.p);trk.p.addScaledVector(e,.4);trk.v.addScaledVector(e,.1);trk.m=0;trk.trail.push(trk.p.clone());if(trk.trail.length>60)trk.trail.shift();}else if(++trk.m>4){trk=null;hits=[];break}}}}
 function fire(){pulse={q:0,t:0,R:J.d,b:val('mode')==='man'?manB():jb()};beam=pulse.b}
 /* receiver trace: exponential noise power per cell plus the echo */
-function mkTrace(b:UV,n:number){const c=800,a=new Float32Array(c);for(let i=0;i<c;i++)a[i]=-Math.log(1-Math.random());const s=jsnr(b,n),k=Math.round(J.d/RMAX*c);if(k<c)for(let i=-2;i<3;i++)if(a[k+i]!==undefined)a[k+i]+=s*[1,.2,.03][Math.abs(i)];trace={a,s}}
+function mkTrace(b:UV,n:number){const c=800,a=new Float32Array(c);for(let i=0;i<c;i++)a[i]=-Math.log(1-Math.random());const s=jsnr(b,n),k=Math.round(J.d/RMAX*c);if(k<c)for(let i=-2;i<3;i++)if(a[k+i]!==undefined)a[k+i]+=s*[1,.2,.03][Math.abs(i)];trace={a,s,n}}
 /* ---------- 2D scopes ---------- */
 function cv(id:string):[CanvasRenderingContext2D,number,number]{const c=$(id),r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}const g=c.getContext('2d')!;g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);g.font='13px IBM Plex Sans,system-ui,sans-serif';return[g,w,h]}
-function scopeA(){const[g,w,h]=cv('asc'),L=30,B=h-20,y=(d:number)=>B-(clamp(d,-8,50)+8)/58*(B-6),x=(r:number)=>L+r/RMAX*(w-L-8);g.fillStyle='#a9c6c6';g.strokeStyle='#24505a';g.lineWidth=1;
+function scopeA(){const[g,w,h]=cv('asc'),L=30,B=h-20,y=(d:number)=>B-(clamp(d,-8,50)+8)/58*(B-22),x=(r:number)=>L+r/RMAX*(w-L-8);g.fillStyle='#a9c6c6';g.strokeStyle='#24505a';g.lineWidth=1;
  for(const d of[0,20,40]){g.beginPath();g.moveTo(L,y(d));g.lineTo(w-8,y(d));g.stroke();g.fillText(String(d),4,y(d)+4)}
  for(let r=0;r<=RMAX;r+=30)g.fillText(r+(r===RMAX||w<330?'':' km'),Math.min(x(r),w-26),h-5);
  const upto=pulse?Math.min(RMAX,LIGHT*pulse.t/2000):RMAX;if(trace){g.strokeStyle='#ffd968';g.lineWidth=1.5;g.beginPath();const n=800;for(let i=0;i<n;i++){const r=(i+.5)/n*RMAX;if(r>upto)break;const q=y(db(trace.a[i]+1e-3));i?g.lineTo(x(r),q):g.moveTo(x(r),q)}g.stroke()}
  g.strokeStyle='#ff6b6b';g.setLineDash([6,4]);g.beginPath();g.moveTo(L,y(db(THR)));g.lineTo(w-8,y(db(THR)));g.stroke();g.setLineDash([]);g.fillStyle='#ff9c9c';g.fillText('Detection threshold, '+db(THR).toFixed(1)+' dB',L+6,y(db(THR))-6);
- if(pulse){g.strokeStyle='#eef6f4';g.beginPath();g.moveTo(x(upto),6);g.lineTo(x(upto),B);g.stroke()}
- else if(trace&&trace.s>THR){g.fillStyle='#eef6f4';const t='Echo '+db(trace.s).toFixed(0)+' dB',q=x(J.d);g.textAlign=q>w-90?'right':'left';g.fillText(t,q+(q>w-90?-8:8),Math.max(16,y(db(trace.s))+5));g.textAlign='left'}}
+ if(pulse){g.strokeStyle='#eef6f4';g.beginPath();g.moveTo(x(upto),20);g.lineTo(x(upto),B);g.stroke()}
+ else if(trace&&trace.s>THR){g.fillStyle='#eef6f4';const t='Echo '+db(trace.s).toFixed(0)+' dB',q=x(J.d);g.textAlign=q>w-90?'right':'left';g.fillText(t,q+(q>w-90?-8:8),Math.max(32,y(db(trace.s))+5));g.textAlign='left'}
+ levels(g,w,L)}
+/* signal and noise at the receiver input, per pulse, then what adding the pulses gives */
+function levels(g:CanvasRenderingContext2D,w:number,L:number){const n=trk?64:16,q=jsnr(jb(),n),N=db(noiseW())+30,f=(v:number)=>v.toFixed(0).replace('-','\u2212'),has=q>1e-3,S=has?f(db(q*noiseW()/n)+30):'',R=has?f(db(q))+' dB':'';
+ const long=has?`Beam on jet: signal ${S} dBm  \u00b7  noise ${f(N)} dBm  \u00b7  S/N ${R} after ${n} pulses (+${db(n).toFixed(0)} dB)`:`No echo from the jet  \u00b7  noise ${f(N)} dBm`,short=has?`Signal ${S} \u00b7 noise ${f(N)} dBm \u00b7 S/N ${R}`:`No echo \u00b7 noise ${f(N)} dBm`;
+ g.fillStyle='#eef6f4';g.fillText(g.measureText(long).width<=w-L-8?long:short,L,13,w-L-4)}
 function scopeP(){const[g,w,h]=cv('ppi'),k=Math.min(h-10,(w-10)/1.75),cx=w/2,cy=h-5,P=(p:any)=>[cx+p.x/RMAX*k,cy+p.z/RMAX*k],a0=-PI/2-60*D,a1=-PI/2+60*D;g.fillStyle='#0e3a42';g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,k,a0,a1);g.fill();
  const az=Math.atan2(fromUV(beam).x,-fromUV(beam).z),bw=Math.max(.02,A.beamU/2);g.fillStyle='#b77dffaa';g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,k,-PI/2+az-bw,-PI/2+az+bw);g.fill();
  g.strokeStyle='#3c747c';for(const r of[.25,.5,.75,1]){g.beginPath();g.arc(cx,cy,k*r,a0,a1);g.stroke()}
@@ -215,7 +220,7 @@ const noTags=()=>{for(const k in tags)tags[k].hidden=true};
 const pw=(x:number)=>x>=1e3?(x/1e3).toFixed(1)+' kW':x.toFixed(0)+' W';
 function text(){const s=jsnr(jb(),16),g=A.gain*(toUV(jetAt(J.d))[2]),pr=echoW(A,g,val('rcs'),J.d*1e3);
  const p0=jetAt(J.d),p1=jetAt(J.d-.1),vr=val('spd')*(p0.length()-p1.length())/.1*1;
- const n=[['Peak transmit power',pw(A.txW)],['Antenna gain',db(A.gain).toFixed(1)+' dBi'],['Beamwidth',(A.beamU/D).toFixed(1)+'°'],['Half-chance detection range',(R50/1e3).toFixed(0)+' km'],['Echo power back',seen()?(db(pr)+30).toFixed(0)+' dBm':'none'],['Signal over noise',s>1e-3?db(s).toFixed(1)+' dB':'none'],['Chance per look',(seen()?100*detectChance(s):0).toFixed(s>1e-3&&detectChance(s)<.01?2:0)+' %'],['Doppler shift',(dopplerHz(vr)/1000).toFixed(1)+' kHz'],['Full search takes',frameS.toFixed(1)+' s']];
+ const n=[['Peak transmit power',pw(A.txW)],['Antenna gain',db(A.gain).toFixed(1)+' dBi'],['Beamwidth',(A.beamU/D).toFixed(1)+'°'],['Half-chance detection range',(R50/1e3).toFixed(0)+' km'],['Echo power back',seen()?(db(pr)+30).toFixed(0)+' dBm':'none'],['Receiver noise',(db(noiseW())+30).toFixed(0)+' dBm'],['Signal over noise',s>1e-3?db(s).toFixed(1)+' dB':'none'],['Chance per look',(seen()?100*detectChance(s):0).toFixed(s>1e-3&&detectChance(s)<.01?2:0)+' %'],['Doppler shift',(dopplerHz(vr)/1000).toFixed(1)+' kHz'],['Full search takes',frameS.toFixed(1)+' s']];
  $('nums').innerHTML=n.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
  $('oR').textContent=J.d.toFixed(0)+' km';$('dist').value=J.d;$('oH').textContent=val('alt').toFixed(1)+' km';$('oV').textContent=val('spd')+' m/s';$('oP').textContent=val('pw')+' W';$('oA').textContent=val('az')+'°';$('oE').textContent=val('el')+'°';
  let a,b,c;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arrayFactor, detectChance, dopplerHz, faceFieldVm, fieldAt, halfChanceRangeM, horizonKm, makeArray, pattern, snr, snrFor } from "../src/radar";
+import { arrayFactor, detectChance, dopplerHz, faceFieldVm, fieldAt, halfChanceRangeM, horizonKm, echoW, makeArray, noiseW, pattern, snr, snrFor } from "../src/radar";
 
 const db = (x: number) => 10 * Math.log10(x);
 const a = makeArray(32, 10);
@@ -24,6 +24,10 @@ describe("array", () => {
 });
 
 describe("detection", () => {
+  it("noise is -124 dBm, and SNR is echo over noise times the pulses added", () => {
+    expect(db(noiseW()) + 30).toBeCloseTo(-124, 0);
+    expect(snr(a, a.gain, 5, 16, 80e3)).toBeCloseTo((16 * echoW(a, a.gain, 5, 80e3)) / noiseW(), 9);
+  });
   it("follows 1 / R⁴ and reaches a 50% chance on 5 m² near 106 km", () => {
     expect(snr(a, a.gain, 5, 16, 50e3) / snr(a, a.gain, 5, 16, 100e3)).toBeCloseTo(16, 6);
     const r = halfChanceRangeM(a, 5); expect(r / 1e3).toBeCloseTo(106, 0);
