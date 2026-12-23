@@ -20,13 +20,17 @@ input[type=range]{width:100%;accent-color:var(--tx);height:28px;margin:0}
 #say b{font:700 23px/1.1 "IBM Plex Sans",system-ui,sans-serif;display:block}
 #say small{font-size:14px;color:var(--dim);display:block}
 .tag{position:absolute;left:0;top:0;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;text-shadow:0 1px 4px #04181c,0 0 2px #04181c;z-index:2}
-#scopes{display:grid;overflow:hidden;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);background:var(--deep)}
+#scopes{display:grid;overflow:hidden;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,.8fr);background:var(--deep)}
 figure{margin:0;padding:8px 12px;display:flex;flex-direction:column}
 figure+figure{border-left:1px solid var(--line)}
 figcaption{font-size:14px;color:var(--dim)}figure canvas{flex:none;width:100%;height:168px}
+#gsel{display:none}
+.g-fft figcaption{display:flex;align-items:center;gap:8px}#fsel{margin-left:auto;display:flex;gap:4px}#fsel button{min-height:24px;padding:0 9px;font-size:13px;margin:-3px 0}
+/* no room for three graphs: one slot, and buttons to choose what it shows */
+@container (max-width:1099px){#scopes{grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}#gsel{display:flex;gap:6px;grid-column:1/-1;padding:6px 10px 2px}#gsel button{min-height:34px;padding:0 11px;font-size:14px}#fsel{display:none}#scopes .g-fft{border-left:0}#scopes[data-g=range] .g-fft,#scopes[data-g=fft] .g-range{display:none}}
 @container (max-width:860px){.rd-wrap{grid-template:minmax(0,1fr) auto/minmax(0,1fr)}figure{padding:4px 10px}figcaption{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}figure canvas{height:92px}
 #say{padding:7px 11px;left:8px;bottom:8px;max-width:calc(100% - 16px)}#say b{font-size:19px}#st2{font-size:14px;line-height:1.3;display:block}#say small{font-size:13px;line-height:1.3}}
-@container (max-width:560px){#tabs{left:8px;top:8px}#cams{top:58px;left:8px;right:auto}#say small{display:none}figcaption{display:none}figure canvas{height:80px}#st2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+@container (max-width:560px){#tabs{left:8px;top:8px}#cams{top:58px;left:8px;right:auto}#say small{display:none}figcaption,.g-fft figcaption{display:none}figure canvas{height:80px}#st2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
 @container (max-height:620px){figure canvas{height:80px}}
 
 

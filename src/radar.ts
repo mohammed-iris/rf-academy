@@ -1,4 +1,5 @@
 // AESA radar maths: array factor, gain, radar range equation, detection chance, horizon, near-face field. No DOM.
+import { toneSpectrum } from "./fft";
 import { C } from "./units";
 
 export const RADAR = {
@@ -65,6 +66,26 @@ export const halfChanceRangeM = (a: AesaArray, rcsM2: number, pulses = 16): numb
 /** Radar horizon over a 4/3 Earth, km, for heights in metres. */
 export const horizonKm = (radarM: number, targetM: number): number => 4.12 * (Math.sqrt(radarM) + Math.sqrt(targetM));
 export const dopplerHz = (closingMs: number): number => (2 * closingMs) / RADAR.lambda;
+
+/** Where a shift lands when it is sampled once per pulse: folded into ± half the pulse rate. */
+export const foldHz = (hz: number, rate: number = 1 / RADAR.priS): number => hz - rate * Math.round(hz / rate);
+
+/** Sample rate for the spectrum of single pulses, Hz. */
+export const PULSE_FS = 1e6;
+/**
+ * FFT across `pulses` pulses at the target's range: one matched-filter sample per pulse, so ± half the pulse rate.
+ * The echo reads `sigW`; noise reads noiseW() / pulses, so the gap is the S/N after adding the pulses.
+ */
+export const dopplerSpectrum = (sigW: number, shiftHz: number, pulses: number, rnd?: () => number): Float64Array =>
+  toneSpectrum({ toneW: sigW, toneHz: shiftHz, noiseW: noiseW(), m: pulses, fs: 1 / RADAR.priS }, rnd);
+/**
+ * FFT of the 20 µs in which the echo arrives, averaged over `pulses` pulses. Each point is 1 / 20 µs = 50 kHz wide,
+ * so the echo reads `sigW` and noise reads noiseW(), both for one pulse.
+ */
+export const pulseSpectrum = (sigW: number, shiftHz: number, pulses: number, rnd?: () => number): Float64Array => {
+  const m = Math.round(RADAR.pulseS * PULSE_FS);
+  return toneSpectrum({ toneW: sigW, toneHz: shiftHz, noiseW: noiseW() * m, m, fs: PULSE_FS, sweeps: pulses }, rnd);
+};
 
 /** Peak E at the face, V/m: each module's power spread over its λ/2 x λ/2 cell, S = E² / (2 · 377 Ω). */
 export const faceFieldVm = (watts: number): number => Math.sqrt((2 * 376.73 * watts) / (RADAR.lambda / 2) ** 2);

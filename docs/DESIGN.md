@@ -259,5 +259,8 @@ controls are tabs of native inputs that lay out in columns, not a Tweakpane colu
 - Model: 10 GHz, half-wave spacing, up to 32 x 32 modules; array factor summed over rows and columns; radar range
   equation; Swerling 1 detection at a false-alarm probability of 1e-6; 4/3-Earth horizon. Near the face, the spherical
   waves of all modules are added at each point (on the GPU, repeating `fieldAt()`).
-- Left out: clutter, weather, jamming, Doppler ambiguity. Jet and radar site are drawn far larger than life.
+- Receiver graphs: range (time domain) and a live FFT (frequency domain, `src/fft.ts`), each with signal, noise and S/N.
+  The FFT is of simulated samples: across pulses (Doppler, folded at the 1 kHz pulse rate) or inside one 20 µs echo.
+  Below 1,100 px of page width they share one slot with buttons.
+- Left out: clutter, weather, jamming; tracking ignores Doppler folding. Jet and radar site are drawn far larger than life.
 - Next: Atlas links from "X-band radar" and "Phased array" once those nodes are curated.
