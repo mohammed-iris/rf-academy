@@ -277,3 +277,10 @@ controls are tabs of native inputs that lay out in columns, not a Tweakpane colu
   the two design canvases saved as still pictures of each board; formulas in the chirp notes written as plain text, and its three figures redrawn as SVG from
   the same formulas. Pages that were already in `docs/mockups/` are listed from there, not copied again.
 - These pages keep their own look and are bundled as text, so the single-file build still works offline (about 3.2 MB, up from 1.4 MB).
+
+## Matched filter (December 2026)
+
+- `#lab/matched-filter` (`experiments/matched-filter.html`): transmitted pulse, each echo, their sum, the sliding sent pattern, the products and
+  the spikes, on one shared time axis. Iris sets pulse width, bandwidth, noise, and up to five echo start times.
+- Everything is calculated from complex samples (one every 1 / bandwidth), with the totals at every slide from an FFT.
+- Flat view only, at Iris's request: the rows must line up exactly in time.
