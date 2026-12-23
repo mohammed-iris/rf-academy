@@ -17,4 +17,4 @@ jobs:
       - run: |
           docker run -d --name app -p 9810:9810 rf-academy
           sleep 3
-          curl -fsS http://localhost:9810/ | grep "RF Academy"
+          curl -fsS http://localhost:9810/ | grep "Resonant Curiosity"
