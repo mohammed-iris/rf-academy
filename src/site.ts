@@ -5,7 +5,7 @@
 export const siteRoot = (path: string) => (/^\/rf-academy(\/|$)/.test(path) ? "" : "https://mohammed-iris.github.io");
 
 export type SectionId = "radio" | "radar";
-export const SECTIONS = [["radio", "Radio"], ["radar", "Radar"], ["networks", "Networks"], ["apps", "Apps"], ["3d", "3D"]] as const;
+export const SECTIONS = [["radio", "Radio"], ["radar", "Radar"], ["networks", "Networks"], ["apps", "Apps"]] as const;
 export const LOGO = `<svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5" fill="none" stroke="var(--trace)" stroke-width="1.5"/><path d="M5 17c3-9 5-9 8 0s5 9 8 0 5-9 8 0" fill="none" stroke="var(--b-ctl)" stroke-width="2" stroke-linecap="round"/></svg>`;
 
 export interface Hit { title: string; where: string; href: string; words: string }
