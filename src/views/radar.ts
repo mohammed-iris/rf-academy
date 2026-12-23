@@ -186,8 +186,10 @@ function buildArr(){const N=A.n;for(const m of[mod,rod,ele])m.count=N*N;for(let 
 /* ---------- simulation ---------- */
 type Track={p:T.Vector3;v:T.Vector3;m:number;trail:T.Vector3[]};type Pulse={q:number;t:number;R:number;b:UV;tr?:number};
 let ds=[112,112],trks:(Track|null)[]=[null,null],hits:(T.Vector3|null)[][]=[[],[]],pl:T.Vector3[]=[],sT=0,tT=0,simT=0,strobe=0,sN=0,beam:UV=[0,0],pulse=null as Pulse|null,shown=false,trace=null as{a:Float64Array;s:number[]}|null,lastHit=-9;
+/* a run ends before the jet is overhead, where a range of d km would sit below its height */
+const nearest=()=>Math.max(8,1.15*val('alt'));
 const RUNS=[[24,14],[-32,-10],[6,22],[-14,6]];
-function jetAt(d:number){const[az,off]=RUNS[S.run%RUNS.length],a=az*D,f=V(Math.sin(a),0,-Math.cos(a)),n=V(Math.cos(a),0,Math.sin(a)),h=val('alt');const o=off*clamp(1-d/118,0,1);const g=Math.sqrt(Math.max(1,d*d-h*h-o*o));return f.multiplyScalar(g).addScaledVector(n,o).setY(h)}
+function jetAt(d:number){const[az,off]=RUNS[S.run%RUNS.length],a=az*D,f=V(Math.sin(a),0,-Math.cos(a)),n=V(Math.cos(a),0,Math.sin(a)),h=val('alt');const l=Math.sqrt(Math.max(1,d*d-h*h)),o=clamp(off*clamp(1-d/118,0,1),-.35*l,.35*l),g=Math.sqrt(l*l-o*o);return f.multiplyScalar(g).addScaledVector(n,o).setY(h)}
 /* two jets: jet 2 keeps jet 1's bearing, moved `side` km across, at its own range and speed */
 let gap0=0;const two=()=>val('tgt')!=='one',ids=()=>two()?[0,1]:[0],F=()=>two()?+val('fol'):0,spdOf=(i:number)=>val('spd')+(i?val('dv'):0);
 function posAt(i:number,d:number){const p=jetAt(d);if(!i)return p;const q=jetAt(ds[0]);p.applyAxisAngle(UP,Math.atan2(p.x,-p.z)-Math.atan2(q.x,-q.z));return p.applyAxisAngle(UP,Math.sign(RUNS[S.run%RUNS.length][0])*Math.min(.7,val('side')/Math.max(1,d)))}
@@ -210,7 +212,7 @@ function look(b:UV,n:number,g:number[]){const s=g.reduce((t,i)=>t+jsnr(b,n,i),0)
 function near(p:T.Vector3){const[u,v]=toUV(p);let m=9,k=cells[0];for(const c of cells){const q=(c[0]-u)**2+(c[1]-v)**2;if(q<m){m=q;k=c}}return k}
 const jb=():UV=>uv2(pos(F()));
 const manB=()=>uv2(dirAE(val('az'),val('el')));
-function step(dt:number){simT+=dt;for(const i of ids())ds[i]-=spdOf(i)*dt/1000;if(ids().some(i=>ds[i]<8)){S.run++;reset();return}
+function step(dt:number){simT+=dt;for(const i of ids())ds[i]-=spdOf(i)*dt/1000;if(ids().some(i=>ds[i]<nearest())){S.run++;reset();return}
  const man=val('mode')==='man',gr=groups();if(gr.length<2){trks[1]=null;hits[1]=[]}sT+=dt;const T1=man?.25:frameS;let q=0;
  while(sT>=T1&&q++<20){sT-=T1;gr.forEach((g,k)=>{if(trks[k]&&!man)return;const z=look(man?manB():near(mid(g)),16,g);hits[k].push(z);if(hits[k].length>3)hits[k].shift();
   if(z&&!shown&&!man){shown=true;fire()}
@@ -322,15 +324,16 @@ function setCam(c:any){S.cam=c;const r=rig[S.view],h=HOME[S.view];r.t.copy(h.t);
 root.querySelectorAll<HTMLElement>('#cams button').forEach(b=>b.onclick=()=>setCam(b.dataset.c));
 $('play').onclick=()=>{S.play=!S.play;text()};$('again').onclick=()=>{S.run++;reset();refresh();text()};
 $('pulse').onclick=()=>{if(S.view!=='air')setView('air');S.play=true;endPulse();fire();text()};
-$('dist').oninput=(e:any)=>{spec=rdm=null;endPulse();const d=+e.target.value;ds=[d,d+ds[1]-ds[0]];drop0();pl=[];text();cutUI()};
+$('dist').oninput=(e:any)=>{spec=rdm=null;endPulse();const d=Math.max(+e.target.value,nearest()+.5);ds=[d,d+ds[1]-ds[0]];drop0();pl=[];text();cutUI()};
 /* second jet: scenarios set the three gaps; moving a gap makes the scenario your own */
-const SCN:Record<string,{gap:number;side:number;dv:number;d:number}>={range:{gap:15,side:0,dv:0,d:60},speed:{gap:0,side:.8,dv:5,d:60},dir:{gap:0,side:10,dv:0,d:60},form:{gap:.3,side:1.5,dv:0,d:45}};
+const SCN:Record<string,{gap:number;side:number;dv:number;d:number}>={range:{gap:15,side:0,dv:0,d:60},speed:{gap:0,side:.8,dv:5,d:60},dir:{gap:0,side:10,dv:0,d:60},form:{gap:.3,side:2,dv:0,d:45}};
 const fresh=()=>{spec=rdm=null;endPulse();drop0();pl=[];text();cutUI()};
 $('tgt').oninput=()=>{const k=SCN[val('tgt')];if(k){gap0=k.gap;$('side').value=k.side;$('dv').value=k.dv;ds=[k.d,k.d+k.gap]}else if(two())ds[1]=ds[0]+gap0;if(!two())$('fol').value='0';root.querySelectorAll<HTMLElement>('.two').forEach(e=>e.hidden=!two());$('pt').classList.toggle('six',two());fresh()};
 $('gap').oninput=(e:any)=>{gap0=+e.target.value;ds[1]=ds[0]+gap0;$('tgt').value='own';fresh()};
 for(const i of['side','dv'])$(i).oninput=()=>{$('tgt').value='own';fresh()};
 $('cut').oninput=(e:any)=>{const v=+e.target.value;if(S.view==='air')S.cutAir=v;else{S.cutArr[val('cdir') as Cut]=v;fields(false)}cutUI()};
 for(const i of IDS)$(i).addEventListener('input',()=>{spec=rdm=null;if(i==='n'||i==='tap'||i==='pw'||i==='rcs'||i==='alt'||i==='mode'){refresh();if(i==='n'||i==='tap'){buildArr();if(S.view==='arr')steerNear(nb,true)}}
+ if(i==='alt'&&ds[0]<nearest()+.5)ds=[nearest()+.5,nearest()+.5+ds[1]-ds[0]];
  if(i==='mode'){drop0();if(val('mode')==='man'){const p=dirAE(0,0);const q=pos(F());$('az').value=Math.round(Math.atan2(q.x,-q.z)/D)-8;$('el').value=5}}
  if(S.view==='arr'&&(i==='az'||i==='el'||i==='mode'))pend=.3;if(i==='cdir'&&S.view==='arr')fields(false);cutUI();text()});
 function graph(g:string,f?:string){$('scopes').dataset.g=g;if(f&&f!==fmode){fmode=f;spec=rdm=null}$('fcap').textContent=fmode==='map'?'Range-Doppler map':'Frequency (FFT), dBm';press('#fsel button',b=>b.dataset.f===fmode);press('#gsel button',b=>b.dataset.g===g&&(g==='range'||b.dataset.f===fmode));scopeA();scopeF()}
