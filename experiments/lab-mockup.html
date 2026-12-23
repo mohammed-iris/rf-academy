@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radio Lab, resonant curiosity (mock-up)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* RF Academy mock-up: "Resonant curiosity" direction. MOCK-UP ONLY, nothing here is wired into the app. */
+:root{--bg:#f3f5f8;--card:#fff;--line:#e1e6ec;--line2:#edf0f4;--ink:#13212f;--mut:#566575;--faint:#8593a2;
+ --acc:#0a72c4;--acc-ink:#fff;--acc-weak:#e6f1fb;--pass:#10785a;--pass-bg:#e2f4ec;--fail:#bf3a2e;--fail-bg:#fdeceb;--warn:#8a5a00;--warn-bg:#fff4dc;
+ --shadow:0 1px 2px rgba(19,33,47,.04);
+ --k-source:#2f9e5a;--k-modulator:#c2467f;--k-mixer:#b8860b;--k-amplifier:#d6453a;--k-filter:#2f6fdb;--k-antenna:#5f6b78;--k-converter:#6f9a1f;
+ --f-broadcast:#8a9a14;--f-data:#2f6fdb;--f-nav:#c2467f;--f-sat:#16996a;--f-link:#5f6b78;--f-hobby:#c07a12;
+ --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+ /* micro-labels: Iris's brief asks for monospace micro-labels; her standing rule says sans only. One switch: */
+ --micro:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+ color-scheme:light}
+[data-theme=dark]{--bg:#0c1117;--card:#141b23;--line:#25303b;--line2:#1b242d;--ink:#e5ecf3;--mut:#97a5b3;--faint:#6f7e8d;
+ --acc:#4fb0ea;--acc-ink:#04141f;--acc-weak:#15303f;--pass:#3fd09b;--pass-bg:#10281f;--fail:#ff7f74;--fail-bg:#33191a;--warn:#e8b64d;--warn-bg:#2d2411;--shadow:none;
+ --k-source:#6fd08f;--k-modulator:#f29bc0;--k-mixer:#f2d16b;--k-amplifier:#f28b82;--k-filter:#7fb2f5;--k-antenna:#b4c0cc;--k-converter:#b5e06b;
+ --f-broadcast:#c7d36f;--f-data:#6fa8ff;--f-nav:#e58fb0;--f-sat:#7fe0b0;--f-link:#e8e8e8;--f-hobby:#e8b86a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+button{font:inherit;color:inherit}
+.micro{font:500 10.5px/1.2 var(--micro);letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.mockbar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:5px 12px;background:var(--warn-bg);color:var(--warn);font-size:12px;border-bottom:1px solid var(--line)}
+.ph{display:inline-block;font:500 9.5px/1 var(--micro);letter-spacing:.08em;text-transform:uppercase;padding:2px 5px;border:1px dashed currentColor;border-radius:4px;color:var(--warn);vertical-align:middle;white-space:nowrap}
+.top{display:flex;align-items:center;gap:20px;padding:0 20px;height:54px;background:var(--card);border-bottom:1px solid var(--line);flex:none}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:15px;color:var(--ink);letter-spacing:-.01em}
+.brand svg{width:22px;height:22px}
+.tabs{display:flex;gap:2px;height:100%}
+.tabs a,.tabs span{display:flex;align-items:center;padding:0 14px;color:var(--mut);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a:hover{color:var(--ink);text-decoration:none}.tabs .on{color:var(--acc);border-bottom-color:var(--acc)}.tabs .off{opacity:.55;cursor:not-allowed}
+.sp{flex:1}
+.iconbtn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 11px;border:1px solid var(--line);background:var(--card);border-radius:8px;cursor:pointer;color:var(--mut);font-size:13px}
+.iconbtn:hover{border-color:var(--faint);color:var(--ink)}
+.iconbtn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:248px minmax(0,1fr) 304px;gap:16px;padding:16px 20px;overflow:hidden}
+.col{min-height:0;overflow:auto;scrollbar-width:none}.col::-webkit-scrollbar{display:none}
+.left{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+.card+.card{margin-top:14px}
+.card h2{margin:0 0 2px;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.card h3{margin:0 0 10px;font:500 10.5px/1.2 var(--micro);letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.sub{color:var(--mut);margin:0 0 4px;font-size:13px}
+.list{display:flex;flex-direction:column;gap:1px}
+.list .micro{margin:14px 10px 5px}.list .micro:first-child{margin-top:2px}
+.list button,.list a{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;border:0;background:none;padding:7px 10px;border-radius:8px;cursor:pointer;color:var(--ink);font-size:13.5px}
+.list button:hover,.list a:hover{background:var(--line2);text-decoration:none}
+.list .on{background:var(--acc-weak);color:var(--acc);font-weight:500}
+.list small{color:var(--faint);font:11px var(--micro)}
+.list .soon{color:var(--faint);cursor:default}.list .soon:hover{background:none}
+.search{width:100%;height:34px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:0 10px;font:inherit}
+.seg{display:flex;gap:2px;padding:3px;background:var(--line2);border-radius:10px;overflow:auto;scrollbar-width:none}
+.seg button{border:0;background:none;padding:6px 13px;border-radius:7px;color:var(--mut);cursor:pointer;white-space:nowrap;font-size:13px}
+.seg button:hover{color:var(--ink)}.seg .on{background:var(--card);color:var(--acc);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--mut);background:var(--card)}
+.chip.pass{background:var(--pass-bg);color:var(--pass);border-color:transparent;font-weight:600;letter-spacing:.04em}
+.chip.fail{background:var(--fail-bg);color:var(--fail);border-color:transparent;font-weight:600;letter-spacing:.04em}
+.chip.acc{background:var(--acc-weak);color:var(--acc);border-color:transparent}
+a.chip:hover{border-color:var(--acc);text-decoration:none;color:var(--acc)}
+.btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink);font-weight:500}
+.btn:hover{border-color:var(--faint)}.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}.btn.pri:hover{filter:brightness(1.08)}
+.field{display:flex;flex-direction:column;gap:5px}
+.box{display:flex;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
+.box:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-weak)}
+.box input,.box select{border:0;background:transparent;color:var(--ink);font:inherit;padding:0 10px;outline:0}
+.box input{flex:1;width:100%;text-align:right;font-variant-numeric:tabular-nums}
+.box select{border-left:1px solid var(--line);color:var(--mut);background:var(--line2);cursor:pointer;padding:0 6px}
+.box select.solo{border-left:0;flex:1;background:var(--card);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--acc);margin:0}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tight{gap:8px}
+.big{font:600 44px/1 var(--sans);letter-spacing:-.025em}.big small{font-size:18px;font-weight:500;color:var(--mut);margin-left:4px;letter-spacing:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;margin:0}.kv dt{color:var(--mut)}.kv dd{margin:0;text-align:right}
+table{border-collapse:collapse;width:100%;font-size:13px}th{font:500 10.5px var(--micro);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line2)}td.n,th.n{text-align:right}tr.hl td{background:var(--acc-weak);color:var(--acc);font-weight:500}tr.tot td{border-top:1px solid var(--line);border-bottom:0;font-weight:600}
+.src{border-left:2px solid var(--line);padding:2px 0 2px 12px;color:var(--mut);font-size:12.5px;margin-top:10px}
+.related a{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line2);color:var(--ink)}.related a:last-child{border-bottom:0}.related a:hover{color:var(--acc);text-decoration:none}.related small{color:var(--faint);white-space:nowrap}
+.next{background:var(--acc-weak);border-color:transparent}.next a{font-weight:500}
+canvas{display:block;width:100%}
+.note{font-size:12px;color:var(--faint)}
+@media(max-width:1180px){.app{grid-template-columns:220px minmax(0,1fr)}.right{display:none}}
+@media(max-width:800px){body{height:auto}.app{display:block;overflow:visible;padding:12px}.col{overflow:visible;margin-bottom:14px}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}.right{display:block}.big{font-size:36px}.top{gap:10px;padding:0 12px;overflow:auto}.brand span{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tool{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card);color:var(--ink)}
+.tool:hover{border-color:var(--acc);text-decoration:none}
+.tool b{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.tool p{margin:0;color:var(--mut);font-size:13px;flex:1}
+.tool .go{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--acc);font-weight:500}
+.tool .go small{font:10.5px var(--micro);letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:400}
+.pairs{display:flex;gap:5px;flex-wrap:wrap}
+.pairs .chip{font-size:11.5px;padding:2px 8px}
+.rule{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rule .card{margin:0;background:var(--bg);box-shadow:none}
+.rule .card h3{margin-bottom:6px}
+.hero{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:800px){.rule{grid-template-columns:1fr}}
+
+</style></head><body>
+<div class="mockbar"><b>Mock-up</b> for review, not the app. Direction: “resonant curiosity”. Anything marked <span class="ph">placeholder</span> is dummy. Light by default; the toggle switches to dark (or add <code>?theme=dark</code>).</div>
+<header class="top">
+ <a class="brand" href="#" aria-label="RF Academy"><svg viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round"><path d="M2 12c2.5-8 4.5-8 7 0s4.5 8 7 0 3-6 6-3"/></svg><span>RF Academy</span></a>
+ <nav class="tabs" aria-label="Sections"><span class="off" title="Not part of this mock-up">Story</span><a href="atlas-resonant.html" class="">Atlas</a><span class="off" title="Not part of this mock-up">Roadmap</span><a href="lab-resonant.html" class="on">Lab</a></nav>
+ <div class="sp"></div>
+ <button class="iconbtn" id="theme" type="button" aria-label="Toggle dark theme"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg><span>Dark</span></button>
+</header>
+<div class="app">
+ <aside class="col left" aria-label="Lab sections"><div class="card" style="padding:8px"><div class="list" id="exps"></div></div></aside>
+ <main class="col" id="main"></main>
+ <aside class="col right" id="right" aria-label="About this split"></aside>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function setTheme(t){document.documentElement.dataset.theme=t;const b=$("#theme");if(b)b.querySelector("span").textContent=t==="dark"?"Light":"Dark";document.dispatchEvent(new Event("themechange"))}
+(function(){const q=new URLSearchParams(location.search).get("theme");setTheme(q==="dark"?"dark":"light");
+ $("#theme").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"))})();
+function fitCanvas(cv,h){const d=devicePixelRatio||1,w=cv.clientWidth;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.height=h+"px";const c=cv.getContext("2d");c.setTransform(d,0,0,d,0,0);return[c,w,h]}
+
+const RF="https://rftools.io/calculators/";
+const ANIM=[
+ ["transmit-chain-bench.html","Transmit chain bench","Carrier, modulation, feed line and antenna in one picture, with the field around it.",["Transmitter","Power amplifier","Antenna"]],
+ ["standing-waves.html","Standing waves and VSWR","Watch a wave bounce back from a mismatched load and see the standing pattern build up.",["Antenna","Monopole antenna"]],
+ ["antenna-length-lab.html","Antenna length lab","Change an antenna's length in wavelengths and watch its pattern change.",["Dipole antenna","Yagi–Uda antenna"]],
+ ["rubber-duck-antenna.html","Rubber duck antenna","Why the short whip on a handheld radio or router works, and what it gives up.",["Monopole antenna","Wi-Fi 2.4 GHz"]],
+ ["one-electron.html","From one electron","How one accelerating charge makes a ripple that travels outward, and many charges make a wave.",["Antenna"]]];
+const CAL=[
+ ["link","rf/rf-link-budget/","RF link budget","Transmit power, gains, losses, frequency and distance in; EIRP, path loss, received power, margin and range out.",["Wi-Fi 2.4 GHz","Wi-Fi 5 GHz","GPS"]],
+ ["link","rf/free-space-path-loss/","Free-space path loss","Path loss in dB from frequency and distance, by the Friis formula.",["Satellite TV (Ku)","Point-to-point microwave"]],
+ ["link","antenna/eirp-calculator/","EIRP and ERP","EIRP from power, cable loss and antenna gain, with FCC and ETSI limit checks. Limits vary by country.",["Wi-Fi 2.4 GHz","Antenna"]],
+ ["lines","rf/vswr-return-loss/","VSWR and return loss","Convert between VSWR, return loss, reflection coefficient and mismatch loss.",["Antenna","Power amplifier"]],
+ ["lines","rf/smith-chart/","Smith chart","Enter R + jX and see the reflection coefficient, VSWR and losses on a live chart.",["Antenna"]],
+ ["lines","rf/coax-loss/","Coax cable loss","Pick a cable, a frequency and a length; get the loss in dB and the power at the load.",["Transmitter","Antenna"]],
+ ["lines","rf/coax-impedance/","Coax impedance","Characteristic impedance, capacitance and inductance from the conductor dimensions.",["Antenna"]],
+ ["ant","antenna/dipole-antenna/","Dipole antenna","Half- and quarter-wave lengths from frequency and velocity factor, with gain and feed resistance.",["Dipole antenna","Monopole antenna"]],
+ ["ant","antenna/patch-antenna/","Patch antenna","Patch width and length from frequency, substrate and height.",["Microstrip antenna","Wi-Fi 2.4 GHz"]],
+ ["ant","antenna/antenna-beamwidth/","Antenna beamwidth","Half-power beamwidth, gain and effective area for dishes, horns and apertures.",["Parabolic antenna","Satellite TV (Ku)"]],
+ ["sig","signal/snr-calculator/","SNR and sensitivity","Signal-to-noise ratio, noise floor, receiver sensitivity and dynamic range.",["Low-noise amplifier","OFDM"]],
+ ["sig","rf/noise-figure-cascade/","Cascaded noise figure","Noise figure and IIP3 of a chain of stages, with each stage's share.",["Low-noise amplifier","Superheterodyne receiver"]],
+ ["sig","rf/radar-range-equation/","Radar range","Detection range and SNR from power, gain, frequency, target size and noise.",["X-band radar"]],
+ ["conv","rf/wavelength-frequency/","Wavelength and frequency","λ = c/f in free space or a dielectric, with half- and quarter-wave lengths.",["Radio spectrum","Antenna"]],
+ ["conv","rf/db-converter/","dBm, watts and volts","dBm to watts, milliwatts, dBW, dBµV and Vrms for any impedance.",["Transmitter","Receiver"]]];
+const GROUPS=[["anim","Animations","On this site"],["link","Links and power","rftools.io"],["lines","Lines and matching","rftools.io"],["ant","Antennas","rftools.io"],["sig","Signal and noise","rftools.io"],["conv","Converters","rftools.io"]];
+let cur="all";
+const ext=`<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>`;
+const card=(href,title,txt,pairs,kind)=>`<a class="tool" href="${href}" target="_blank" rel="noopener"><b>${title}</b><p>${txt}</p><div class="pairs">${pairs.map(p=>`<span class="chip">${p}</span>`).join("")}</div><div class="go"><span>${kind==="a"?"Open animation":"Open on rftools.io"} ${kind==="a"?"→":ext}</span><small>${kind==="a"?"this site":"external"}</small></div></a>`;
+function render(){const L=$("#exps");
+ L.innerHTML=`<button data-g="all" class="${cur==="all"?"on":""}">Everything</button><div class="micro">On this site</div><button data-g="anim" class="${cur==="anim"?"on":""}">Animations<small>${ANIM.length}</small></button><div class="micro">On rftools.io</div>`+GROUPS.slice(1).map(g=>`<button data-g="${g[0]}" class="${cur===g[0]?"on":""}">${g[1]}<small>${CAL.filter(c=>c[0]===g[0]).length}</small></button>`).join("");
+ $$("#exps button").forEach(b=>b.onclick=()=>{cur=b.dataset.g;render()});
+ let h=`<div class="card"><div class="hero"><div><div class="micro">Radio Lab</div><h2 style="font-size:24px;margin-top:6px">See it move here. Work it out on rftools.io.</h2><p class="sub" style="max-width:62ch;margin-top:8px">This site keeps to what it does best: curated explanations and animations computed from the physics. Every calculator is a link to the matching tool on rftools.io, so the numbers come from a maintained tool, not from us.</p></div></div></div>`;
+ if(cur==="all"||cur==="anim")h+=`<div class="card"><h3>Animations · on this site</h3><div class="cards">${ANIM.map(a=>card(a[0],a[1],a[2],a[3],"a")).join("")}</div><p class="note" style="margin:12px 0 0">These open the current mock-ups of each animation, still in their earlier style. Restyling them to match this look is not part of this mock-up.</p></div>`;
+ GROUPS.slice(1).forEach(g=>{if(cur==="all"||cur===g[0])h+=`<div class="card"><h3>${g[1]} · rftools.io</h3><div class="cards">${CAL.filter(c=>c[0]===g[0]).map(c=>card(RF+c[1],c[2],c[3],c[4],"c")).join("")}</div></div>`});
+ $("#main").innerHTML=h;
+ $("#right").innerHTML=`<div class="card"><h3>How the split works</h3><div class="related"><a style="display:block"><b style="font-weight:600">Here</b><br><span class="note">Story, Atlas, Roadmap and animations. Everything is explained and works offline in the single file.</span></a><a style="display:block"><b style="font-weight:600">rftools.io</b><br><span class="note">Calculators, in a new tab. The site sends a header that stops other sites framing it, so an embedded copy would show blank.</span></a></div></div>
+ <div class="card"><h3>Related in the Atlas</h3><div class="related"><a href="atlas-resonant.html"><span>Wi-Fi 2.4 GHz</span><small>service</small></a><a href="atlas-resonant.html"><span>Antenna</span><small>block</small></a><a href="atlas-resonant.html"><span>OFDM</span><small>concept</small></a></div><p class="note" style="margin:10px 0 0">Atlas pages link to the matching calculator in return.</p></div>
+ <div class="card next"><h3>Next</h3><p class="sub" style="color:var(--ink)">Start from the link budget: it ties together power, antennas, path loss and noise.</p><a class="btn pri" href="${RF}rf/rf-link-budget/" target="_blank" rel="noopener" style="margin-top:8px">RF link budget ${ext}</a></div>`}
+render();
+
+</script></body></html>

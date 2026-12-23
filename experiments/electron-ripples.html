@@ -1,0 +1,401 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Electron Ripples</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: a four-view stage (perspective, top, front, side) sharing one scene, then probe controls and a live readout. Warm = field pointing up, cool = field pointing down. */
+:root {
+  --bg: #f5f6f8;
+  --fg: #14181f;
+  --muted: #5a6473;
+  --line: #d6dbe3;
+  --panel: #ffffff;
+  --warm: #d9531e;
+  --cool: #1f6fd1;
+  --stage: #0b0f16;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1218; --fg: #e8ebf0; --muted: #98a2b3; --line: #2a303b; --panel: #171b23;
+    --warm: #ff7a45; --cool: #5aa2ff; --stage: #06080c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1218; --fg: #e8ebf0; --muted: #98a2b3; --line: #2a303b; --panel: #171b23;
+  --warm: #ff7a45; --cool: #5aa2ff; --stage: #06080c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-block: 28px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 980px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.7rem, 4vw, 2.4rem); margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.lede { color: var(--muted); max-width: 65ch; margin: 6px 0 0; }
+#stage {
+  position: relative; background: var(--stage); border-radius: 10px; overflow: hidden;
+  aspect-ratio: 4 / 3; width: 100%; border: 1px solid var(--line);
+}
+@media (max-width: 600px) { #stage { aspect-ratio: 1 / 1; } }
+#stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+#stage .cross::before, #stage .cross::after { content: ""; position: absolute; background: #2a3342; pointer-events: none; }
+#stage .cross::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+#stage .cross::after { top: 50%; left: 0; right: 0; height: 1px; }
+.vlabel { position: absolute; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #98a2b3; pointer-events: none; font-weight: 500; }
+.vlabel span { color: #6b7686; text-transform: none; letter-spacing: 0; margin-left: 6px; }
+.legend { position: absolute; left: 10px; bottom: 8px; display: flex; gap: 12px; font-size: 11px; color: #c4cad4; pointer-events: none; }
+.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.nogl { padding: 24px; color: #c4cad4; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 720px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+h2 { font-family: var(--font-display); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 12px; font-weight: 500; }
+.row { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 4.2rem; gap: 10px; align-items: center; margin-bottom: 10px; }
+.row label { font-size: 14px; }
+.row output { font-variant-numeric: tabular-nums; text-align: right; font-size: 14px; color: var(--muted); }
+input[type=range] { width: 100%; accent-color: var(--warm); }
+.toggles { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; align-items: center; }
+.toggles label { display: flex; gap: 6px; align-items: center; font-size: 14px; }
+button {
+  font: inherit; font-weight: 500; color: var(--fg); background: transparent;
+  border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+:focus-visible { outline: 2px solid var(--cool); outline-offset: 2px; }
+dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 14px; }
+dt { color: var(--muted); }
+dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+.bar { height: 8px; border-radius: 4px; background: var(--line); position: relative; margin-top: 10px; }
+.bar b { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+.note { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+</style>
+
+<main>
+  <header>
+    <h1>Electron Ripples</h1>
+    <p class="lede">One electron shakes up and down along a metal rod, and each shake sends a three-dimensional ripple through the electric and magnetic fields. Four views of the same scene run together. Move the probe in any view and the other three follow.</p>
+  </header>
+
+  <div id="stage">
+    <div class="cross"></div>
+    <div class="vlabel" id="l0">Perspective<span>drag to orbit</span></div>
+    <div class="vlabel" id="l1">Top<span>drag to move probe</span></div>
+    <div class="vlabel" id="l2">Front<span>drag to move probe</span></div>
+    <div class="vlabel" id="l3">Side<span>drag to move probe</span></div>
+    <div class="legend"><span><i style="background:#ff7a45"></i>E field up</span><span><i style="background:#5aa2ff"></i>E field down</span></div>
+  </div>
+
+  <div class="grid">
+    <section class="panel" aria-label="Probe controls">
+      <h2>Probe position</h2>
+      <div class="row"><label for="pr">Distance</label><input id="pr" type="range" min="0.8" max="7.5" step="0.1" value="4.2"><output id="prv"></output></div>
+      <div class="row"><label for="pt">Angle from rod</label><input id="pt" type="range" min="0" max="180" step="1" value="70"><output id="ptv"></output></div>
+      <div class="row"><label for="pp">Around the rod</label><input id="pp" type="range" min="0" max="360" step="1" value="35"><output id="ppv"></output></div>
+      <div class="row"><label for="ps">Speed</label><input id="ps" type="range" min="0.2" max="2" step="0.1" value="0.6"><output id="psv"></output></div>
+      <div class="toggles">
+        <button id="pause" type="button">Pause</button>
+        <label><input id="tShells" type="checkbox" checked> Spherical shells</label>
+        <label><input id="tSlice" type="checkbox" checked> Cross-sections</label>
+      </div>
+      <p class="note">Put the probe straight above or below the electron (angle 0 or 180). Both arrows vanish there, because nothing radiates along the line of motion.</p>
+    </section>
+
+    <section class="panel" aria-label="Field at the probe">
+      <h2>Field at the probe</h2>
+      <dl>
+        <dt>Distance</dt><dd id="oR"></dd>
+        <dt>Electric arrow (E)</dt><dd id="oE"></dd>
+        <dt>Magnetic arrow (B)</dt><dd id="oB"></dd>
+        <dt>Strength here, at best</dt><dd id="oS"></dd>
+      </dl>
+      <div class="bar" aria-hidden="true"><b id="barE"></b></div>
+      <p class="note">E (orange) points along the electron's motion when the probe sits level with it, and tilts as you move up or down. B (blue) circles the rod like a ring around a pole. They rise, fall and flip together.</p>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  var $ = function (id) { return document.getElementById(id); };
+  if (!window.THREE) { stage.insertAdjacentHTML('afterbegin', '<div class="nogl">The 3D library did not load. Reload the page to try again.</div>'); return; }
+
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
+  catch (e) { stage.insertAdjacentHTML('afterbegin', '<div class="nogl">This browser could not start 3D graphics.</div>'); return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setScissorTest(true);
+  renderer.setClearColor(0x070a10, 1);
+  var cv = renderer.domElement;
+  stage.insertBefore(cv, stage.firstChild);
+
+  var scene = new THREE.Scene();
+  var PI = Math.PI;
+
+  // Cameras: perspective (orbits) plus three fixed orthographic views.
+  var persp = new THREE.PerspectiveCamera(42, 4 / 3, 0.1, 100);
+  var view = { az: 0.7, el: 0.35, dist: 15 };
+  function placePersp() {
+    var ce = Math.cos(view.el);
+    persp.position.set(view.dist * ce * Math.sin(view.az), view.dist * Math.sin(view.el), view.dist * ce * Math.cos(view.az));
+    persp.lookAt(0, 0, 0);
+  }
+  var HALF = 8.5;
+  function makeOrtho(pos, up) {
+    var c = new THREE.OrthographicCamera(-HALF, HALF, HALF, -HALF, 0.1, 80);
+    c.position.set(pos[0], pos[1], pos[2]);
+    c.up.set(up[0], up[1], up[2]);
+    c.lookAt(0, 0, 0);
+    return c;
+  }
+  var camTop = makeOrtho([0, 30, 0], [0, 0, -1]);   // screen right = +x, screen up = -z
+  var camFront = makeOrtho([0, 0, 30], [0, 1, 0]);  // screen right = +x, screen up = +y
+  var camSide = makeOrtho([30, 0, 0], [0, 1, 0]);   // screen right = -z, screen up = +y
+  var cams = [persp, camTop, camFront, camSide];
+
+  var WARM = new THREE.Color(0xff7a45), COOL = new THREE.Color(0x5aa2ff);
+
+  // Rod and electron
+  scene.add(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.8, 12), new THREE.MeshBasicMaterial({ color: 0x6b7686 })));
+  var electron = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 20), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  scene.add(electron);
+
+  // Cross-sections: electric field value on three planes through the electron.
+  // Strength follows sin(angle from rod) / distance, phase follows pi * (r - t).
+  var sliceMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: { uT: { value: 0 }, uWarm: { value: WARM }, uCool: { value: COOL } },
+    vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: [
+      'varying vec3 vW; uniform float uT; uniform vec3 uWarm; uniform vec3 uCool;',
+      'void main(){',
+      '  float r = length(vW);',
+      '  float cy = vW.y / max(r, 0.0001);',
+      '  float s = sqrt(max(0.0, 1.0 - cy * cy));',
+      '  float amp = s * min(1.0, 1.4 / (r + 0.4));',
+      '  float v = amp * cos(3.14159265 * (r - uT));',
+      '  vec3 col = v > 0.0 ? uWarm : uCool;',
+      '  float a = clamp(abs(v) * 1.1, 0.0, 1.0) * 0.7;',
+      '  a *= smoothstep(0.15, 0.55, r) * (1.0 - smoothstep(6.0, 8.0, r));',
+      '  gl_FragColor = vec4(col, a);',
+      '}'
+    ].join('\n')
+  });
+  var sliceGroup = new THREE.Group();
+  var pXY = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), sliceMat);
+  var pYZ = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), sliceMat); pYZ.rotation.y = PI / 2;
+  var pXZ = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), sliceMat); pXZ.rotation.x = -PI / 2;
+  sliceGroup.add(pXY, pYZ, pXZ);
+  scene.add(sliceGroup);
+
+  // Spherical shells: crests (warm) and troughs (cool) of the electric field
+  var shells = [];
+  var shellGroup = new THREE.Group();
+  scene.add(shellGroup);
+  var sphereGeo = new THREE.SphereGeometry(1, 40, 28);
+  for (var j = 0; j < 12; j++) {
+    var m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      uniforms: { uCol: { value: (j % 2 === 0) ? WARM : COOL }, uR: { value: 1 } },
+      vertexShader: 'varying vec3 vN; void main(){ vN = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: [
+        'varying vec3 vN; uniform vec3 uCol; uniform float uR;',
+        'void main(){',
+        '  float s2 = 1.0 - vN.y * vN.y;',
+        '  float a = 0.14 * s2 * min(1.0, 1.4 / (uR + 0.4)) * (1.0 - smoothstep(5.0, 6.2, uR));',
+        '  gl_FragColor = vec4(uCol, a);',
+        '}'
+      ].join('\n')
+    });
+    var mesh = new THREE.Mesh(sphereGeo, m);
+    shellGroup.add(mesh);
+    shells.push(mesh);
+  }
+
+  // Probe, tether and arrows (one set, seen by all four cameras)
+  var probe = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  scene.add(probe);
+  var tether = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 1, 0)]), new THREE.LineBasicMaterial({ color: 0x3a4352 }));
+  scene.add(tether);
+  var arrowE = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 1, 0xff7a45, 0.35, 0.2);
+  var arrowB = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(), 1, 0x5aa2ff, 0.35, 0.2);
+  scene.add(arrowE); scene.add(arrowB);
+
+  // Controls
+  var ctl = { r: $('pr'), t: $('pt'), p: $('pp'), s: $('ps') };
+  var paused = false, speed = 0.6, time = 0;
+  function readControls() {
+    speed = parseFloat(ctl.s.value);
+    $('prv').textContent = parseFloat(ctl.r.value).toFixed(1);
+    $('ptv').textContent = Math.round(ctl.t.value) + '°';
+    $('ppv').textContent = Math.round(ctl.p.value) + '°';
+    $('psv').textContent = speed.toFixed(1) + 'x';
+  }
+  Object.keys(ctl).forEach(function (k) { ctl[k].addEventListener('input', readControls); });
+  readControls();
+  $('pause').addEventListener('click', function () { paused = !paused; this.textContent = paused ? 'Play' : 'Pause'; });
+  $('tShells').addEventListener('change', function () { shellGroup.visible = this.checked; });
+  $('tSlice').addEventListener('change', function () { sliceGroup.visible = this.checked; });
+
+  function probePos() {
+    var r = parseFloat(ctl.r.value), th = parseFloat(ctl.t.value) * PI / 180, ph = parseFloat(ctl.p.value) * PI / 180;
+    return new THREE.Vector3(r * Math.sin(th) * Math.cos(ph), r * Math.cos(th), r * Math.sin(th) * Math.sin(ph));
+  }
+  function setProbe(p) {
+    var r = p.length();
+    r = Math.max(0.8, Math.min(7.5, r));
+    var th = Math.acos(Math.max(-1, Math.min(1, p.y / Math.max(p.length(), 1e-6)))) * 180 / PI;
+    var ph = Math.atan2(p.z, p.x) * 180 / PI; if (ph < 0) ph += 360;
+    ctl.r.value = r; ctl.t.value = th; ctl.p.value = ph;
+    readControls();
+  }
+
+  // Layout: 2 x 2 quadrants. 0 perspective, 1 top, 2 front, 3 side.
+  var W = 1, H = 1;
+  function quad(i) {
+    var col = i % 2, row = Math.floor(i / 2);
+    return { x: col * W / 2, y: row * H / 2, w: W / 2, h: H / 2 };
+  }
+  function layoutLabels() {
+    for (var i = 0; i < 4; i++) {
+      var q = quad(i), el = $('l' + i);
+      el.style.left = (q.x + 10) + 'px'; el.style.top = (q.y + 8) + 'px';
+    }
+  }
+  function resize() {
+    W = stage.clientWidth; H = stage.clientHeight;
+    renderer.setSize(W, H, false);
+    layoutLabels();
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(stage); else window.addEventListener('resize', resize);
+
+  // Pointer: orbit in the perspective view, move the probe in the other three.
+  var drag = null;
+  function local(e, i) {
+    var rect = cv.getBoundingClientRect(), q = quad(i);
+    return { u: ((e.clientX - rect.left) - q.x) / q.w, v: ((e.clientY - rect.top) - q.y) / q.h };
+  }
+  function movePlane(e) {
+    var l = local(e, drag.i);
+    var asp = (W / 2) / (H / 2);
+    var sx = (l.u * 2 - 1) * HALF * asp, sy = (1 - l.v * 2) * HALF; // screen right, screen up
+    var lim = 8;
+    sx = Math.max(-lim, Math.min(lim, sx)); sy = Math.max(-lim, Math.min(lim, sy));
+    var p = probePos();
+    if (drag.i === 1) { p.x = sx; p.z = -sy; }
+    else if (drag.i === 2) { p.x = sx; p.y = sy; }
+    else { p.z = -sx; p.y = sy; }
+    setProbe(p);
+  }
+  cv.addEventListener('pointerdown', function (e) {
+    var rect = cv.getBoundingClientRect();
+    var col = (e.clientX - rect.left) < W / 2 ? 0 : 1, row = (e.clientY - rect.top) < H / 2 ? 0 : 1;
+    var i = row * 2 + col;
+    drag = { i: i, x: e.clientX, y: e.clientY };
+    cv.setPointerCapture(e.pointerId);
+    if (i !== 0) movePlane(e);
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    if (drag.i === 0) {
+      view.az -= (e.clientX - drag.x) * 0.008;
+      view.el = Math.max(-1.3, Math.min(1.3, view.el + (e.clientY - drag.y) * 0.008));
+      drag.x = e.clientX; drag.y = e.clientY;
+      placePersp();
+    } else movePlane(e);
+  });
+  function endDrag() { drag = null; }
+  cv.addEventListener('pointerup', endDrag);
+  cv.addEventListener('pointercancel', endDrag);
+  cv.addEventListener('wheel', function (e) {
+    var rect = cv.getBoundingClientRect();
+    if ((e.clientX - rect.left) < W / 2 && (e.clientY - rect.top) < H / 2) {
+      e.preventDefault(); view.dist = Math.max(8, Math.min(24, view.dist + e.deltaY * 0.01)); placePersp();
+    }
+  }, { passive: false });
+
+  var tmp = new THREE.Vector3();
+  function signed(v) { return (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(0) + '%'; }
+
+  function update() {
+    var r = parseFloat(ctl.r.value);
+    var th = parseFloat(ctl.t.value) * PI / 180;
+    var ph = parseFloat(ctl.p.value) * PI / 180;
+    var st = Math.sin(th), ct = Math.cos(th), sp = Math.sin(ph), cp = Math.cos(ph);
+
+    electron.position.y = 0.4 * Math.sin(PI * time);
+    sliceMat.uniforms.uT.value = time;
+    var base = time % 2;
+    for (var j = 0; j < shells.length; j++) {
+      var R = base + j;
+      shells[j].scale.setScalar(Math.max(R, 0.001));
+      shells[j].material.uniforms.uR.value = R;
+      shells[j].visible = R > 0.1;
+    }
+
+    var pos = new THREE.Vector3(r * st * cp, r * ct, r * st * sp);
+    probe.position.copy(pos);
+    tether.geometry.setFromPoints([new THREE.Vector3(), pos]);
+
+    var amp = st * Math.min(1, 1.4 / (r + 0.4));
+    var v = amp * Math.cos(PI * (r - time));
+    var thetaHat = new THREE.Vector3(ct * cp, -st, ct * sp);
+    var phiHat = new THREE.Vector3(-sp, 0, cp);
+    var len = Math.abs(v) * 2.2;
+    var sgn = v >= 0 ? 1 : -1;
+
+    var show = len > 0.06;
+    arrowE.visible = show; arrowB.visible = show;
+    if (show) {
+      tmp.copy(thetaHat).multiplyScalar(sgn);
+      arrowE.position.copy(pos); arrowE.setDirection(tmp);
+      arrowE.setLength(len, Math.min(0.35, len * 0.5), Math.min(0.2, len * 0.3));
+      tmp.copy(phiHat).multiplyScalar(sgn);
+      arrowB.position.copy(pos); arrowB.setDirection(tmp);
+      arrowB.setLength(len, Math.min(0.35, len * 0.5), Math.min(0.2, len * 0.3));
+    }
+
+    $('oR').textContent = (r / 2).toFixed(2) + ' wavelengths';
+    $('oE').textContent = signed(v) + (v >= 0 ? ' (along θ̂)' : ' (against θ̂)');
+    $('oB').textContent = signed(v) + (v >= 0 ? ' (around)' : ' (around, reversed)');
+    $('oS').textContent = (amp * 100).toFixed(0) + '%';
+    var bar = $('barE'), half = Math.abs(v) * 50;
+    bar.style.left = (v >= 0 ? 50 : 50 - half) + '%';
+    bar.style.width = half + '%';
+    bar.style.background = v >= 0 ? '#ff7a45' : '#5aa2ff';
+  }
+
+  function draw() {
+    for (var i = 0; i < 4; i++) {
+      var q = quad(i);
+      var yb = H - q.y - q.h;
+      renderer.setViewport(q.x, yb, q.w, q.h);
+      renderer.setScissor(q.x, yb, q.w, q.h);
+      var asp = q.w / q.h, c = cams[i];
+      if (i === 0) { c.aspect = asp; c.updateProjectionMatrix(); }
+      else { c.left = -HALF * asp; c.right = HALF * asp; c.top = HALF; c.bottom = -HALF; c.updateProjectionMatrix(); }
+      renderer.render(scene, c);
+    }
+  }
+
+  var last = performance.now();
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { paused = true; $('pause').textContent = 'Play'; }
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!paused) time += dt * speed;
+    update();
+    draw();
+    requestAnimationFrame(frame);
+  }
+  placePersp(); resize();
+  requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

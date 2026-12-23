@@ -11,6 +11,8 @@ import { atlasMapView } from "./views/atlasmap";
 import { ATLAS_TABS, atlasView } from "./views/atlas";
 import { bands as atlasBands, toHash, uses as atlasUses } from "./atlas/data";
 import { radarView } from "./views/radar";
+import { LAB, fileExperiment, hrefOf } from "./experiments";
+import { experimentView, labIndex } from "./views/experiment";
 import { roadmapView, SHELVES } from "./views/roadmap";
 import { entryView } from "./views/entry";
 import { lessonView } from "./views/lesson";
@@ -30,6 +32,7 @@ const TABS: { id: Section | "radar"; label: string; href: string }[] = [
   { id: "radar", label: "Radar", href: "#lab/radar" }, // a shortcut into the Lab: it keeps the Lab sidebar
 ];
 const link = (href: string, text: string, extra = "") => `<a href="${esc(href)}" ${extra}>${text}</a>`;
+const labLinks = () => LAB.map((g) => `<section><h3>${esc(g.title)}</h3><div class="nav">${g.items.map((x) => link(hrefOf(x), esc(x.title))).join("")}</div></section>`).join("");
 const SIDE: Record<Section, () => string> = {
   story: () => `<h3>Story</h3><div class="nav">${link("#story", "All chapters")}${chapters().map((e) => link(`#story/${e.meta.chapter}`, `${e.meta.chapter}. ${esc(e.title)}`)).join("")}</div>`,
   atlas: () => `<h3>Atlas</h3><div class="nav">${ATLAS_TABS.map(([id, label]) => link(`#atlas/${id}`, label)).join("")}</div>
@@ -38,19 +41,27 @@ const SIDE: Record<Section, () => string> = {
     ${[...groups].map(([k, list]) => `<h3>${esc(LEVEL[k] ?? k)}</h3><div class="nav">${list.map((e) => link(`#${e.id}`, esc(e.title))).join("")}</div>`).join("")}
     <h3>Lessons</h3><div class="nav">${Object.entries(LESSONS).map(([k, l]) => link(`#${k}`, esc(l.title)) + (k === "wifi" ? link("#lab/link-budget", "Link budget and SNR", 'class="sub"') : "")).join("")}</div>`,
   roadmap: () => `<h3>Roadmap</h3><div class="nav">${link("#roadmap", "Overview")}${SHELVES.map((x) => link(`#roadmap/${x.id}`, esc(x.title))).join("")}</div>`,
-  lab: () => `<h3>Radio Lab</h3><div class="nav">${link("#lab", "Transmit chain")}${link("#lab/tour", "2-minute tour")}</div>
-    <h3>More experiments</h3><div class="nav">${link("#lab/link-budget", "Wi-Fi link budget")}${link("#lab/radar", "AESA radar and jet")}</div><h3>Ideas</h3><div class="nav"><span class="na">Antenna length</span><span class="na">Switch-on transient</span></div>`,
+  lab: () => `<h3>Radio Lab</h3><div class="nav">${link("#lab", "All experiments")}${link("#lab/tour", "2-minute tour")}</div>${labLinks()}`,
 };
 
 document.documentElement.classList.add("mode-beginner"); // plain names first, technical names beside them
 app.className = "app";
 app.innerHTML = `<header class="top"><button class="tg btn" aria-label="Show or hide the sidebar" aria-expanded="false">☰</button><a class="brand" href="#home">Resonant Curiosity <span>· Radio</span></a>
-  <nav class="tabs" aria-label="Sections">${TABS.map((t) => `<a href="${t.href}" data-s="${t.id}">${t.label}</a>`).join("")}</nav>
+  <nav class="tabs" aria-label="Sections">${TABS.map((t) => { const a = `<a href="${t.href}" data-s="${t.id}">${t.label}</a>`; return t.id === "lab" ? `<span class="tabdrop">${a}<button class="drop" popovertarget="labmenu" aria-label="List of Lab experiments">▾</button></span>` : a; }).join("")}</nav>
+  <div id="labmenu" class="labmenu" popover><a class="all" href="#lab">All experiments</a><div class="labmenu-g">${labLinks()}</div></div>
   <span class="crumb"></span><input type="search" list="entries" placeholder="Search entries" aria-label="Search entries"><datalist id="entries">${vault.entries.map((e) => `<option value="${esc(e.title)}">`).join("")}</datalist></header>
   <aside class="side" aria-label="Section navigation"></aside>
   <main class="main" tabindex="-1"></main><aside class="insp" aria-label="Inspector"></aside>`;
 const main = app.querySelector<HTMLElement>(".main")!, insp = app.querySelector<HTMLElement>(".insp")!, crumb = app.querySelector<HTMLElement>(".crumb")!, side = app.querySelector<HTMLElement>(".side")!;
 const tg = app.querySelector<HTMLButtonElement>(".tg")!;
+// the Lab drop-down: opens under its tab, or above the bottom bar on a phone
+const labMenu = app.querySelector<HTMLElement>("#labmenu")!, drop = app.querySelector<HTMLElement>(".drop")!;
+labMenu.addEventListener("toggle", () => {
+  if (!labMenu.matches(":popover-open")) return;
+  const r = drop.parentElement!.getBoundingClientRect();
+  labMenu.style.left = `${Math.max(8, Math.min(r.left, innerWidth - labMenu.offsetWidth - 8))}px`;
+});
+labMenu.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) labMenu.hidePopover(); });
 let sideOff = false, sideFor: Section | "" = "";
 const setSide = (off: boolean) => { sideOff = off; app.classList.toggle("side-off", off); tg.setAttribute("aria-expanded", String(!off)); };
 tg.onclick = () => setSide(!sideOff);
@@ -61,7 +72,7 @@ let cleanup = () => {};
 function route() {
   cleanup(); app.classList.remove("fit", "no-insp");
   let h = decodeURIComponent(location.hash.slice(1));
-  if (h === "bench" || h.startsWith("bench/")) { h = "lab" + h.slice(5); history.replaceState(null, "", `#${h}`); } // the old name for the Lab
+  if (h === "bench" || h.startsWith("bench/")) { h = h === "bench" ? "lab/chain" : "lab" + h.slice(5); history.replaceState(null, "", `#${h}`); } // the old name for the Lab
   const entry = vault.byId.get(h), atlasCrumb = `<a href="#atlas">Atlas</a>`;
   let sec: Section | "" = "atlas", sideDefault = false; // sidebar hidden by default on reading and instrument pages
   if (entry) {
@@ -89,9 +100,15 @@ function route() {
   } else if (h === "lab/radar") {
     sec = "lab"; sideDefault = true; crumb.innerHTML = `<a href="#lab">Radio Lab</a> › <b>AESA radar</b>`;
     app.classList.add("fit", "no-insp"); insp.replaceChildren(); cleanup = radarView(main);
-  } else if (h === "lab" || h.startsWith("lab/")) {
-    sec = "lab"; sideDefault = true; crumb.innerHTML = `<b>Radio Lab</b> › Transmit chain · <a href="#lab/radar">AESA radar</a>`;
+  } else if (h.startsWith("lab/") && fileExperiment(h.slice(4))) {
+    const x = fileExperiment(h.slice(4))!;
+    sec = "lab"; sideDefault = true; crumb.innerHTML = `<a href="#lab">Radio Lab</a> › <b>${esc(x.title)}</b>`;
+    app.classList.add("fit", "no-insp"); insp.replaceChildren(); cleanup = experimentView(main, x);
+  } else if (h.startsWith("lab/") && ["chain", "tour", "signal", "feed", "antenna", "path"].includes(h.slice(4))) {
+    sec = "lab"; sideDefault = true; crumb.innerHTML = `<a href="#lab">Radio Lab</a> › <b>Transmit chain</b>`;
     app.classList.add("fit", "no-insp"); insp.replaceChildren(); cleanup = benchView(main, h.split("/")[1]);
+  } else if (h === "lab" || h.startsWith("lab/")) {
+    sec = "lab"; sideDefault = true; crumb.innerHTML = ""; app.classList.add("no-insp"); insp.replaceChildren(); cleanup = labIndex(main);
   } else if (h in LESSONS) {
     crumb.innerHTML = `${atlasCrumb} › <b>${esc(LESSONS[h].title)}</b>`;
     cleanup = lessonView(main, insp, h);
@@ -108,7 +125,8 @@ function route() {
   if (sec !== sideFor) { sideFor = sec; side.innerHTML = sec ? SIDE[sec]() : ""; setSide(sideDefault); }
   else setSide(sideOff);
   app.querySelectorAll<HTMLAnchorElement>(".tabs a").forEach((a) => { const on = a.dataset.s === (h === "lab/radar" ? "radar" : sec); a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  side.querySelectorAll<HTMLAnchorElement>("a").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${h}` || (h === "story" && a.getAttribute("href") === "#story") || (h === "lab" && a.getAttribute("href") === "#lab") || (h === "wifi-link-budget" && a.getAttribute("href") === "#lab/link-budget")));
+  const stage = /^lab\/(signal|feed|antenna|path)$/.test(h);
+  [...side.querySelectorAll<HTMLAnchorElement>("a"), ...labMenu.querySelectorAll<HTMLAnchorElement>("a")].forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${h}` || (h === "story" && a.getAttribute("href") === "#story") || (stage && a.getAttribute("href") === "#lab/chain") || (h === "wifi-link-budget" && a.getAttribute("href") === "#lab/link-budget")));
   if (window.matchMedia("(max-width:820px)").matches) setSide(true); // on a phone the sidebar is a drawer: closed after every move
   main.scrollTop = 0;
 }

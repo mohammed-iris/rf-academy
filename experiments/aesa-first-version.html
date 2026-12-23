@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>AESA jet detection</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b2a30;--deep:#071f24;--line:#24505a;--ink:#eef6f4;--dim:#a9c6c6;--tx:#ff6f4e;--echo:#ffd968;--trk:#8ff0d0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+button,select{font:inherit;font-weight:500;color:var(--ink);background:#143d45;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 13px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--deep);border-color:var(--ink)}
+button.go{background:var(--tx);color:#2a0a02;border-color:var(--tx);font-weight:600}
+:focus-visible{outline:3px solid var(--echo);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--tx);height:28px;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+body{overflow:hidden}
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;height:100vh;height:100dvh}
+#left{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+#view{position:relative;overflow:hidden;background:#123;touch-action:none}
+#view canvas{display:block;width:100%;height:100%;cursor:grab}
+.bar{position:absolute;display:flex;flex-wrap:wrap;gap:6px;z-index:3}
+#tabs{left:12px;top:12px}#cams{right:12px;top:12px}
+#say{position:absolute;left:12px;bottom:12px;max-width:min(560px,calc(100% - 24px));background:#071f24e0;border-radius:8px;padding:10px 14px;z-index:3}
+#say b{font:700 23px/1.1 "Barlow Condensed",sans-serif;display:block}
+#say small{font-size:14px;color:var(--dim);display:block}
+.tag{position:absolute;left:0;top:0;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;text-shadow:0 1px 4px #04181c,0 0 2px #04181c;z-index:2}
+#scopes{display:grid;overflow:hidden;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);background:var(--deep)}
+figure{margin:0;padding:8px 12px;display:flex;flex-direction:column}
+figure+figure{border-left:1px solid var(--line)}
+figcaption{font-size:14px;color:var(--dim)}figure canvas{flex:none;width:100%;height:168px}
+@media(max-width:860px){main{grid-template:minmax(0,1fr) auto/minmax(0,1fr)}figure{padding:4px 10px}figcaption{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}figure canvas{height:92px}
+#say{padding:7px 11px;left:8px;bottom:8px;max-width:calc(100% - 16px)}#say b{font-size:19px}#st2{font-size:14px;line-height:1.3;display:block}#say small{font-size:13px;line-height:1.3}}
+@media(max-width:560px){#tabs{left:8px;top:8px}#cams{top:58px;left:8px;right:auto}#say small{display:none}#st2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+@media(max-height:620px){figure canvas{height:80px}}
+</style>
+<main><div id="left">
+<div id="view"><div class="bar" id="tabs"><button id="tAir" aria-pressed="true">Airspace</button><button id="tArr" aria-pressed="false">Array face</button></div>
+<div class="bar" id="cams"><button data-c="p" aria-pressed="true">Perspective</button><button data-c="s" aria-pressed="false">Side</button><button data-c="t" aria-pressed="false">Top</button></div>
+<div id="say" aria-live="polite"><b id="st">Loading the 3D scene</b><span id="st2"></span><small id="clk"></small></div></div>
+<div id="scopes"><figure><figcaption>Receiver, dB over noise</figcaption><canvas id="asc" aria-label="Receiver trace"></canvas></figure><figure><figcaption>Operator display</figcaption><canvas id="ppi" aria-label="Sector display"></canvas></figure></div>
+</div>
+<style>
+#panel{padding:14px 16px;background:var(--bg);display:flex;flex-direction:column;gap:12px;min-height:0;overflow:hidden}
+#panel h1{font-size:28px}#panel h2{font-size:21px;margin-bottom:6px}#about h2+*{margin-bottom:12px}
+.row{display:flex;gap:6px;flex-wrap:wrap}.row>*{flex:1 1 auto}
+label{display:block;font-size:15px;margin-top:8px}label output{float:right;font-weight:600;font-variant-numeric:tabular-nums}
+label select{width:100%;margin-top:3px}
+.ck{display:flex;align-items:center;gap:9px;min-height:40px}.ck input{width:20px;height:20px;accent-color:var(--tx)}
+dl{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:0;font-size:15px}dt{color:var(--dim)}dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+#pt{display:flex;gap:4px}#pt button{flex:1 1 auto;padding:0 6px}
+#pn{border-top:1px solid var(--line);padding-top:10px}section{min-height:0;overflow-y:auto;padding:2px}section:not(.on){display:none}
+@media(min-width:861px) and (min-height:1000px){#nums-s{display:block!important;flex:none;order:-1}[data-t=nums-s]{display:none}h1,#act{order:-2}}
+@media(max-width:860px){#panel{padding:8px 12px 10px;gap:8px}#panel h1{display:none}section{height:264px}label select{min-height:40px;margin-top:0;padding:0 8px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px 16px;align-items:end}.g label{margin-top:3px}dl{grid-template-columns:1fr auto;font-size:14px;gap:1px 10px}#key{grid-column:1/-1;font-size:14px!important;line-height:1.35}}
+#act{flex-wrap:nowrap}#act button{padding:0 6px}
+@media(min-width:561px) and (max-width:860px){section{height:150px}.g{grid-template-columns:repeat(4,minmax(0,1fr))}#key{grid-column:span 3!important}dl{grid-template-columns:1fr auto 1fr auto;gap:5px 14px;font-size:15px}}
+section p,li{font-size:15px;margin:0 0 8px}ul{margin:0;padding-left:18px}
+i.k{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+[hidden]{display:none!important}
+</style>
+<div id="panel">
+<h1>AESA radar and jet</h1>
+<div class="row" id="act"><button id="pulse" class="go">Follow one pulse</button><button id="play">Pause</button><button id="again">Restart run</button></div>
+<div id="pt" role="group" aria-label="Control groups"><button data-t="jet-s">Jet</button><button data-t="radar-s">Radar</button><button data-t="slice-s">Slicer</button><button data-t="nums-s">Numbers</button><button data-t="about">About</button></div>
+<section id="nums-s"><dl id="nums"></dl></section>
+<section id="jet-s"><div class="g">
+<label>Radar cross-section<select id="rcs"><option value="40">Airliner, 40 m²</option><option value="5" selected>Fighter, 5 m²</option><option value="1">Small fighter, 1 m²</option><option value="0.01">Stealthy, 0.01 m²</option></select></label>
+<label>Distance <output id="oR"></output><input type="range" id="dist" min="8" max="118" step="0.5" value="112"></label>
+<label>Height <output id="oH"></output><input type="range" id="alt" min="0.1" max="15" step="0.1" value="9"></label>
+<label>Speed <output id="oV"></output><input type="range" id="spd" min="100" max="700" step="10" value="300"></label>
+</div></section>
+<section id="radar-s"><div class="g">
+<label>Array size<select id="n"><option value="8">8 × 8 modules</option><option value="16">16 × 16 modules</option><option value="32" selected>32 × 32 modules</option></select></label>
+<label>Module power <output id="oP"></output><input type="range" id="pw" min="1" max="20" step="1" value="10"></label>
+<label class="ck"><input type="checkbox" id="tap">Low side lobes</label>
+<label>Beam control<select id="mode"><option value="auto">Automatic</option><option value="man">I steer the beam</option></select></label>
+<label class="man" hidden>Azimuth <output id="oA"></output><input type="range" id="az" min="-60" max="60" step="0.5" value="0"></label><label class="man" hidden>Elevation <output id="oE"></output><input type="range" id="el" min="0" max="60" step="0.5" value="10"></label>
+<label>Airspace clock<select id="rate"><option value="1">Real time</option><option value="10" selected>10 times faster</option><option value="30">30 times faster</option></select></label>
+</div></section>
+<section id="slice-s"><div class="g">
+<label class="ck"><input type="checkbox" id="cutOn" checked>Show the cut plane</label>
+<label class="arrc" hidden>Cut direction<select id="cdir"><option value="h">Horizontal</option><option value="v">Vertical</option><option value="f">Facing the array</option></select></label>
+<label><span id="cutL">Cut azimuth</span> <output id="oC"></output><input type="range" id="cut" min="-60" max="60" step="0.5" value="0"></label>
+<label class="arrc" hidden>Paint<select id="field"><option value="0">Electric field, V/m</option><option value="1">Magnetic field, A/m</option><option value="2">Power flow, W/m²</option></select></label><label class="ck arrc" hidden><input type="checkbox" id="vec" checked>Direction arrows</label>
+<p id="key" style="margin-top:8px"></p>
+</div></section>
+<section id="about"><h2>Try this</h2><ul>
+<li>Pick the stealthy jet. A 500 times smaller echo shortens range only about 4.7 times, because range follows the fourth root.</li>
+<li>Drop the jet to 0.1 km. At long range it sits below the radar horizon, whatever the power.</li>
+<li>Halve the array width. You lose power, transmit gain and receive gain together, so range falls about 2.8 times.</li></ul>
+<h2>What the model includes</h2>
+<p>10 GHz carrier (3 cm wave, like many fighter and naval radars), half-wave module spacing, 20 µs pulses, 1,000 pulses a second, cross-sections are typical published figures, 16 pulses added per look and 64 in track, 3 dB noise figure, 6 dB losses. Detection uses a fluctuating (Swerling 1) echo with one false alarm per million cells.</p>
+<p>Left out: ground clutter, weather, jamming and Doppler ambiguity. The jet and radar site are drawn far larger than life; distances, angles and beam shapes are to scale.</p></section>
+</div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),T=THREE,PI=Math.PI,D=PI/180,V=(x,y,z)=>new T.Vector3(x,y,z);
+const C=2.998e8,LAM=.03,TAU=20e-6,KTFL=4.0e-21*2*4,PFA=1e-6,SN50=Math.log(PFA)/Math.log(.5)-1,THR=-Math.log(PFA),TILT=20*D,RMAX=120;
+const db=x=>10*Math.log10(x),clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const IDS=['rcs','alt','spd','n','pw','tap','mode','az','el','rate','cutOn','cdir','field','vec'];
+const S={view:'air',cam:'p',play:!matchMedia('(prefers-reduced-motion:reduce)').matches,run:0,cutAir:null,cutArr:{h:0,v:0,f:10}};
+const val=i=>{const e=$(i);return e.type==='checkbox'?e.checked:e.tagName==='SELECT'&&isNaN(e.value)?e.value:+e.value};
+/* ---------- array and radar maths ---------- */
+let A={};
+function arr(){const N=val('n'),tp=val('tap'),w=[...Array(N)].map((_,i)=>tp?.3+.7*Math.cos(PI*(i-(N-1)/2)/N):1);
+ const s=w.reduce((a,b)=>a+b),q=w.reduce((a,b)=>a+b*b,0),e=s*s/(N*q),p=q/N;
+ A={N,w,s,G0:PI*N*N*e*e,Pt:N*N*val('pw')*p*p,bw:(tp?1.2:.886)*2/N,tp};
+ A.R50=Math.pow(snrK(A.G0,val('rcs'),16)/SN50,.25);
+ A.cells=[];const st=A.bw,v0=Math.sin(1.5*D-TILT);let r=0;
+ for(let v=v0;v<Math.sin(12*D);v+=st,r++){const row=[];for(let u=-.866;u<=.867;u+=st)if(u*u+v*v<.8)row.push([u,v]);A.cells.push(...(r%2?row.reverse():row))}
+ A.frame=A.cells.length*.016}
+const snrK=(g,sig,n)=>A.Pt*g*g*LAM*LAM*sig*n*TAU/(Math.pow(4*PI,3)*KTFL);
+const af=d=>{let s=0;for(let i=0;i<A.N;i++)s+=A.w[i]*Math.cos(PI*(i-(A.N-1)/2)*d);s/=A.s;return s*s};
+const pat=(u,v,b)=>{const c=1-u*u-v*v;return c<=0?0:af(u-b[0])*af(v-b[1])*Math.sqrt(c)};
+/* array axes in the airspace: X right, Y up the face, Z boresight */
+const AX=V(1,0,0),AY=V(0,Math.cos(TILT),Math.sin(TILT)),AZ=V(0,Math.sin(TILT),-Math.cos(TILT));
+const toUV=p=>{const d=p.clone().normalize();return[d.dot(AX),d.dot(AY),d.dot(AZ)]};
+const dirAE=(a,e)=>V(Math.sin(a*D)*Math.cos(e*D),Math.sin(e*D),-Math.cos(a*D)*Math.cos(e*D));
+const fromUV=b=>{const w=Math.sqrt(Math.max(0,1-b[0]*b[0]-b[1]*b[1]));return AX.clone().multiplyScalar(b[0]).addScaledVector(AY,b[1]).addScaledVector(AZ,w)};
+/* ---------- renderer and cameras ---------- */
+const view=$('view');let R;
+try{R=new T.WebGLRenderer({antialias:true});}catch(e){$('st').textContent='This browser has 3D graphics turned off';throw e}
+R.setPixelRatio(Math.min(devicePixelRatio,2));view.prepend(R.domElement);
+const pc=new T.PerspectiveCamera(40,1,.1,3000),oc=new T.OrthographicCamera(-1,1,1,-1,-1500,1500);
+const rig={air:{t:V(8,-3,-50),th:.6,ph:.27,d:116},arr:{t:V(0,-3,8),th:1.02,ph:.42,d:42}};
+const HOME={air:{t:V(8,-3,-50),d:118},arr:{t:V(0,-3,8),d:42}};
+function cam(){const r=rig[S.view],w=view.clientWidth,h=view.clientHeight,a=w/h,k=S.view==='air'?Math.max(1,1.6/a):Math.max(1,1.25/a),d=r.d*k;
+ if(S.cam==='p'){pc.aspect=a;pc.updateProjectionMatrix();pc.position.set(Math.sin(r.th)*Math.cos(r.ph),Math.sin(r.ph),Math.cos(r.th)*Math.cos(r.ph)).multiplyScalar(d).add(r.t);pc.up.set(0,1,0);pc.lookAt(r.t);return pc}
+ const f=d*.42*(a<1?1/a*.75:1);oc.left=-f*a;oc.right=f*a;oc.top=f;oc.bottom=-f;oc.updateProjectionMatrix();oc.position.copy(r.t);
+ if(S.cam==='s'){oc.up.set(0,1,0);oc.position.x+=1}else{oc.up.set(0,0,S.view==='air'?-1:1);oc.position.y+=1}
+ oc.lookAt(r.t);return oc}
+const pts=new Map();let pinch=0;
+view.addEventListener('pointerdown',e=>{if(e.target!==R.domElement)return;R.domElement.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);pinch=0});
+view.addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1],r=rig[S.view];pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pts.size>1){const[a,b]=[...pts.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(pinch/q);pinch=q;return}
+ if(S.cam==='p'&&!e.shiftKey){r.th-=dx*.006;r.ph=clamp(r.ph+dy*.005,.03,1.5)}
+ else{const c=cam(),m=c.matrixWorld.elements,k=r.d*.0014;r.t.addScaledVector(V(m[0],m[1],m[2]),-dx*k).addScaledVector(V(m[4],m[5],m[6]),dy*k)}});
+for(const n of['pointerup','pointercancel'])view.addEventListener(n,e=>{pts.delete(e.pointerId);pinch=0});
+const zoom=k=>{const r=rig[S.view];r.d=clamp(r.d*k,S.view==='air'?12:6,S.view==='air'?320:90)};
+view.addEventListener('wheel',e=>{if(e.target!==R.domElement)return;e.preventDefault();zoom(Math.exp(e.deltaY*.001))},{passive:false});
+function sky(a,b,c){const k=document.createElement('canvas');k.width=4;k.height=256;const g=k.getContext('2d'),l=g.createLinearGradient(0,0,0,256);l.addColorStop(0,a);l.addColorStop(.6,b);l.addColorStop(1,c);g.fillStyle=l;g.fillRect(0,0,4,256);return new T.CanvasTexture(k)}
+const lit=(s,x,y,z)=>{s.add(new T.HemisphereLight(0xffe2cc,0x16474f,.75));const d=new T.DirectionalLight(0xffd9b0,.85);d.position.set(x,y,z);s.add(d)};
+const M=(c,o={})=>new T.MeshLambertMaterial({color:c,...o});
+/* ---------- airspace scene (1 unit = 1 km) ---------- */
+const air=new T.Scene();air.background=sky('#1b4a5c','#5d7f86','#e2a585');lit(air,-60,50,40);
+const sea=new T.Mesh(new T.CircleGeometry(700,64),new T.MeshBasicMaterial({color:0x11505a}));sea.rotation.x=-PI/2;sea.position.y=-.25;air.add(sea);
+{const s=new T.Shape(),c=[[-160,60]];for(let i=0;i<=40;i++){const x=-160+i*8;c.push([x,-6-9*Math.sin(i*.5)-6*Math.sin(i*1.31+1)-(x<-30?(-30-x)*.55:0)])}c.push([160,60]);c.forEach((p,i)=>i?s.lineTo(p[0],-p[1]):s.moveTo(p[0],-p[1]));
+ const m=new T.Mesh(new T.ShapeGeometry(s),new T.MeshBasicMaterial({color:0xb98f68,side:2}));m.rotation.x=-PI/2;m.position.y=-.2;air.add(m);
+ for(let i=0;i<16;i++){const h=.5+((i*37)%10)/9,k=new T.Mesh(new T.ConeGeometry(3+h*2.4,h*1.8,6),M(0x9a7454));k.position.set(-120+((i*61)%95),h*.8-.2,-12+((i*29)%44)-(i%3)*12);air.add(k)}}
+const lineMat=(c,o)=>new T.LineBasicMaterial({color:c,transparent:true,opacity:o});
+const poly=(p,m)=>new T.Line(new T.BufferGeometry().setFromPoints(p),m);
+for(let r=30;r<=RMAX;r+=30)air.add(poly([...Array(81)].map((_,i)=>dirAE(-60+i*1.5,0).multiplyScalar(r).setY(0)),lineMat(0xffffff,.45)));
+for(const a of[-60,-30,0,30,60])air.add(poly([V(0,0,0),dirAE(a,0).multiplyScalar(RMAX)],lineMat(0xffffff,.22)));
+const bound=poly([V(0,0,0)],lineMat(0xffd968,.95));air.add(bound);
+{const g=new T.Group(),b=new T.Mesh(new T.BoxGeometry(4.4,1.6,3),M(0xd8dcd6));b.position.set(0,.6,1.6);g.add(b);
+ const p=new T.Mesh(new T.BoxGeometry(3.4,3.4,.35),M(0xf1f1ea));p.position.set(0,2,.3);p.rotation.x=TILT;g.add(p);
+ const f=new T.Mesh(new T.PlaneGeometry(2.9,2.9,1,1),M(0x27474c,{side:2}));f.position.z=-.19;p.add(f);f.add(new T.LineSegments(new T.WireframeGeometry(new T.PlaneGeometry(2.9,2.9,8,8)),lineMat(0xffb199,.5)));air.add(g)}
+/* jet: generic twin-tail delta */
+const jet=new T.Group();{const mt=M(0xe9edf0),dk=M(0x8d9ba3);
+ const ex=(p,h)=>{const s=new T.Shape();p.forEach((q,i)=>i?s.lineTo(...q):s.moveTo(...q));return new T.ExtrudeGeometry(s,{depth:h,bevelEnabled:false})};
+ const wing=new T.Mesh(ex([[0,1.4],[.35,1],[2,-.9],[2,-1.25],[.6,-1.3],[.95,-2.1],[.95,-2.4],[0,-2],[-.95,-2.4],[-.95,-2.1],[-.6,-1.3],[-2,-1.25],[-2,-.9],[-.35,1]],.1),mt);wing.rotation.x=-PI/2;jet.add(wing);
+ const bd=new T.Mesh(new T.LatheGeometry([[0,-2.2],[.3,-2.15],[.36,-1],[.38,.3],[.27,1.6],[.12,2.5],[0,3]].map(p=>new T.Vector2(...p)),10),mt);bd.rotation.x=-PI/2;bd.scale.set(1.15,1,.8);jet.add(bd);
+ const cn=new T.Mesh(new T.SphereGeometry(.24,10,8),M(0x1f3e4a));cn.scale.set(.8,.8,2.4);cn.position.set(0,.26,-1.2);jet.add(cn);
+ for(const s of[-1,1]){const t=new T.Mesh(ex([[0,0],[.95,0],[1.05,.95],[.65,.95]],.05),dk);t.rotation.y=-PI/2;t.position.set(s*.5,.1,1.05);t.rotation.z=0;const g=new T.Group();g.add(t);jet.add(g)}
+ jet.scale.setScalar(1.25)}air.add(jet);
+const drop=poly([V(0,0,0),V(0,1,0)],lineMat(0xffffff,.6));air.add(drop);
+/* shared GLSL: true array factor, summed over every row and column */
+const AFG=`uniform float N,tp;uniform vec2 b;uniform vec3 X,Y,Z;
+float af(float d){float s=0.,q=0.;for(int i=0;i<32;i++){float k=float(i);if(k>=N)break;float x=k-(N-1.)*.5;float w=tp>.5?.3+.7*cos(3.14159*x/N):1.;s+=w*cos(3.14159*x*d);q+=w;}s/=q;return s*s;}
+float pat(vec2 p){float c=1.-dot(p,p);return c<=0.?0.:af(p.x-b.x)*af(p.y-b.y)*sqrt(c);}`;
+const U={N:{value:32},tp:{value:0},b:{value:new T.Vector2()},X:{value:AX},Y:{value:AY},Z:{value:AZ}};
+const grid=n=>{const g=new T.PlaneGeometry(2,2,n,n);return g};
+const LV=`uniform float rad,mode;varying float g;varying vec3 nn,vv;${AFG}
+vec3 P(vec2 s){vec2 a=abs(s);vec2 p=b+s*(.10+.2*a+1.5*a*a*a*a);float l=length(p);if(l>.999)p*=.999/l;float q=l>.999?0.:pat(p);vec3 d=X*p.x+Y*p.y+Z*sqrt(max(0.,1.-dot(p,p)));return d*rad*(mode<.5?sqrt(q):1.);}
+void main(){vec2 s=position.xy;vec2 a=abs(s);vec2 p=b+s*(.10+.2*a+1.5*a*a*a*a);g=length(p)>.999?0.:pat(p);vec3 w=P(s);vec3 e1=P(s+vec2(.004,0))-w,e2=P(s+vec2(0,.004))-w;nn=normalize(cross(e1,e2)+1e-9);vec4 m=viewMatrix*vec4(w,1.);vv=normalize(cameraPosition-w);gl_Position=projectionMatrix*m;}`;
+const lobeM=new T.ShaderMaterial({uniforms:{...U,rad:{value:80},mode:{value:0},op:{value:1}},vertexShader:LV,fragmentShader:`uniform float op;varying float g;varying vec3 nn,vv;void main(){float f=pow(1.-abs(dot(normalize(nn),normalize(vv))),1.5);gl_FragColor=vec4(mix(vec3(1.,.36,.22),vec3(1.,.72,.55),f),op*(.3+.5*f));}`,transparent:true,depthWrite:false,side:2});
+const lobe=new T.Mesh(grid(190),lobeM);lobe.frustumCulled=false;lobe.renderOrder=3;air.add(lobe);
+const shells=[0,1,2,3].map(i=>{const m=new T.ShaderMaterial({uniforms:{...U,rad:{value:1},mode:{value:1}},vertexShader:LV,fragmentShader:`varying float g;void main(){gl_FragColor=vec4(1.,.55,.38,.75*smoothstep(.02,.9,g));}`,transparent:true,depthWrite:false,side:2});const s=new T.Mesh(grid(120),m);s.frustumCulled=false;s.renderOrder=4;s.visible=false;air.add(s);return s});
+const echoes=[0,1].map(()=>{const m=new T.Mesh(new T.SphereGeometry(1,48,32),new T.ShaderMaterial({uniforms:{op:{value:1}},vertexShader:`varying vec3 n,v;void main(){vec4 w=modelMatrix*vec4(position,1.);n=normalize(position);v=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:`uniform float op;varying vec3 n,v;void main(){float f=pow(1.-abs(dot(normalize(n),normalize(v))),2.5);gl_FragColor=vec4(1.,.85,.41,op*(.05+.8*f));}`,transparent:true,depthWrite:false,side:2}));m.visible=false;m.renderOrder=5;air.add(m);return m});
+const HEAT=`vec3 heat(float t){t=clamp(t,0.,1.);vec3 a=vec3(.30,.16,.45),b=vec3(.86,.25,.36),c=vec3(1.,.62,.25),d=vec3(1.,.97,.78);return t<.33?mix(a,b,t*3.):t<.66?mix(b,c,(t-.33)*3.):mix(c,d,(t-.66)*3.);}`;
+const sliceM=new T.ShaderMaterial({uniforms:{...U,eirp:{value:1}},vertexShader:`varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}`,
+ fragmentShader:`varying vec3 w;uniform float eirp;${AFG}${HEAT}void main(){float r=length(w);if(r>120.)discard;vec3 d=w/r;if(dot(d,Z)<=0.)discard;float s=eirp*pat(vec2(dot(d,X),dot(d,Y)))/(12.566*r*r*1e6);float t=(10.*log(s+1e-12)/2.3026+60.)/45.;gl_FragColor=vec4(heat(t),.10+.72*smoothstep(0.,.55,t));}`,transparent:true,depthWrite:false,side:2});
+const sg=new T.PlaneGeometry(RMAX,45);sg.translate(RMAX/2,22.5,0);const slice=new T.Mesh(sg,sliceM);slice.renderOrder=2;air.add(slice);
+const box=new T.Mesh(new T.TorusGeometry(4.4,.14,6,4),new T.MeshBasicMaterial({color:0x8ff0d0,depthTest:false}));box.renderOrder=9;box.visible=false;air.add(box);
+const plots=new T.InstancedMesh(new T.OctahedronGeometry(.5),new T.MeshBasicMaterial({color:0xffd968}),60);plots.count=0;plots.frustumCulled=false;air.add(plots);
+/* ---------- array scene (1 unit = 1 wavelength = 3 cm) ---------- */
+const nf=new T.Scene();nf.background=sky('#0a262c','#0f3a42','#1c5159');lit(nf,-10,20,-14);
+const floor=new T.GridHelper(60,30,0x3c747c,0x23535b);floor.position.y=-9.5;nf.add(floor);
+const mod=new T.InstancedMesh(new T.BoxGeometry(.43,.43,1.3),new T.MeshLambertMaterial(),1024),rod=new T.InstancedMesh(new T.BoxGeometry(.05,.44,.05),new T.MeshLambertMaterial({color:0xe0a06a}),1024),ele=new T.InstancedMesh(new T.SphereGeometry(.1,14,10),new T.MeshPhongMaterial({color:0x6fe0ff,emissive:0x0d4a60,shininess:80}),1024);
+const plate=new T.Mesh(new T.BoxGeometry(1,1,.12),M(0xc9d2cf));nf.add(mod,rod,ele,plate);for(const m of[mod,rod,ele])m.frustumCulled=false;
+/* phasor pass: sums the spherical wave of every element at every sample point */
+const NP=[224,200],np=NP[0]*NP[1],posA=new Float32Array(np*4),pos3=new Float32Array(np*3),uvA=new Float32Array(np*2);
+{let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<np;i++){const x=rnd()*28-14,y=rnd()*18-9,z=.5+rnd()*21.5;posA.set([x,y,z,1],i*4);pos3.set([x,y,z],i*3);uvA.set([(i%NP[0]+.5)/NP[0],((i/NP[0]|0)+.5)/NP[1]],i*2)}}
+const posT=new T.DataTexture(posA,NP[0],NP[1],T.RGBAFormat,T.FloatType);posT.needsUpdate=true;
+const RTo={type:T.HalfFloatType,format:T.RGBAFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false};
+const rtP=[0,1].map(()=>new T.WebGLRenderTarget(...NP,{...RTo,minFilter:T.NearestFilter,magFilter:T.NearestFilter})),rtS=[0,1].map(()=>new T.WebGLRenderTarget(384,320,RTo));
+const phM=new T.ShaderMaterial({uniforms:{N:{value:32},tp:{value:0},s:{value:new T.Vector2()},m:{value:0},pt:{value:posT},O:{value:V(0,0,0)},P:{value:V(0,0,0)},Q:{value:V(0,0,0)}},vertexShader:`varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+ fragmentShader:`precision highp float;varying vec2 q;uniform float N,tp,m;uniform vec2 s;uniform sampler2D pt;uniform vec3 O,P,Q;float w(float x){return tp>.5?.3+.7*cos(3.14159*x/N):1.;}
+ void main(){vec3 p=m<.5?texture2D(pt,q).xyz:O+P*q.x+Q*q.y;vec2 a=vec2(0.);for(int i=0;i<32;i++){float x=float(i);if(x>=N)break;x-=(N-1.)*.5;for(int j=0;j<32;j++){float y=float(j);if(y>=N)break;y-=(N-1.)*.5;vec3 d=p-vec3(x*.5,y*.5,0.);float r=max(length(d),.3);float f=6.283185*(fract(r)+fract(dot(s,vec2(x,y)*.5)));a+=w(x)*w(y)*sqrt(max(d.z,0.)/r)/r*vec2(cos(f),sin(f));}}gl_FragColor=vec4(a*.25,0.,1.);}`,depthTest:false,depthWrite:false});
+const fs=new T.Scene(),fq=new T.Mesh(new T.PlaneGeometry(2,2),phM);fq.frustumCulled=false;fs.add(fq);const fc=new T.Camera();
+const COL=`uniform float field;vec4 paint(float f){float a=abs(f);if(field>1.5){float p=f*f;return vec4(heat(p*.75),clamp(p*1.3,0.,1.));}vec3 c=field<.5?(f>0.?vec3(1.,.40,.27):vec3(.33,.62,1.)):(f>0.?vec3(1.,.86,.36):vec3(.74,.52,1.));return vec4(c,clamp(a*1.05,0.,1.));}
+uniform float ph,front,half_;uniform sampler2D ta,tb;float fld(vec2 q,vec3 p){float d=length(vec3(max(abs(p.xy)-half_,0.),p.z));vec2 z=d<front?texture2D(tb,q).xy:texture2D(ta,q).xy;return z.x*cos(ph)+z.y*sin(ph);}`;
+const nu={field:{value:0},ph:{value:0},front:{value:99},half_:{value:8}};
+const ptM=new T.ShaderMaterial({uniforms:{...nu,ta:{value:null},tb:{value:null},sc:{value:1},orth:{value:0},cd:{value:V(0,1,0)},cc:{value:0},con:{value:1}},vertexShader:`${HEAT}${COL}attribute vec2 q;uniform float sc,orth,cc,con;uniform vec3 cd;varying vec4 c;void main(){float f=fld(q,position);c=paint(f);float k=smoothstep(.3,.95,abs(f));if(con>.5&&dot(cd,position)>cc)k=0.;vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=k<=0.?vec4(9.,9.,9.,1.):projectionMatrix*m;gl_PointSize=sc*(.06+.2*k)/(orth>.5?1.:-m.z);c.a=.75*k;}`,fragmentShader:`varying vec4 c;void main(){float r=length(gl_PointCoord-.5);if(r>.5)discard;gl_FragColor=vec4(c.rgb*(1.1-r*.7),c.a);}`,transparent:true,depthWrite:false});
+const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pos3,3));pg.setAttribute('q',new T.BufferAttribute(uvA,2));const cloud=new T.Points(pg,ptM);cloud.frustumCulled=false;cloud.renderOrder=2;nf.add(cloud);
+const cg=new T.BufferGeometry();cg.setAttribute('position',new T.BufferAttribute(new Float32Array(12),3));cg.setAttribute('uv',new T.BufferAttribute(new Float32Array([0,0,1,0,0,1,1,1]),2));cg.setIndex([0,1,2,2,1,3]);
+const cutM=new T.ShaderMaterial({uniforms:{...nu,ta:{value:null},tb:{value:null}},vertexShader:`varying vec2 q;varying vec3 p;void main(){q=uv;p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`${HEAT}${COL}varying vec2 q;varying vec3 p;void main(){vec4 c=paint(fld(q,p));gl_FragColor=vec4(mix(vec3(.03,.12,.14),c.rgb,c.a),.35+.6*c.a);}`,transparent:true,depthWrite:false,side:2});
+const cutP=new T.Mesh(cg,cutM);cutP.frustumCulled=false;cutP.renderOrder=1;nf.add(cutP);
+const NA=97,ag=new T.LatheGeometry([[0,0],[.045,0],[.045,.72],[.13,.72],[0,1]].map(p=>new T.Vector2(...p)),8),arE=new T.InstancedMesh(ag,new T.MeshLambertMaterial({color:0xff6f4e,emissive:0x501505}),NA),arH=new T.InstancedMesh(ag,new T.MeshLambertMaterial({color:0xffd968,emissive:0x4a3500}),NA);for(const a of[arE,arH]){a.frustumCulled=false;a.renderOrder=6;nf.add(a)}
+let nb=[0,0],old=[0,0],frontT=-99,nearT=0,phs=0,arrPh=[[],[]],pend=0;const OM=2*PI/.5,mtx=new T.Matrix4(),qt=new T.Quaternion(),UP=V(0,1,0);
+const compute=(rt,b,m)=>{const u=phM.uniforms;u.N.value=A.N;u.tp.value=+A.tp;u.s.value.set(-b[0],b[1]);u.m.value=m;R.setRenderTarget(rt);R.render(fs,fc);R.setRenderTarget(null)};
+function planeGeo(){const d=val('cdir'),c=S.cutArr[d],u=phM.uniforms;const[O,P,Q]=d==='h'?[V(-15,c,0),V(30,0,0),V(0,0,23)]:d==='v'?[V(c,-9.5,0),V(0,0,23),V(0,19,0)]:[V(-15,-9.5,c),V(30,0,0),V(0,19,0)];
+ u.O.value=O;u.P.value=P;u.Q.value=Q;const p=cg.attributes.position;[O,O.clone().add(P),O.clone().add(Q),O.clone().add(P).add(Q)].forEach((v,i)=>p.setXYZ(i,v.x,v.y,v.z));p.needsUpdate=true;ptM.uniforms.cd.value=d==='h'?V(0,1,0):d==='v'?V(1,0,0):V(0,0,1);ptM.uniforms.cc.value=c}
+function fields(all){planeGeo();if(all){compute(rtP[0],old,0);compute(rtP[1],nb,0)}compute(rtS[0],old,1);compute(rtS[1],nb,1);
+ ptM.uniforms.ta.value=rtP[0].texture;ptM.uniforms.tb.value=rtP[1].texture;cutM.uniforms.ta.value=rtS[0].texture;cutM.uniforms.tb.value=rtS[1].texture}
+const nk=b=>V(-b[0],b[1],Math.sqrt(Math.max(.05,1-b[0]*b[0]-b[1]*b[1])));
+function phasorAt(p,b){let a=0,c=0;const N=A.N;for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=(i-(N-1)/2)*.5,y=(j-(N-1)/2)*.5,dx=p.x-x,dy=p.y-y,r=Math.max(.3,Math.hypot(dx,dy,p.z)),f=2*PI*(r-b[0]*x+b[1]*y),w=A.w[i]*A.w[j]*Math.sqrt(p.z/r)/r/4;a+=w*Math.cos(f);c+=w*Math.sin(f)}return[a,c]}
+function steerNear(b,now){old=nb;nb=b;frontT=now?-99:nearT;S.sw=nearT;const k=nk(nb);arrPh=[old,nb].map(q=>[...Array(NA)].map((_,i)=>phasorAt(k.clone().multiplyScalar(2+i/8),q)));fields(true);
+ const N=A.N,c=new T.Color(),CM=new T.Color(0x0f5f6b);for(let i=0;i<N;i++)for(let j=0;j<N;j++){const n=i*N+j,x=(i-(N-1)/2)*.5,y=(j-(N-1)/2)*.5,f=(((-b[0]*x+b[1]*y)%1)+1)%1;c.set(0xf3cdb0).lerp(CM,1-Math.abs(2*f-1));mod.setColorAt(n,c)}mod.instanceColor.needsUpdate=true}
+function buildArr(){const N=A.N;for(const m of[mod,rod,ele])m.count=N*N;for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=(i-(N-1)/2)*.5,y=(j-(N-1)/2)*.5;mod.setMatrixAt(i*N+j,mtx.makeTranslation(x,y,-.95));rod.setMatrixAt(i*N+j,mtx.makeTranslation(x,y,0))}mod.instanceMatrix.needsUpdate=rod.instanceMatrix.needsUpdate=true;plate.scale.set(N*.5+.3,N*.5+.3,1);plate.position.z=-.22;nu.half_.value=N/4}
+/* ---------- simulation ---------- */
+let J,trk,hits,pl,sT,tT,simT,strobe=0,sN=0,beam=[0,0],pulse=null,shown=false,trace=null,lastHit=-9,msg='';
+const RUNS=[[24,14],[-32,-10],[6,22],[-14,6]];
+function jetAt(d){const[az,off]=RUNS[S.run%RUNS.length],a=az*D,f=V(Math.sin(a),0,-Math.cos(a)),n=V(Math.cos(a),0,Math.sin(a)),h=val('alt');const o=off*clamp(1-d/118,0,1);const g=Math.sqrt(Math.max(1,d*d-h*h-o*o));return f.multiplyScalar(g).addScaledVector(n,o).setY(h)}
+function reset(){J={d:112};trk=null;hits=[];pl=[];sT=tT=simT=0;pulse=null;strobe=0;S.cutAir=null;endPulse()}
+function endPulse(){pulse=null;shells.forEach(s=>s.visible=false);echoes.forEach(s=>s.visible=false)}
+const horizon=()=>4.12*(Math.sqrt(20)+Math.sqrt(val('alt')*1000));
+const seen=()=>J.d<horizon();
+const jsnr=(b,n)=>{if(!seen())return 0;const[u,v,w]=toUV(jetAt(J.d));if(w<=0)return 0;return snrK(A.G0*pat(u,v,b),val('rcs'),n)/Math.pow(J.d*1000,4)};
+const pd=s=>Math.pow(PFA,1/(1+s)),gs=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*PI*Math.random());
+function meas(s){const p=jetAt(J.d),r=p.length(),sa=A.bw/1.6/Math.sqrt(2*s),[u,v]=toUV(p);return fromUV([u+gs()*sa,v+gs()*sa]).multiplyScalar(r+gs()*.15/Math.sqrt(2*s))}
+function look(b,n){const s=jsnr(b,n);if(Math.random()>=pd(s)||s<1)return null;const z=meas(Math.max(s,THR));pl.push(z);if(pl.length>60)pl.shift();lastHit=simT;return z}
+function near(){const[u,v]=toUV(jetAt(J.d));let m=9,k=A.cells[0];for(const c of A.cells){const q=(c[0]-u)**2+(c[1]-v)**2;if(q<m){m=q;k=c}}return k}
+const jb=()=>{const[u,v]=toUV(jetAt(J.d));return[u,v]};
+const manB=()=>toUV(dirAE(val('az'),val('el'))).slice(0,2);
+function step(dt){simT+=dt;J.d-=val('spd')*dt/1000;if(J.d<8){S.run++;reset();return}
+ const man=val('mode')==='man';sT+=dt;const T1=man?.25:A.frame;let g=0;
+ while(sT>=T1&&g++<20){sT-=T1;if(trk&&!man)continue;const z=look(man?manB():near(),16);hits.push(z);if(hits.length>3)hits.shift();
+  if(z&&!shown&&!man){shown=true;fire()}
+  const h=hits.filter(Boolean);if(!trk&&h.length>1){trk={p:h[h.length-1].clone(),v:V(0,0,0),m:0,trail:[]};tT=0}}
+ if(trk){trk.p.addScaledVector(trk.v,dt);tT+=dt;while(tT>=1){tT-=1;const z=look(man?manB():toUV(trk.p).slice(0,2),64);if(z){const e=z.clone().sub(trk.p);trk.p.addScaledVector(e,.4);trk.v.addScaledVector(e,.1);trk.m=0;trk.trail.push(trk.p.clone());if(trk.trail.length>60)trk.trail.shift();}else if(++trk.m>4){trk=null;hits=[];break}}}}
+function fire(){pulse={q:0,R:J.d,b:val('mode')==='man'?manB():jb()};beam=pulse.b}
+/* receiver trace: exponential noise power per cell plus the echo */
+function mkTrace(b,n){const c=800,a=new Float32Array(c);for(let i=0;i<c;i++)a[i]=-Math.log(1-Math.random());const s=jsnr(b,n),k=Math.round(J.d/RMAX*c);if(k<c)for(let i=-2;i<3;i++)if(a[k+i]!==undefined)a[k+i]+=s*[1,.2,.03][Math.abs(i)];trace={a,s}}
+/* ---------- 2D scopes ---------- */
+function cv(id){const c=$(id),r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);g.font='13px Barlow,sans-serif';return[g,w,h]}
+function scopeA(){const[g,w,h]=cv('asc'),L=30,B=h-20,y=d=>B-(clamp(d,-8,50)+8)/58*(B-6),x=r=>L+r/RMAX*(w-L-8);g.fillStyle='#a9c6c6';g.strokeStyle='#24505a';g.lineWidth=1;
+ for(const d of[0,20,40]){g.beginPath();g.moveTo(L,y(d));g.lineTo(w-8,y(d));g.stroke();g.fillText(d,4,y(d)+4)}
+ for(let r=0;r<=RMAX;r+=30)g.fillText(r+(r===RMAX||w<330?'':' km'),Math.min(x(r),w-26),h-5);
+ const upto=pulse?Math.min(RMAX,C*pulse.t/2000):RMAX;if(trace){g.strokeStyle='#ffd968';g.lineWidth=1.5;g.beginPath();const n=800;for(let i=0;i<n;i++){const r=(i+.5)/n*RMAX;if(r>upto)break;const q=y(db(trace.a[i]+1e-3));i?g.lineTo(x(r),q):g.moveTo(x(r),q)}g.stroke()}
+ g.strokeStyle='#ff6f4e';g.setLineDash([6,4]);g.beginPath();g.moveTo(L,y(db(THR)));g.lineTo(w-8,y(db(THR)));g.stroke();g.setLineDash([]);g.fillStyle='#ff9a80';g.fillText('Detection threshold, '+db(THR).toFixed(1)+' dB',L+6,y(db(THR))-6);
+ if(pulse){g.strokeStyle='#eef6f4';g.beginPath();g.moveTo(x(upto),6);g.lineTo(x(upto),B);g.stroke()}
+ else if(trace&&trace.s>THR){g.fillStyle='#eef6f4';const t='Echo '+db(trace.s).toFixed(0)+' dB',q=x(J.d);g.textAlign=q>w-90?'right':'left';g.fillText(t,q+(q>w-90?-8:8),Math.max(16,y(db(trace.s))+5));g.textAlign='left'}}
+function scopeP(){const[g,w,h]=cv('ppi'),k=Math.min(h-10,(w-10)/1.75),cx=w/2,cy=h-5,P=p=>[cx+p.x/RMAX*k,cy+p.z/RMAX*k],a0=-PI/2-60*D,a1=-PI/2+60*D;g.fillStyle='#0e3a42';g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,k,a0,a1);g.fill();
+ const az=Math.atan2(fromUV(beam).x,-fromUV(beam).z),bw=Math.max(.02,A.bw/2);g.fillStyle='#ff6f4eaa';g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,k,-PI/2+az-bw,-PI/2+az+bw);g.fill();
+ g.strokeStyle='#3c747c';for(const r of[.25,.5,.75,1]){g.beginPath();g.arc(cx,cy,k*r,a0,a1);g.stroke()}
+ g.fillStyle='#ffd968';for(const p of pl){const[x,y]=P(p);g.fillRect(x-1.5,y-1.5,3,3)}
+ if(trk){g.strokeStyle='#8ff0d0';g.lineWidth=2;const[x,y]=P(trk.p);g.strokeRect(x-7,y-7,14,14);const q=P(trk.p.clone().addScaledVector(trk.v,40));g.beginPath();g.moveTo(x,y);g.lineTo(...q);g.stroke()}}
+/* ---------- labels ---------- */
+const tags={};function tag(id,txt,p,c,col){let e=tags[id];if(!e){e=tags[id]=document.createElement('div');e.className='tag';view.append(e)}if(!p){e.hidden=true;return}const v=p.clone().project(c),w=view.clientWidth,h=view.clientHeight;e.hidden=v.z>1||Math.abs(v.x)>.98||Math.abs(v.y)>.98;if(e.textContent!==txt)e.textContent=txt;e.style.color=col||'#fff';e.style.transform=`translate(${(v.x+1)/2*w}px,${(1-v.y)/2*h}px) translate(-50%,-50%)`}
+const noTags=()=>{for(const k in tags)tags[k].hidden=true};
+/* ---------- text ---------- */
+const pw=x=>x>=1e3?(x/1e3).toFixed(1)+' kW':x.toFixed(0)+' W';
+function text(){const s=jsnr(jb(),16),g=A.G0*(toUV(jetAt(J.d))[2]),pr=A.Pt*g*g*LAM*LAM*val('rcs')/(Math.pow(4*PI,3)*Math.pow(J.d*1e3,4)*4);
+ const p0=jetAt(J.d),p1=jetAt(J.d-.1),vr=val('spd')*(p0.length()-p1.length())/.1*1;
+ const n=[['Peak transmit power',pw(A.Pt)],['Antenna gain',db(A.G0).toFixed(1)+' dBi'],['Beamwidth',(A.bw/D).toFixed(1)+'°'],['Half-chance detection range',(A.R50/1e3).toFixed(0)+' km'],['Echo power back',seen()?(db(pr)+30).toFixed(0)+' dBm':'none'],['Signal over noise',s>1e-3?db(s).toFixed(1)+' dB':'none'],['Chance per look',(seen()?100*pd(s):0).toFixed(s>1e-3&&pd(s)<.01?2:0)+' %'],['Doppler shift',(2*vr/LAM/1000).toFixed(1)+' kHz'],['Full search takes',A.frame.toFixed(1)+' s']];
+ $('nums').innerHTML=n.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+ $('oR').textContent=J.d.toFixed(0)+' km';$('dist').value=J.d;$('oH').textContent=val('alt').toFixed(1)+' km';$('oV').textContent=val('spd')+' m/s';$('oP').textContent=val('pw')+' W';$('oA').textContent=val('az')+'°';$('oE').textContent=val('el')+'°';
+ let a,b,c;
+ if(S.view==='arr'){const E=Math.sqrt(2*377*val('pw')/(LAM*LAM/4));const e=fromUV(nb);a='Beam steered '+Math.round(Math.acos(clamp(nk(nb).z,-1,1))/D)+'° off the face, no moving parts';b='Every module sends the same 10 GHz wave with its own delay. Crests line up in one direction only. At the face: about '+(E/1e3).toFixed(1)+' kV/m and '+(E/377).toFixed(0)+' A/m peak.';c='Slowed 5 billion times: one real cycle lasts 0.1 billionth of a second. Electron swing is exaggerated.'}
+ else if(pulse){const t=pulse.t*1e6,R1=J.d*1e3/C*1e6;a=t<R1?'Pulse outbound at '+(t*.2998).toFixed(0)+' km':t<2*R1?'Echo on its way back':jsnr(pulse.b,16)>THR?'Echo received':'Echo lost in the noise';b=t<R1?'A 6 km long burst, packed into a '+(A.bw/D).toFixed(1)+'° beam.':t<2*R1?'The jet scatters a tiny part in all directions. The radar catches a sliver of that sphere.':'Round trip '+(2*R1).toFixed(0)+' µs, so range is '+J.d.toFixed(1)+' km.';c=t.toFixed(0)+' µs since transmit. Time slowed '+Math.round(7/(2*R1*1.12e-6)).toLocaleString('en')+' times; the jet moves about '+(val('spd')*2*R1/1e6*100).toFixed(0)+' cm.'}
+ else{const m=val('mode')==='man';a=!seen()?'Jet is below the radar horizon':trk?'Tracking at '+trk.p.length().toFixed(1)+' km':hits.some(Boolean)?'First detection, confirming':m?'Holding your beam':'Searching';b=!seen()?'Earth’s curve hides it until about '+horizon().toFixed(0)+' km.':trk?'Estimated speed '+(trk.v.length()*1000).toFixed(0)+' m/s. '+(m?'Keep the beam on it to hold the track.':'The beam looks at the jet once a second and searches in between.'):m?'Aim at the jet: azimuth '+(Math.atan2(p0.x,-p0.z)/D).toFixed(0)+'°, elevation '+(Math.asin(p0.y/p0.length())/D).toFixed(0)+'°.':'The beam jumps through '+A.cells.length+' positions, 16 thousandths of a second on each.';c=(S.play?'':'Paused. ')+(m?'':'Beam shown as a strobe: it really moves 62 times a second. ')+'Clock '+val('rate')+'×.'}
+ $('st').textContent=a;$('st2').textContent=b;$('clk').textContent=c;$('play').textContent=S.play?'Pause':'Play'}
+function cutUI(){const ar=S.view==='arr',c=$('cut'),d=val('cdir');document.querySelectorAll('.arrc').forEach(e=>e.hidden=!ar);document.querySelectorAll('.man').forEach(e=>e.hidden=val('mode')!=='man');
+ const r=!ar?[-60,60,.5]:d==='h'?[-9,9,.1]:d==='v'?[-13,13,.1]:[.5,22,.1];[c.min,c.max,c.step]=r;const v=ar?S.cutArr[d]:S.cutAir??Math.atan2(jetAt(J.d).x,-jetAt(J.d).z)/D;c.value=v;
+ $('cutL').textContent=!ar?'Cut azimuth':d==='f'?'Distance from face':'Cut position';$('oC').textContent=ar?(v*3).toFixed(1)+' cm':v.toFixed(0)+'°'+(S.cutAir==null?', on the jet':'');
+ const dot=(c,t)=>`<i class="k" style="background:${c}"></i>${t} `;const f=val('field');$('key').innerHTML=!ar?'Cut colour is transmitted power per square metre: violet is about a microwatt, white about 30 milliwatts. Orange surface: where this jet has a 50% chance per look. Yellow line: that limit across the whole scan.':[dot('#ff6645','field up')+dot('#549eff','field down'),dot('#ffdb5c','field one way across')+dot('#bd85ff','the other way'),'Violet is weak, white is strong. Power peaks twice per cycle.'][f]+'<br>'+dot('#ff6f4e','E arrows')+dot('#ffd968','H arrows')+dot('#6fe0ff','electrons')+'<br>Module colour is its phase setting.'}
+function bnd(){const p=[],h=val('alt');for(let a=-60;a<=60;a+=2){const d=dirAE(a,3),c=toUV(d)[2];const r=Math.min(RMAX,A.R50/1e3*Math.sqrt(Math.max(0,c)),horizon());p.push(dirAE(a,0).multiplyScalar(r).setY(.1))}bound.geometry.setFromPoints(p)}
+function refresh(){arr();U.N.value=A.N;U.tp.value=+A.tp;lobeM.uniforms.rad.value=A.R50/1e3;sliceM.uniforms.eirp.value=A.Pt*A.G0;bnd();strobe=0;cutUI()}
+/* ---------- frame ---------- */
+function frame(dt){const w=view.clientWidth,h=view.clientHeight,sz=R.getSize(new T.Vector2());if(sz.x!==w||sz.y!==h)R.setSize(w,h,false);
+ const man=val('mode')==='man';
+ if(S.view==='air'){
+  if(pulse){if(S.play)pulse.q+=dt/7;pulse.t=pulse.q*2*J.d*1e3/C*1.12;if(!pulse.tr){mkTrace(pulse.b,16);pulse.tr=1}
+   const c=C*pulse.t/1e3;shells.forEach((s,i)=>{const r=c-i*2;s.visible=r>.3&&r<RMAX+20;s.material.uniforms.rad.value=Math.max(r,.1)});
+   const e=c-J.d;echoes.forEach((s,i)=>{const r=e-i*6;s.visible=r>.2&&seen();s.position.copy(jetAt(J.d));s.scale.setScalar(Math.max(r,.1));s.material.uniforms.op.value=clamp(1.1-r/(J.d*1.4),.25,1)*(i?.5:1)});
+   if(pulse.q>=1)endPulse()}
+  else if(S.play){step(dt*val('rate'));strobe-=dt;if(strobe<=0&&!pulse){strobe=.14;sN++;const t=trk&&!man&&sN%3===0;beam=man?manB():t?toUV(trk.p).slice(0,2):A.cells[(sN*1)%A.cells.length];if(!trk&&!man&&simT-lastHit<.8*val('rate')&&lastHit>0&&sN%2)beam=jb();mkTrace(beam,t?64:16)}}
+  else if(man&&!pulse)beam=manB();
+  U.b.value.set(...beam);lobeM.uniforms.op.value=pulse?.28:1;
+  const p=jetAt(J.d),q=jetAt(J.d-1);jet.position.copy(p);jet.lookAt(p.clone().multiplyScalar(2).sub(q));drop.geometry.setFromPoints([p,p.clone().setY(0)]);
+  slice.visible=val('cutOn');slice.rotation.y=PI/2-(S.cutAir??Math.atan2(p.x,-p.z)/D)*D;
+  plots.count=pl.length;pl.forEach((z,i)=>plots.setMatrixAt(i,mtx.makeTranslation(z.x,z.y,z.z)));plots.instanceMatrix.needsUpdate=true;
+  const c=cam();box.visible=!!trk;if(trk){box.position.copy(trk.p);box.quaternion.copy(c.quaternion);box.rotateZ(PI/4)}
+  R.render(air,c);noTags();const up=V(0,S.cam==='t'?0:6,S.cam==='t'?-6:0);
+  tag('j',trk?'Jet, tracked':'Jet',p.clone().add(up),c,trk?'#8ff0d0':'#fff');tag('r','AESA radar',V(0,S.cam==='t'?0:-2.5,5),c);for(const r of[30,60,90,120])tag('k'+r,r+' km',dirAE(-60,0).multiplyScalar(r).setY(0),c,'#d9e8e6');
+ }else{
+  if(S.play){nearT+=dt;phs+=OM*dt}
+  if(pend&&(pend-=dt)<=0){pend=0;steerNear(man?manB():jb())}
+  if(!man&&!pend&&nearT-S.sw>14){const t=Math.hypot(nb[0]-jb()[0],nb[1]-jb()[1])<.02;steerNear(t?[-nb[0]*1.2,.15]:jb())}
+  const fr=(nearT-frontT)*2;nu.front.value=fr;nu.ph.value=phs%(2*PI);nu.field.value=val('field');
+  const N=A.N,sm=(b,x,y)=>.17*Math.cos(2*PI*(-b[0]*x+b[1]*y)-phs);for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=(i-(N-1)/2)*.5,y=(j-(N-1)/2)*.5;ele.setMatrixAt(i*N+j,mtx.makeTranslation(x,y+sm(nb,x,y),.06))}ele.instanceMatrix.needsUpdate=true;
+  const on=val('vec'),k=nk(nb),e=V(0,1,0).addScaledVector(k,-k.y).normalize(),m=k.clone().cross(e);arE.visible=arH.visible=on;
+  if(on)for(let i=0;i<NA;i++){const p=k.clone().multiplyScalar(2+i/8),z=arrPh[p.z<fr?1:0][i],f=z[0]*Math.cos(phs)+z[1]*Math.sin(phs);for(const[a,d]of[[arE,e],[arH,m]]){const l=clamp(f*1.9,-3,3);qt.setFromUnitVectors(UP,d.clone().multiplyScalar(l<0?-1:1));a.setMatrixAt(i,mtx.compose(p,qt,V(.55,Math.max(.01,Math.abs(l)),.55)))}}arE.instanceMatrix.needsUpdate=arH.instanceMatrix.needsUpdate=true;
+  cutP.visible=val('cutOn');const u=ptM.uniforms;u.con.value=+val('cutOn');const c=cam();u.orth.value=+(S.cam!=='p');const px=h*R.getPixelRatio();u.sc.value=S.cam==='p'?px/(2*Math.tan(20*D)):px/(oc.top*2);
+  R.render(nf,c);noTags();const hf=N/4;tag('m','Transmit/receive modules',V(0,-hf-1,-.5),c);if(on){tag('E','E',k.clone().multiplyScalar(14.8).addScaledVector(e,1.6),c,'#ff9a80');tag('H','H',k.clone().multiplyScalar(14.8).addScaledVector(m,1.6),c,'#ffd968')}tag('d',(23*3)+' cm from the face',V(0,-9.3,23),c,'#cfe3e1')}
+}
+/* ---------- controls ---------- */
+function pane(t){S.pane=t;document.querySelectorAll('section').forEach(e=>e.classList.toggle('on',e.id===t));press('#pt button',b=>b.dataset.t===t)}
+const press=(sel,f)=>document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',f(b)));
+document.querySelectorAll('#pt button').forEach(b=>b.onclick=()=>pane(b.dataset.t));pane('jet-s');
+function setView(v){S.view=v;press('#tabs button',b=>(b.id==='tAir')===(v==='air'));if(v==='arr'){endPulse();steerNear(val('mode')==='man'?manB():jb(),true)}cutUI();text()}
+$('tAir').onclick=()=>setView('air');$('tArr').onclick=()=>setView('arr');
+function setCam(c){S.cam=c;const r=rig[S.view],h=HOME[S.view];r.t.copy(h.t);r.d=h.d;press('#cams button',b=>b.dataset.c===c)}
+document.querySelectorAll('#cams button').forEach(b=>b.onclick=()=>setCam(b.dataset.c));
+$('play').onclick=()=>{S.play=!S.play;text()};$('again').onclick=()=>{S.run++;reset();refresh();text()};
+$('pulse').onclick=()=>{if(S.view!=='air')setView('air');S.play=true;endPulse();fire();text()};
+$('dist').oninput=e=>{endPulse();J.d=+e.target.value;trk=null;hits=[];pl=[];text();cutUI()};
+$('cut').oninput=e=>{const v=+e.target.value;if(S.view==='air')S.cutAir=v;else{S.cutArr[val('cdir')]=v;fields(false)}cutUI()};
+for(const i of IDS)$(i).addEventListener('input',()=>{if(i==='n'||i==='tap'||i==='pw'||i==='rcs'||i==='alt'||i==='mode'){refresh();if(i==='n'||i==='tap'){buildArr();if(S.view==='arr')steerNear(nb,true)}}
+ if(i==='mode'){trk=null;hits=[];if(val('mode')==='man'){const p=dirAE(0,0);const q=jetAt(J.d);$('az').value=Math.round(Math.atan2(q.x,-q.z)/D)-8;$('el').value=5}}
+ if(S.view==='arr'&&(i==='az'||i==='el'||i==='mode'))pend=.3;if(i==='cdir'&&S.view==='arr')fields(false);cutUI();text()});
+/* ---------- start, keeping state across a republish ---------- */
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({v:IDS.map(i=>[i,$(i).type==='checkbox'?$(i).checked:$(i).value]),view:S.view,cam:S.cam,pane:S.pane,d:J.d,run:S.run,play:S.play,shown}));
+function start(d){d=d||{};for(const[i,v]of d.v||[]){const e=$(i);if(e)e.type==='checkbox'?e.checked=v:e.value=v}S.run=d.run||0;shown=!!d.shown;reset();if(d.d)J.d=d.d;if('play'in d)S.play=d.play;refresh();buildArr();if(d.view==='arr')setView('arr');if(d.cam)setCam(d.cam);if(d.pane)pane(d.pane);
+ let last=performance.now(),tt=0;const loop=n=>{const dt=Math.min(.05,(n-last)/1000);last=n;frame(dt);if((tt-=dt)<=0){tt=.12;text();scopeA();scopeP();if(S.view==='air'&&S.cutAir==null)cutUI()}requestAnimationFrame(loop)};requestAnimationFrame(loop);}
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}</script></body></html>
