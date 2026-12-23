@@ -10,6 +10,7 @@ export const LAB: Group[] = [
   { title: "Radar", items: [
     { id: "radar", title: "AESA radar and jet", text: "Steer a 10 GHz array of small modules, fly one or two jets past it and see when they are detected.", kind: "Simulation", page: "#lab/radar" },
     { id: "radar-trainer", title: "Surface radar trainer", text: "A live radar scope driven by the radar equation. Change power, antenna, pulse, sea and rain, and watch detections and tracks respond.", kind: "Interactive page", file: "surface-radar-trainer.html" },
+    { id: "matched-filter", title: "Matched filter", text: "Slide a 20 µs chirp along a mix of echoes, multiply and add, and watch a spike rise where each echo starts.", kind: "Simulation", file: "matched-filter.html" },
     { id: "chirp", title: "Chirp and pulse compression", text: "How a 20 µs pulse can still separate two jets 10 m apart, with a worked example and questions.", kind: "Notes", file: "chirp.md" },
   ] },
   { title: "Electrons and waves", items: [
