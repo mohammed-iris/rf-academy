@@ -4,18 +4,19 @@ title: Back to your phone
 level: story
 chapter: 9
 status: draft
-see: "#lab"
+see: "#lab/chain"
+seeTitle: "Transmit chain"
 
 links: ["[[Library]]"]
 ---
 
 ## Question
 
-So how does your phone reach that tower?
+How does a phone reach a tower two kilometres away?
 
 ## Opening
 
-Hold your phone again. Along its edge is an antenna a few centimetres long, sized for waves of around 17 cm. When you
+Along the edge of a phone is an antenna a few centimetres long, sized for waves of around 17 cm. When you
 speak, a chip turns your voice into bits, the bits into symbols, and the symbols into changes of a carrier spread
 across hundreds of narrow sub-carriers. The amplifier drives the antenna with up to 200 mW.
 
@@ -34,7 +35,7 @@ errors, and recovers your voice. Then it replies, and the same physics runs in r
 
 Every step in this story happens in that one call: charges changing motion, electrons moving in step, an antenna sized
 to the wave, a cable handing over the power, a carrier written with symbols, a wave thinning with distance, and a
-receiver reading it above the noise. Open the Radio Lab and build the link yourself.
+receiver reading it above the noise.
 
 ## Turning point
 

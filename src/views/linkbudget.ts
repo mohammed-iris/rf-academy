@@ -20,7 +20,7 @@ export function linkBudgetView(main: HTMLElement): () => void {
 
   // ---- heading and cards ----
   page.append(t("h1", "", "Wi-Fi link budget: from transmit power to noise floor and SNR"),
-    t("p", "lede", "Follow one Wi-Fi signal from the radio to the receiver. Change a number and watch the power shrink by tens of decibels on the way, until it has to stand above the noise. Every power is shown in dBm and in linear units."));
+    t("p", "lede", "Every power in dBm and in linear units."));
   const cards = el("div", "stats lb-cards"); cards.setAttribute("role", "group"); cards.setAttribute("aria-label", "Summary");
   const card = (id: string, label: string) => { const d = t("div", "stat", label); const b = t("b"), s = t("small"); d.append(b, s); out.set(`${id}-b`, b); out.set(`${id}-s`, s); cards.append(d); return d; };
   card("tx", "Radio power"); card("eirp", "EIRP"); card("rx", "Received signal"); card("noise", "Noise floor"); const snrCard = card("snr", "SNR");

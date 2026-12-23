@@ -11,9 +11,8 @@ export function spectrumView(main: HTMLElement, insp: HTMLElement, band?: string
     ...vault.entries.filter((e) => Array.isArray(e.meta.range)).map((e) => { const [lo, hi] = e.meta.range as number[]; return { name: e.title, lo, hi, href: `#${e.id}`, entry: true }; }),
   ];
   main.innerHTML = `<div class="page"><h1>The radio spectrum, 3 kHz to 300 GHz</h1>
-    <p class="lede">Every entry in the notebook sits somewhere on this ruler. Click a band to zoom in, then a use to open its entry. Waves get shorter to the right: a VLF wave is longer than a city, an EHF wave is shorter than a grain of rice.</p>
     <div class="fig ruler"><svg role="img" aria-label="Log-scale radio spectrum with ITU bands and uses"></svg></div>
-    <div class="hint"><span class="readout">Hover anywhere for frequency and wavelength.</span><a class="btn out" href="#spectrum" hidden>Zoom out to the full spectrum</a></div>
+    <div class="hint"><span class="readout"></span><a class="btn out" href="#spectrum" hidden>Zoom out to the full spectrum</a></div>
     <h2>Bands</h2><div class="cards">${BANDS.map((b) => `<a class="card" href="#band-${b.name.toLowerCase()}"><span class="sw" style="background:${b.colour}"></span><b>${b.name}</b><span class="r">${fmtHz(b.lo)} to ${fmtHz(b.hi)} · ${b.wave}</span><p>${b.about}</p></a>`).join("")}</div>
     <p class="cap">Typical allocations. Band plans and power limits vary by country.</p></div>`;
   const fig = main.querySelector<HTMLElement>(".fig")!, svg = fig.querySelector("svg")!, readout = main.querySelector(".readout")!;
@@ -26,8 +25,7 @@ export function spectrumView(main: HTMLElement, insp: HTMLElement, band?: string
   const inBand = uses.filter((u) => u.lo < shown.hi && u.hi > shown.lo);
   insp.innerHTML = `<h3>${sel ? "Selected band" : "Band"}</h3><div class="card2"><h4><span class="pill" style="background:${shown.colour}">${shown.name}</span></h4>
     <dl><dt>Range</dt><dd>${fmtHz(shown.lo)} to ${fmtHz(shown.hi)}</dd><dt>Wavelength</dt><dd>${shown.wave}</dd></dl><p>${shown.about}</p></div>
-    <h3>Uses in this band</h3><div class="card2 l">${inBand.map((u) => (u.href ? `<a href="${esc(u.href)}">${esc(u.name)}</a>` : `<span class="na">${esc(u.name)}</span>`)).join("")}</div>
-    <h3>Notebook</h3><div class="card2"><dl><dt>Entries</dt><dd>${vault.entries.length}</dd><dt>Links between entries</dt><dd>${vault.entries.reduce((n, e) => n + e.links.filter((l) => vault.resolve(l)).length, 0)}</dd></dl></div>`;
+    <h3>Uses in this band</h3><div class="card2 l">${inBand.map((u) => (u.href ? `<a href="${esc(u.href)}">${esc(u.name)}</a>` : `<span class="na">${esc(u.name)}</span>`)).join("")}</div>`;
 
   function lanes(X: (f: number) => number) {
     const ends: number[] = [];

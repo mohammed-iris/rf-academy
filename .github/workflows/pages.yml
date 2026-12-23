@@ -19,12 +19,11 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci
       - run: npm run build
-      # Site layout: the notebook app at the root, the reviewed mock-ups under /mockups/.
+      # Site layout: the notebook app at the root, the old mock-up addresses forward to what replaced them.
       - run: |
-          mkdir -p _site/mockups
+          mkdir -p _site
           cp dist/rf-academy.html _site/index.html
-          cp docs/mockups/*.html _site/mockups/
-          cp docs/mockups/spectrum.html _site/mockups/index.html
+          node scripts/redirects.mjs _site/mockups
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
   deploy:

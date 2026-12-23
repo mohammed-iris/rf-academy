@@ -12,9 +12,8 @@ npm ci && npm run dev          # development
 npm test && npm run build      # dist/rf-academy.html opens without a server
 ```
 
-Live site (after merge, with Pages enabled): https://mohammed-iris.github.io/rf-academy/ (the notebook app; mock-ups under `/mockups/`).
+Live site: https://mohammed-iris.github.io/rf-academy/ (opened from the Radio and Radar sections of https://mohammed-iris.github.io/).
 
-Mock-ups under review: Transmit Chain Bench (`/mockups/transmit-chain-bench.html`), Antenna Length Lab and the RF Engineer Roadmap.
 
 Values are simplified for teaching. Power limits and band plans vary by country.
 Companion to [rf-lab](https://github.com/mohammed-iris/rf-lab), which simulates a whole network on a map.

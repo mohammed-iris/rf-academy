@@ -1,8 +1,8 @@
 /* AESA radar page (#lab/radar). Everything is scoped to .radar; sizes follow the page area, not the window. */
 .radar{
-&{container-type:size;height:100%;color-scheme:dark;--bg:#0b2a30;--deep:#071f24;--line:#24505a;--ink:#eef6f4;--dim:#a9c6c6;--tx:#7ee2c8;--echo:#ffd968;--trk:#8ff0d0;background:var(--bg);color:var(--ink);line-height:1.45}
-h1,h2{font-family:"IBM Plex Sans",system-ui,sans-serif;line-height:1.05;margin:0}
-button,select{font:inherit;font-weight:500;color:var(--ink);background:#143d45;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 13px;cursor:pointer}
+&{container-type:size;height:100%;color-scheme:dark;--bg:#0d1a21;--deep:#081116;--line:#18303a;--ink:#e3eef0;--dim:#8aa2a9;--tx:#7ee2c8;--echo:#ffd968;--trk:#8ff0d0;background:var(--bg);color:var(--ink);line-height:1.45}
+h1,h2{font-family:"Newsreader",Charter,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button,select{font:inherit;font-weight:500;color:var(--ink);background:#15262f;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 13px;cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--deep);border-color:var(--ink)}
 button.go{background:var(--tx);color:#06201b;border-color:var(--tx);font-weight:600}
 :focus-visible{outline:3px solid var(--echo);outline-offset:2px}
@@ -16,7 +16,7 @@ input[type=range]{width:100%;accent-color:var(--tx);height:28px;margin:0}
 #view canvas{display:block;width:100%;height:100%;cursor:grab}
 .bar{position:absolute;display:flex;flex-wrap:wrap;gap:6px;z-index:3}
 #tabs{left:12px;top:12px}#cams{right:12px;top:12px}
-#say{position:absolute;left:12px;bottom:12px;max-width:min(560px,calc(100% - 24px));background:#071f24e0;border-radius:8px;padding:10px 14px;z-index:3}
+#say{position:absolute;left:12px;bottom:12px;max-width:min(560px,calc(100% - 24px));background:#081116e0;border-radius:8px;padding:10px 14px;z-index:3}
 #say b{font:700 23px/1.1 "IBM Plex Sans",system-ui,sans-serif;display:block}
 #say small{font-size:14px;color:var(--dim);display:block}
 .tag{position:absolute;left:0;top:0;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;text-shadow:0 1px 4px #04181c,0 0 2px #04181c;z-index:2}

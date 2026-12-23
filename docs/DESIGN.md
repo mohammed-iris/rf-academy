@@ -1,5 +1,10 @@
 # RF Academy: design
 
+> **23 Dec 2026.** RF Academy is now part of the main site and has no home page of its own. The header, sidebar, path, fonts and
+> colours are shared (`src/site.ts`, `src/fonts.ts`, `src/style.css`); the rules are in the main site's `docs/HANDBOOK.md`. The
+> story is one page, the working roadmap replaced the empty shelves, and the Atlas mind map was removed. Where older sections
+> below describe a home page, top tabs, a Lab index or an Atlas map, this note applies instead.
+
 RF Academy becomes Iris's illustrated, interactive RF notebook. It reads like an encyclopedia you can zoom into:
 start at the whole radio spectrum, then dive into a band, a use of that band, a channel inside that use, and finally
 the symbols that travel on the channel. Every page is a notebook entry, and entries link to each other.

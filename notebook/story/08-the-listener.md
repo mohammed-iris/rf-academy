@@ -4,7 +4,8 @@ title: The listener
 level: story
 chapter: 8
 status: draft
-see: "#lab/path"
+see: "#lab/link-budget"
+seeTitle: "Wi-Fi link budget"
 next: story-9
 links: ["[[Library]]"]
 ---

@@ -16,7 +16,7 @@ const GRID = { rho: 1.5, y: 1.5, step: 0.025 };
 
 export function chargeFigure(steps: string[]) {
   return `<figure class="rc-fig rc-labfig rc-switch rc-charges">
-    <div class="rc-fighead"><span class="rc-k hot">Watch it happen</span><b>From one electron to many</b><span>Five steps from a still electron to an antenna. Every line is computed from where the charges were when the news left them.</span></div>
+    <div class="rc-fighead"><b>From one electron to many</b><span>Five steps from a still electron to an antenna. Every line is computed from where the charges were when the news left them.</span></div>
     <div class="rc-labbody"><div class="rc-stage rc-3d"><div class="rc-gl" aria-label="3D view of the electric field lines of an electron, then an electron and its ion, then many electrons in a wire. Drag to turn, scroll to zoom."></div>${legendStrip()}<div class="rc-stagenav"><button class="rc-btn sm" data-back>Back</button><button class="rc-btn sm" data-play>Pause</button><button class="rc-btn hot sm" data-next>Next step</button></div></div>
       <div class="rc-side"><div class="rc-now" aria-live="polite"><p data-now>${marked.parseInline(steps[0] ?? "", { async: false }) as string}</p></div><div class="rc-pane"></div></div></div>
     <div class="rc-steps"><span class="rc-k">All steps</span><ol>${steps.map((s, i) => `<li data-step="${i}"><a href="#" data-go="${i}">${marked.parseInline(s, { async: false }) as string}</a></li>`).join("")}</ol></div>
