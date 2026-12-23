@@ -12,15 +12,15 @@
   "devDependencies": {
     "@tweakpane/core": "2.0.5",
     "@types/three": "^0.187.0",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2"
   },
   "dependencies": {
     "@fontsource-variable/newsreader": "^5.3.1",
     "@fontsource/ibm-plex-sans": "^5.3.1",
     "@tweakpane/plugin-essentials": "0.2.1",
-    "marked": "18.2.1",
+    "marked": "18.4.2",
     "three": "^0.187.0",
     "tweakpane": "4.0.5"
   }
