@@ -38,8 +38,11 @@ CI runs typecheck, tests and build on every push and PR. `.github/workflows/page
   `src/notebook.ts` loads `notebook/**/*.md` at build time.
 - `src/main.ts`: app shell (top tabs Story / Atlas / Roadmap / Lab, one sidebar per section, no visible scroll bars) and hash routes: `#home` (default, Radio home), `#story`, `#story/<n>`,
   `#atlas` (mind map, `src/atlas-tree.ts` + `src/views/atlasmap.ts`), `#spectrum`, `#band-vhf`, `#<entry id>`, `#wifi|microwave|satellite`, `#roadmap`, `#roadmap/<shelf>`
-  (`src/views/roadmap.ts`, frame only), `#lab` (Radio Lab, `#lab/feed` etc.; `#bench` still redirects). The Lab's first experiment, the transmit chain, is `src/views/bench.ts`
+  (`src/views/roadmap.ts`, frame only), `#lab` (Radio Lab index), `#lab/<id>` (one experiment), `#lab/chain` and `#lab/feed` etc. (transmit chain; `#bench` still redirects). The transmit chain is `src/views/bench.ts`
   (its 3D view is the core scene) + `src/bench-draw.ts` (side graphs). Add a section: one entry in `TABS` and `SIDE` in `main.ts`.
+- `src/experiments.ts`: the Lab catalogue. It feeds the Lab index, the Lab drop-down in the top bar and the Lab sidebar. Standalone pages
+  live in `experiments/` (copies of Iris's Claude artifacts) or `docs/mockups/`; `src/views/experiment.ts` shows them in a frame with web fonts
+  removed and the bundled three.js r128. To add one: put the file there and add one line to the catalogue.
 - `src/views/`: spectrum home, entry page, the first-version lessons. `src/animations/`: one module per animation,
   named by an entry's `animation:` front matter.
 - `src/lessons.ts`, `src/draw.ts`: first-version lessons, shown under the shell until they become entries.

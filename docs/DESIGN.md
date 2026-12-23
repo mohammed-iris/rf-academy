@@ -268,3 +268,12 @@ controls are tabs of native inputs that lay out in columns, not a Tweakpane colu
   Simplified: once split, each echo is always matched to the right track.
 - Left out: clutter, weather, jamming; tracking ignores Doppler folding. Jet and radar site are drawn far larger than life.
 - Next: Atlas links from "X-band radar" and "Phased array" once those nodes are curated.
+
+## Radio Lab index (December 2026)
+
+- `#lab` is now an index of everything in the Lab, grouped by topic. The transmit chain moved to `#lab/chain`; its stage links are unchanged.
+- The Lab tab has a drop-down with the same groups; the Lab sidebar lists them too. All three come from `src/experiments.ts`.
+- Iris's radio and radar pages made as Claude artifacts were copied into `experiments/`. Changes made to the copies: search metadata removed;
+  the two design canvases saved as still pictures of each board; formulas in the chirp notes written as plain text, and its three figures redrawn as SVG from
+  the same formulas. Pages that were already in `docs/mockups/` are listed from there, not copied again.
+- These pages keep their own look and are bundled as text, so the single-file build still works offline (about 3.2 MB, up from 1.4 MB).
