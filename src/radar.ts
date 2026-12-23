@@ -72,20 +72,62 @@ export const foldHz = (hz: number, rate: number = 1 / RADAR.priS): number => hz 
 
 /** Sample rate for the spectrum of single pulses, Hz. */
 export const PULSE_FS = 1e6;
+/** Depth of one range box, km: half the pulse's length in space, 3 km for 20 µs. */
+export const RANGE_BOX_KM = (C * RADAR.pulseS) / 2000;
+/** Share of an echo's power in a box centred `offKm` away: the matched filter turns the pulse into a triangle in voltage. */
+export const boxShare = (offKm: number): number => Math.max(0, 1 - Math.abs(offKm) / RANGE_BOX_KM) ** 2;
+
+/** One target as the receiver meets it: signal power for one pulse, Doppler shift, range. */
+export interface Echo { w: number; hz: number; km: number }
+
 /**
- * FFT across `pulses` pulses at the target's range: one matched-filter sample per pulse, so ± half the pulse rate.
- * The echo reads `sigW`; noise reads noiseW() / pulses, so the gap is the S/N after adding the pulses.
+ * Received power over noise against range after the matched filter: every echo (`s` = S/N) as a 6 km wide triangle with a
+ * random phase, plus noise passed through the same filter. Point i is at (i + 1/2) maxKm / cells.
  */
-export const dopplerSpectrum = (sigW: number, shiftHz: number, pulses: number, rnd?: () => number): Float64Array =>
-  toneSpectrum({ toneW: sigW, toneHz: shiftHz, noiseW: noiseW(), m: pulses, fs: 1 / RADAR.priS }, rnd);
+export function rangeProfile(echoes: { s: number; km: number }[], cells: number, maxKm: number, rnd: () => number = Math.random): Float64Array {
+  const w = Math.max(1, Math.round((RANGE_BOX_KM / maxKm) * cells)), out = new Float64Array(cells);
+  const white = Array.from({ length: cells + w }, () => { const r = Math.sqrt(-Math.log(1 - rnd()) / w), t = 2 * Math.PI * rnd(); return [r * Math.cos(t), r * Math.sin(t)]; });
+  const ph = echoes.map(() => 2 * Math.PI * rnd());
+  let x = 0, y = 0;
+  for (let i = 0; i < w; i++) { x += white[i][0]; y += white[i][1]; }
+  for (let i = 0; i < cells; i++) {
+    let re = x, im = y;
+    echoes.forEach((e, j) => { const a = Math.sqrt(e.s * boxShare(((i + 0.5) / cells) * maxKm - e.km)); re += a * Math.cos(ph[j]); im += a * Math.sin(ph[j]); });
+    out[i] = re * re + im * im;
+    x += white[i + w][0] - white[i][0]; y += white[i + w][1] - white[i][1];
+  }
+  return out;
+}
+
+/** What separates two targets: range (over one box), speed (over one Doppler step, after folding) or direction (over one beam). */
+export function separatedBy(dKm: number, dHz: number, dU: number, beamU: number, pulses: number): ("range" | "speed" | "direction")[] {
+  const out: ("range" | "speed" | "direction")[] = [];
+  if (Math.abs(dKm) > RANGE_BOX_KM) out.push("range");
+  if (Math.abs(foldHz(dHz)) > 1 / (RADAR.priS * pulses)) out.push("speed");
+  if (Math.abs(dU) > beamU) out.push("direction");
+  return out;
+}
+
+/** Echoes as tones in the range box centred on `km`. */
+const inBox = (echoes: Echo[], km: number) => echoes.map((e) => ({ w: e.w * boxShare(e.km - km), hz: e.hz })).filter((t) => t.w > 0);
 /**
- * FFT of the 20 µs in which the echo arrives, averaged over `pulses` pulses. Each point is 1 / 20 µs = 50 kHz wide,
- * so the echo reads `sigW` and noise reads noiseW(), both for one pulse.
+ * FFT across `pulses` pulses in the range box at `km`: one matched-filter sample per pulse, so ± half the pulse rate.
+ * An echo reads its own power; noise reads noiseW() / pulses, so the gap is the S/N after adding the pulses.
  */
-export const pulseSpectrum = (sigW: number, shiftHz: number, pulses: number, rnd?: () => number): Float64Array => {
+export const dopplerSpectrum = (echoes: Echo[], km: number, pulses: number, rnd?: () => number): Float64Array =>
+  toneSpectrum({ tones: inBox(echoes, km), noiseW: noiseW(), m: pulses, fs: 1 / RADAR.priS }, rnd);
+/**
+ * FFT of the 20 µs in which the echo from `km` arrives, averaged over `pulses` pulses. Each point is 1 / 20 µs = 50 kHz
+ * wide, so an echo reads its own power and noise reads noiseW(), both for one pulse.
+ */
+export const pulseSpectrum = (echoes: Echo[], km: number, pulses: number, rnd?: () => number): Float64Array => {
   const m = Math.round(RADAR.pulseS * PULSE_FS);
-  return toneSpectrum({ toneW: sigW, toneHz: shiftHz, noiseW: noiseW() * m, m, fs: PULSE_FS, sweeps: pulses }, rnd);
+  return toneSpectrum({ tones: inBox(echoes, km), noiseW: noiseW() * m, m, fs: PULSE_FS, sweeps: pulses }, rnd);
 };
+/** Range-Doppler map: one weighted Doppler FFT (`size` points) for each 3 km box, nearest box first. */
+export const rangeDopplerMap = (echoes: Echo[], maxKm: number, pulses: number, size = 128, rnd?: () => number): Float64Array[] =>
+  Array.from({ length: Math.round(maxKm / RANGE_BOX_KM) }, (_, i) =>
+    toneSpectrum({ tones: inBox(echoes, (i + 0.5) * RANGE_BOX_KM), noiseW: noiseW(), m: pulses, fs: 1 / RADAR.priS, size, hann: true }, rnd));
 
 /** Peak E at the face, V/m: each module's power spread over its λ/2 x λ/2 cell, S = E² / (2 · 377 Ω). */
 export const faceFieldVm = (watts: number): number => Math.sqrt((2 * 376.73 * watts) / (RADAR.lambda / 2) ** 2);

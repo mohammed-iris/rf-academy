@@ -22,22 +22,27 @@ export function fft(re: Float64Array, im: Float64Array): void {
   }
 }
 
+/** One steady tone: power, W, and frequency, Hz. */
+export interface Tone { w: number; hz: number }
+
 /**
- * Power spectrum of a tone (`toneW`, `toneHz`) in complex Gaussian noise (`noiseW` per sample): `m` samples at `fs`,
+ * Power spectrum of `tones` (each `w` watts at `hz`, random starting phase) in complex Gaussian noise (`noiseW` per sample): `m` samples at `fs`,
  * zero-padded to `size` points and run through the FFT. Scaled so that a tone reads its own power, W, and noise reads
- * noiseW / m. Runs from -fs/2 to fs/2; point i is at (i / size - 1/2) fs. `sweeps` spectra are averaged as power.
+ * noiseW / m. `hann` weights the samples: far lower side lobes, a spike twice as wide, 1.8 dB more noise. Runs from -fs/2 to fs/2; point i is at (i / size - 1/2) fs. `sweeps` spectra are averaged as power.
  */
-export function toneSpectrum(o: { toneW: number; toneHz: number; noiseW: number; m: number; fs: number; size?: number; sweeps?: number }, rnd: () => number = Math.random): Float64Array {
-  const { toneW, toneHz, noiseW, m, fs, size = 256, sweeps = 1 } = o, out = new Float64Array(size);
+export function toneSpectrum(o: { tones: Tone[]; noiseW: number; m: number; fs: number; size?: number; sweeps?: number; hann?: boolean }, rnd: () => number = Math.random): Float64Array {
+  const { tones, noiseW, m, fs, size = 256, sweeps = 1, hann = false } = o, out = new Float64Array(size);
+  const win = Array.from({ length: m }, (_, k) => (hann ? Math.sin((Math.PI * (k + 0.5)) / m) ** 2 : 1)), sum = win.reduce((a, b) => a + b, 0);
   for (let q = 0; q < sweeps; q++) {
-    const re = new Float64Array(size), im = new Float64Array(size), start = 2 * Math.PI * rnd();
+    const re = new Float64Array(size), im = new Float64Array(size), start = tones.map(() => 2 * Math.PI * rnd());
     for (let k = 0; k < m; k++) {
-      const p = start + (2 * Math.PI * toneHz * k) / fs, a = Math.sqrt(toneW);
       const r = Math.sqrt(-noiseW * Math.log(1 - rnd())), t = 2 * Math.PI * rnd();
-      re[k] = a * Math.cos(p) + r * Math.cos(t); im[k] = a * Math.sin(p) + r * Math.sin(t);
+      let x = r * Math.cos(t), y = r * Math.sin(t);
+      tones.forEach((o, i) => { const p = start[i] + (2 * Math.PI * o.hz * k) / fs, a = Math.sqrt(o.w); x += a * Math.cos(p); y += a * Math.sin(p); });
+      re[k] = x * win[k]; im[k] = y * win[k];
     }
     fft(re, im);
-    for (let i = 0; i < size; i++) { const j = (i + size / 2) % size; out[i] += (re[j] ** 2 + im[j] ** 2) / (m * m * sweeps); }
+    for (let i = 0; i < size; i++) { const j = (i + size / 2) % size; out[i] += (re[j] ** 2 + im[j] ** 2) / (sum * sum * sweeps); }
   }
   return out;
 }
