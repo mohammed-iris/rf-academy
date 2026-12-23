@@ -262,5 +262,9 @@ controls are tabs of native inputs that lay out in columns, not a Tweakpane colu
 - Receiver graphs: range (time domain) and a live FFT (frequency domain, `src/fft.ts`), each with signal, noise and S/N.
   The FFT is of simulated samples: across pulses (Doppler, folded at the 1 kHz pulse rate) or inside one 20 µs echo.
   Below 1,100 px of page width they share one slot with buttons.
+- Two jets: scenarios (range, speed, direction, tight formation, own gaps). The radar splits them by range (one 3 km
+  box), folded Doppler (one FFT step) or direction (one beam width), else it holds one merged track (`separatedBy()`).
+  The range trace is a matched-filter output with random echo phases; the range-Doppler map is one Hann-weighted FFT per box.
+  Simplified: once split, each echo is always matched to the right track.
 - Left out: clutter, weather, jamming; tracking ignores Doppler folding. Jet and radar site are drawn far larger than life.
 - Next: Atlas links from "X-band radar" and "Phased array" once those nodes are curated.
