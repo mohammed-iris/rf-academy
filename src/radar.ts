@@ -124,6 +124,21 @@ export const pulseSpectrum = (echoes: Echo[], km: number, pulses: number, rnd?: 
   const m = Math.round(RADAR.pulseS * PULSE_FS);
   return toneSpectrum({ tones: inBox(echoes, km), noiseW: noiseW() * m, m, fs: PULSE_FS, sweeps: pulses }, rnd);
 };
+/** Pulse rate for the unfolded view: 100,000 a second, typical of a fighter radar's high-rate mode. */
+export const FAST_RATE = 1e5;
+/**
+ * The same transmit energy as `pulses` normal pulses, sent as 16 times as many 1.25 µs pulses at FAST_RATE, so shifts up
+ * to ± 50 kHz are not folded. Echo and noise read the same as in dopplerSpectrum().
+ */
+export const shiftSpectrum = (echoes: Echo[], km: number, pulses: number, rnd?: () => number): Float64Array =>
+  toneSpectrum({ tones: inBox(echoes, km), noiseW: noiseW() * 16, m: pulses * 16, fs: FAST_RATE, size: 4096 }, rnd);
+/** The transmitted signal, `w` watts, through the same FFT as each received view; the carrier is at the centre. */
+export const sentSpectrum = (view: "shift" | "doppler" | "pulse", w: number, pulses: number): Float64Array => {
+  const tones = [{ w, hz: 0 }], m = Math.round(RADAR.pulseS * PULSE_FS);
+  return view === "pulse" ? toneSpectrum({ tones, noiseW: 0, m, fs: PULSE_FS }, () => 0)
+    : view === "shift" ? toneSpectrum({ tones, noiseW: 0, m: pulses * 16, fs: FAST_RATE, size: 4096 }, () => 0)
+      : toneSpectrum({ tones, noiseW: 0, m: pulses, fs: 1 / RADAR.priS }, () => 0);
+};
 /** Range-Doppler map: one weighted Doppler FFT (`size` points) for each 3 km box, nearest box first. */
 export const rangeDopplerMap = (echoes: Echo[], maxKm: number, pulses: number, size = 128, rnd?: () => number): Float64Array[] =>
   Array.from({ length: Math.round(maxKm / RANGE_BOX_KM) }, (_, i) =>

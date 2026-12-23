@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fft, toneSpectrum } from "../src/fft";
-import { RADAR, RANGE_BOX_KM, dopplerHz, dopplerSpectrum, foldHz, noiseW, pulseSpectrum, rangeDopplerMap, rangeProfile, separatedBy } from "../src/radar";
+import { RADAR, RANGE_BOX_KM, dopplerHz, dopplerSpectrum, foldHz, noiseW, pulseSpectrum, rangeDopplerMap, rangeProfile, sentSpectrum, separatedBy, shiftSpectrum } from "../src/radar";
 
 const db = (x: number) => 10 * Math.log10(x);
 /** Repeatable random numbers (mulberry32). */
@@ -36,6 +36,15 @@ describe("radar spectra", () => {
     const r = seeded(7);
     expect(db(mean(300, () => dopplerSpectrum([], 60, 64, r)) / noiseW())).toBeCloseTo(-18.06, 0);
     expect(db(mean(60, () => pulseSpectrum([], 60, 16, r)) / noiseW())).toBeCloseTo(0, 0);
+  });
+  it("the fast pulse rate shows the true 20 kHz shift, with the same echo and noise levels", () => {
+    const w = noiseW() * 1e4, p = shiftSpectrum([{ w, hz: 20_000, km: 60 }], 60, 64, seeded()), r = seeded(5);
+    expect((top(p) / 4096 - 0.5) * 100).toBeCloseTo(20, 0); expect(db(Math.max(...p) / w)).toBeCloseTo(0, 0);
+    expect(db(mean(40, () => shiftSpectrum([], 60, 64, r)) / noiseW())).toBeCloseTo(-18.06, 0);
+  });
+  it("the sent signal reads its full power at the carrier in every view: 10.24 kW is 70.1 dBm", () => {
+    for (const v of ["shift", "doppler", "pulse"] as const) { const p = sentSpectrum(v, 10240, 16); expect(top(p)).toBe(p.length / 2); expect(db(p[p.length / 2]) + 30).toBeCloseTo(70.1, 1); }
+    expect(db(sentSpectrum("pulse", 1, 1)[128 + 13])).toBeLessThan(-25); // 50 kHz away: the first gap in a 20 µs pulse's spectrum
   });
   it("a 20 µs pulse is empty 50 kHz either side of its centre and reads the echo power there", () => {
     const s = noiseW() * 1e6, p = pulseSpectrum([{ w: s, hz: 0, km: 60 }], 60, 1, seeded());

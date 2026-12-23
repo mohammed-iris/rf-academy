@@ -31,7 +31,8 @@ figcaption{font-size:14px;color:var(--dim)}figure canvas{flex:none;width:100%;he
 @container (max-width:860px){.rd-wrap{grid-template:minmax(0,1fr) auto/minmax(0,1fr)}figure{padding:4px 10px}figcaption{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}figure canvas{height:92px}
 #say{padding:7px 11px;left:8px;bottom:8px;max-width:calc(100% - 16px)}#say b{font-size:19px}#st2{font-size:14px;line-height:1.3;display:block}#say small{font-size:13px;line-height:1.3}}
 @container (max-width:560px){#tabs{left:8px;top:8px}#cams{top:58px;left:8px;right:auto}#say small{display:none}figcaption,.g-fft figcaption{display:none}figure canvas{height:80px}#st2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
-@container (max-height:620px){figure canvas{height:80px}}
+@container (max-height:575px){figure canvas{height:80px}}
+@container (min-width:861px) and (min-height:730px){figure canvas{height:210px}}
 
 
 #panel{padding:14px 16px;background:var(--bg);display:flex;flex-direction:column;gap:12px;min-height:0;overflow:hidden}

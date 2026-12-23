@@ -261,6 +261,9 @@ controls are tabs of native inputs that lay out in columns, not a Tweakpane colu
   waves of all modules are added at each point (on the GPU, repeating `fieldAt()`).
 - Receiver graphs: range (time domain) and a live FFT (frequency domain, `src/fft.ts`), each with signal, noise and S/N.
   The FFT is of simulated samples: across pulses (Doppler, folded at the 1 kHz pulse rate) or inside one 20 µs echo.
+  Shift view: sent and received on one unfolded ±50 kHz scale, as if at 100,000 pulses a second with the same energy.
+  The sent signal has its own box above the received spectrum, on its own dBm scale and the same frequency axis; short
+  screens draw it as a line instead (Iris's request).
   Below 1,100 px of page width they share one slot with buttons.
 - Two jets: scenarios (range, speed, direction, tight formation, own gaps). The radar splits them by range (one 3 km
   box), folded Doppler (one FFT step) or direction (one beam width), else it holds one merged track (`separatedBy()`).

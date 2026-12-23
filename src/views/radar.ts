@@ -3,14 +3,14 @@
 import * as T from "three";
 import "./radar.css";
 import { C as LIGHT } from "../units";
-import { RADAR, PULSE_FS, boxShare, detectChance, dopplerHz, dopplerSpectrum, echoW, faceFieldVm, fieldAt, foldHz, halfChanceRangeM, horizonKm, makeArray, noiseW, pattern, pulseSpectrum, rangeDopplerMap, rangeProfile, separatedBy, RANGE_BOX_KM, snr, threshold, type AesaArray, type Echo, type UV } from "../radar";
+import { RADAR, PULSE_FS, boxShare, detectChance, dopplerHz, dopplerSpectrum, echoW, faceFieldVm, fieldAt, foldHz, halfChanceRangeM, horizonKm, makeArray, noiseW, pattern, pulseSpectrum, rangeDopplerMap, rangeProfile, separatedBy, sentSpectrum, shiftSpectrum, FAST_RATE, RANGE_BOX_KM, snr, threshold, type AesaArray, type Echo, type UV } from "../radar";
 
 const PI = Math.PI, D = PI / 180;
 const HTML = `<div class="rd-wrap"><div id="left">
 <div id="view"><div class="bar" id="tabs"><button id="tAir" aria-pressed="true">Airspace</button><button id="tArr" aria-pressed="false">Array face</button></div>
 <div class="bar" id="cams"><button data-c="p" aria-pressed="true">Perspective</button><button data-c="s" aria-pressed="false">Side</button><button data-c="t" aria-pressed="false">Top</button></div>
 <div id="say" aria-live="polite"><b id="st">Starting</b><span id="st2"></span><small id="clk"></small></div></div>
-<div id="scopes" data-g="fft"><div id="gsel" role="group" aria-label="Graph"><button data-g="range">Range</button><button data-g="fft" data-f="dop">FFT Doppler</button><button data-g="fft" data-f="pul">FFT pulse</button><button data-g="fft" data-f="map">Map</button></div><figure class="g-range"><figcaption>Range (time domain), dB over noise</figcaption><canvas id="asc" aria-label="Receiver trace"></canvas></figure><figure class="g-fft"><figcaption><span id="fcap">Frequency (FFT), dBm</span><span id="fsel" role="group" aria-label="FFT of"><button data-f="dop">Doppler</button><button data-f="pul">Pulse</button><button data-f="map">Map</button></span></figcaption><canvas id="spc" aria-label="Live FFT spectrum"></canvas></figure><figure><figcaption>Operator display</figcaption><canvas id="ppi" aria-label="Sector display"></canvas></figure></div>
+<div id="scopes" data-g="fft"><div id="gsel" role="group" aria-label="Graph"><button data-g="range">Range</button><button data-g="fft" data-f="sh">Shift</button><button data-g="fft" data-f="dop">Doppler</button><button data-g="fft" data-f="pul">Pulse</button><button data-g="fft" data-f="map">Map</button></div><figure class="g-range"><figcaption>Range (time domain), dB over noise</figcaption><canvas id="asc" aria-label="Receiver trace"></canvas></figure><figure class="g-fft"><figcaption><span id="fcap">FFT, dBm</span><span id="fsel" role="group" aria-label="FFT of"><button data-f="sh">Shift</button><button data-f="dop">Doppler</button><button data-f="pul">Pulse</button><button data-f="map">Map</button></span></figcaption><canvas id="spc" aria-label="Live FFT spectrum"></canvas></figure><figure><figcaption>Operator display</figcaption><canvas id="ppi" aria-label="Sector display"></canvas></figure></div>
 </div>
 <div id="panel">
 <h1>AESA radar</h1>
@@ -54,7 +54,9 @@ const HTML = `<div class="rd-wrap"><div id="left">
 <p>Pick a scenario under Jet, or set your own gaps for jet 2. The radar tells two jets apart if they differ by more than 3 km in range (half the 20 µs pulse), one beam width in direction, or one FFT step in speed (about 1 m/s with 16 pulses, 0.25 m/s with 64). Otherwise it sees one echo. Try 15 m/s of extra speed: it folds onto the same spot and the two merge again.</p>
 <p><b>Map</b> runs one Doppler FFT for every 3 km of range and stacks them: range up, Doppler across, one bright dot per jet. Its samples are weighted (Hann) to keep side lobes down. The graphs hold the beam on the jet you follow. When the radar can separate the jets, the model always matches each echo to the right track.</p>
 <h2>The FFT graph</h2>
+<p><b>Shift</b> puts the sent frequency and the echo on one true scale, ±50 kHz around 10 GHz. It needs a faster radar: 100,000 short pulses a second, as in a fighter radar’s high-rate mode (typical), with the same total energy. The cost, left out here, is that echoes from different ranges then overlap. </p>
 <p><b>Doppler</b> takes one sample per pulse at the jet’s range (16 pulses, or 64 in track) and shows the jet’s speed as a spike. At 1,000 pulses a second it can only show ±500 Hz, so a 20 kHz shift is folded in. <b>Pulse</b> looks inside the 20 µs echo: a hump about 50 kHz wide around 10 GHz.</p>
+<p>The box above shows the sent signal on its own scale, lined up with the received graph below. At 10 kW it is about 180 dB stronger than the echo, so one scale could not show both. On small screens the sent frequency is a line on the graph instead.</p>
 <p>Both are live FFTs of simulated samples, echo plus random noise. More pulses in one FFT means narrower steps, so less noise in each: that is why the noise reads lower in Doppler.</p>
 <h2>What the model includes</h2>
 <p>10 GHz carrier (3 cm wave, typical of fighter and naval radars), half-wave module spacing, 20 µs pulses, 1,000 pulses a second, cross-sections are typical values, 16 pulses added per look and 64 in track, 3 dB noise figure, 6 dB losses. Detection uses a fluctuating (Swerling 1) echo with one false alarm per million cells.</p>
@@ -240,9 +242,9 @@ function levels(g:CanvasRenderingContext2D,w:number,L:number){const n=trks[0]?64
  g.fillStyle='#eef6f4';const mid=short+(has?`, ${n} pulses`:''),fit=(t:string)=>g.measureText(t).width<=w-L-4;g.fillText(fit(long)?long:fit(mid)?mid:short,L,13,w-L-4)}
 /* live FFT of the receiver samples at the jet's range, with the beam on the jet (or where you steer it) */
 let spec=null as Float64Array|null,rdm=null as Float64Array[]|null,fmode='dop';const mapC=document.createElement('canvas');
-function scopeF(){if(!$('spc').clientWidth)return;const[g,w,h]=cv('spc'),man=val('mode')==='man',n=trks[0]?64:16,b=man?manB():jb(),me=F(),el=echoList(b,n),dbm=(x:number)=>db(x)+30,f=(v:number)=>v.toFixed(0).replace('-','\u2212'),dop=fmode!=='pul',map=fmode==='map';
- const span=dop?1/RADAR.priS:PULSE_FS,L=40,tall=h>=120,B=h-20,x=(hz:number)=>L+(hz/span+.5)*(w-L-8),pad=!(w>=370||w<330&&w>=260);g.lineWidth=1;
- const axis=()=>{for(const k of[-.5,-.25,0,.25,.5]){if(w<330&&Math.abs(k)===.25)continue;const v=k*span/(dop?1:1e3),t=k===0?'10 GHz':(k>0?'+':'\u2212')+Math.abs(v)+(k===.5&&!pad?(dop?' Hz':' kHz'):''),m=g.measureText(t).width;g.fillStyle='#a9c6c6';g.fillText(t,clamp(x(k*span)-m/2,L,w-4-m),h-5)}};
+function scopeF(){if(!$('spc').clientWidth)return;const[g,w,H]=cv('spc'),man=val('mode')==='man',n=trks[0]?64:16,b=man?manB():jb(),me=F(),el=echoList(b,n),dbm=(x:number)=>db(x)+30,f=(v:number)=>v.toFixed(0).replace('-','\u2212'),sh=fmode==='sh',map=fmode==='map',dop=fmode==='dop'||map;
+ const span=sh?FAST_RATE:dop?1/RADAR.priS:PULSE_FS,L=40,tall=H>=120,off=tall&&!map?H*.3:0,h=H-off,B=h-20,x=(hz:number)=>L+(hz/span+.5)*(w-L-8),pad=!(w>=370||w<330&&w>=260);g.lineWidth=1;
+ const axis=()=>{for(const k of[-.5,-.25,0,.25,.5]){if(w<330&&Math.abs(k)===.25)continue;const v=k*span/(dop?1:1e3),t=k===0?(tall?'10 GHz':w<260?'Sent':'Sent, 10 GHz'):(k>0?'+':'\u2212')+Math.abs(v)+(k===.5&&!pad?(dop?' Hz':' kHz'):''),m=g.measureText(t).width;g.fillStyle='#a9c6c6';g.fillText(t,clamp(x(k*span)-m/2,L,w-4-m),h-5)}};
  const arrow=(X:number,Y:number)=>{g.fillStyle='#eef6f4';g.beginPath();g.moveTo(X,Y-3);g.lineTo(X-5,Y-11);g.lineTo(X+5,Y-11);g.fill()};
  if(map){if(S.play||!rdm)rdm=rangeDopplerMap(el,RMAX,n);const W=rdm[0].length,H=rdm.length;mapC.width=W;mapC.height=H;const c=mapC.getContext('2d')!,im=c.createImageData(W,H),N0=noiseW()/n,stops=[[11,46,54],[46,104,84],[255,217,104],[255,250,230]];
   rdm.forEach((r,j)=>r.forEach((p,i)=>{const q=clamp(db(p/N0+1e-3)/30,0,1)*3,k=Math.min(2,Math.floor(q)),o=((H-1-j)*W+i)*4;for(let m=0;m<3;m++)im.data[o+m]=stops[k][m]+(stops[k+1][m]-stops[k][m])*(q-k);im.data[o+3]=255}));
@@ -250,15 +252,20 @@ function scopeF(){if(!$('spc').clientWidth)return;const[g,w,h]=cv('spc'),man=val
   g.fillStyle='#a9c6c6';for(const r of tall?[0,30,60,90,120]:[0,60,120])g.fillText(String(r),8,Y(r)+(r?r===RMAX?9:4:0));axis();
   el.forEach((e,i)=>{if(e.w*n/noiseW()<2||e.km>RMAX)return;const X=x(foldHz(e.hz)),q=Y(e.km),right=X>w-60;g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(X,q,8,0,2*PI);g.stroke();g.fillStyle='#fff';g.textAlign=(i===1)!==right?'left':'right';g.fillText(two()?'Jet '+(i+1):'Jet',X+(g.textAlign==='left'?12:-12),q+4);g.textAlign='left'});
   const t='Range (km, up) against Doppler (across)';g.fillStyle='#eef6f4';g.fillText(t,L,13,w-L-4);return}
- const sig=el[me].w,q=sig*n/noiseW(),N=dbm(noiseW()/(dop?n:1)),has=q>1e-3,sn=dbm(sig)-N,y=(d:number)=>B-(clamp(d,-155,-65)+155)/90*(B-22);
- if(S.play||!spec)spec=dop?dopplerSpectrum(el,ds[me],n):pulseSpectrum(el,ds[me],n);
+ const sig=el[me].w,q=sig*n/noiseW(),N=dbm(noiseW()/(dop||sh?n:1)),has=q>1e-3,sn=dbm(sig)-N,y=(d:number)=>B-(clamp(d,-155,-65)+155)/90*(B-22);
+ if(off){const tx=sentSpectrum(sh?'shift':dop?'doppler':'pulse',A.txW,n),top=dbm(A.txW),b0=off-7,Y=(d:number)=>b0-clamp((d-top+45)/48,0,1)*(b0-3);g.fillStyle='#0e3a42';g.fillRect(L,2,w-L-8,b0-2);
+  g.strokeStyle='#7ee2c8';g.lineWidth=1.5;g.beginPath();tx.forEach((p,i)=>{const X=L+i/tx.length*(w-L-8),q=Y(dbm(p+1e-20));i?g.lineTo(X,q):g.moveTo(X,q)});g.stroke();
+  g.fillStyle='#7ee2c8';g.fillText('Sent',L+6,16);g.fillText('+'+f(top)+' dBm',L+6,31);g.fillText('10 GHz',Math.min(x(0)+(dop?16:sh?8:30),w-60),16);g.translate(0,off)}
+ if(S.play||!spec)spec=sh?shiftSpectrum(el,ds[me],n):dop?dopplerSpectrum(el,ds[me],n):pulseSpectrum(el,ds[me],n);
  g.strokeStyle='#24505a';for(const d of tall?[-140,-120,-100,-80]:[-140,-100]){g.beginPath();g.moveTo(L,y(d));g.lineTo(w-8,y(d));g.stroke();g.fillStyle='#a9c6c6';g.fillText(f(d),4,y(d)+4)}axis();
+ if(tall){g.setLineDash([2,4])}g.strokeStyle='#7ee2c8';g.lineWidth=tall?1:2;g.beginPath();g.moveTo(x(0),tall?-6:20);g.lineTo(x(0),B);g.stroke();g.setLineDash([]);
  g.strokeStyle='#ffd968';g.lineWidth=1.5;g.beginPath();spec.forEach((p,i)=>{const X=L+i/spec!.length*(w-L-8),Y=y(dbm(p));i?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke();
  g.strokeStyle='#9fe0b4';g.setLineDash([6,4]);g.beginPath();g.moveTo(L,y(N));g.lineTo(w-8,y(N));g.stroke();g.setLineDash([]);
  /* the echoes that share this range box */
  const inb=el.map((e,i)=>({i,hz:e.hz,w:e.w*boxShare(e.km-ds[me]),X:x(dop?foldHz(e.hz):e.hz)})).filter(e=>dbm(e.w)-N>3),sorted=[...inb].sort((a,b)=>a.X-b.X);
- for(const e of inb){const Y=y(dbm(e.w));arrow(e.X,Y);if(!tall&&inb.length<2)continue;const pair=inb.length>1,k=(e.hz/1e3).toFixed(1)+' kHz',t=pair?`Jet ${e.i+1}, ${k}`:dop?k+' shift, folded':'Echo, +'+k,m=g.measureText(t).width,left=pair?sorted[0]===e:e.X+10+m>w-6;g.fillStyle='#eef6f4';g.fillText(tall?t:String(e.i+1),left?Math.max(L,e.X-10-(tall?m:8)):Math.min(e.X+10,w-6-(tall?m:8)),Math.max(30,Y-3-(pair&&sorted[1]===e&&tall?12:0)))}
- const box=two()?`Box at ${ds[me].toFixed(0)} km \u00b7 `:'',t0=has?`Signal ${f(dbm(sig))} \u00b7 noise ${f(N)} dBm \u00b7 S/N ${f(sn)} dB`:`No echo \u00b7 noise ${f(N)} dBm`,t=g.measureText(box+t0).width<=w-L-4?box+t0:t0;g.fillStyle='#eef6f4';g.fillText(t,L,13,w-L-4)}
+ const tight=sh&&inb.length>1&&sorted[1].X-sorted[0].X<12;for(const e of inb){const Y=y(dbm(e.w));arrow(e.X,Y);if(tight){if(e===sorted[1]){const t=tall?'Jets 1, 2':'1, 2';g.fillText(t,Math.min(e.X+10,w-6-g.measureText(t).width),Math.max(tall?48:36,Y-3))}continue}if(!tall&&inb.length<2)continue;const pair=inb.length>1,k=(e.hz/1e3).toFixed(1)+' kHz',t=pair?`Jet ${e.i+1}, ${k}`:sh?'Echo':dop?k+' shift, folded':'Echo, +'+k,m=g.measureText(t).width,left=pair?sorted[0]===e:e.X+10+m>w-6;g.fillStyle='#eef6f4';g.fillText(tall?t:String(e.i+1),left?Math.max(L,e.X-10-(tall?m:8)):Math.min(e.X+10,w-6-(tall?m:8)),Math.max(30,Y-3-(pair&&sorted[1]===e&&tall?12:0)))}
+ if(sh&&inb.length){const X=sorted[0].X,x0=x(0),Y=tall?36:28;g.strokeStyle=g.fillStyle='#ffd968';g.lineWidth=1.5;g.beginPath();g.moveTo(x0+3,Y);g.lineTo(X,Y);g.stroke();g.beginPath();g.moveTo(X,Y);g.lineTo(X-7,Y-4);g.lineTo(X-7,Y+4);g.fill();const t='+'+(sorted[0].hz/1e3).toFixed(1)+' kHz';g.textAlign='right';g.fillText(t,x0-6,Y+5);g.textAlign='left'}
+ const box=two()?`Box at ${ds[me].toFixed(0)} km \u00b7 `:'',t0=has?`${off?'Received':'Signal'} ${f(dbm(sig))} \u00b7 noise ${f(N)} dBm \u00b7 S/N ${f(sn)} dB`:`No echo \u00b7 noise ${f(N)} dBm`,t=g.measureText(box+t0).width<=w-L-4?box+t0:t0;g.fillStyle='#eef6f4';g.fillText(t,L,13,w-L-4)}
 function scopeP(){const[g,w,h]=cv('ppi'),k=Math.min(h-10,(w-10)/1.75),cx=w/2,cy=h-5,P=(p:any)=>[cx+p.x/RMAX*k,cy+p.z/RMAX*k],a0=-PI/2-60*D,a1=-PI/2+60*D;g.fillStyle='#0e3a42';g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,k,a0,a1);g.fill();
  const az=Math.atan2(fromUV(beam).x,-fromUV(beam).z),bw=Math.max(.02,A.beamU/2);g.fillStyle='#b77dffaa';g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,k,-PI/2+az-bw,-PI/2+az+bw);g.fill();
  g.strokeStyle='#3c747c';for(const r of[.25,.5,.75,1]){g.beginPath();g.arc(cx,cy,k*r,a0,a1);g.stroke()}
@@ -336,7 +343,7 @@ for(const i of IDS)$(i).addEventListener('input',()=>{spec=rdm=null;if(i==='n'||
  if(i==='alt'&&ds[0]<nearest()+.5)ds=[nearest()+.5,nearest()+.5+ds[1]-ds[0]];
  if(i==='mode'){drop0();if(val('mode')==='man'){const p=dirAE(0,0);const q=pos(F());$('az').value=Math.round(Math.atan2(q.x,-q.z)/D)-8;$('el').value=5}}
  if(S.view==='arr'&&(i==='az'||i==='el'||i==='mode'))pend=.3;if(i==='cdir'&&S.view==='arr')fields(false);cutUI();text()});
-function graph(g:string,f?:string){$('scopes').dataset.g=g;if(f&&f!==fmode){fmode=f;spec=rdm=null}$('fcap').textContent=fmode==='map'?'Range-Doppler map':'Frequency (FFT), dBm';press('#fsel button',b=>b.dataset.f===fmode);press('#gsel button',b=>b.dataset.g===g&&(g==='range'||b.dataset.f===fmode));scopeA();scopeF()}
+function graph(g:string,f?:string){$('scopes').dataset.g=g;if(f&&f!==fmode){fmode=f;spec=rdm=null}$('fcap').textContent=fmode==='map'?'Range-Doppler':'FFT, dBm';press('#fsel button',b=>b.dataset.f===fmode);press('#gsel button',b=>b.dataset.g===g&&(g==='range'||b.dataset.f===fmode));scopeA();scopeF()}
 root.querySelectorAll<HTMLElement>('#gsel button').forEach(b=>b.onclick=()=>graph(b.dataset.g!,b.dataset.f));
 root.querySelectorAll<HTMLElement>('#fsel button').forEach(b=>b.onclick=()=>graph($('scopes').dataset.g,b.dataset.f));
 /* ---------- start ---------- */
