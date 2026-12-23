@@ -26,10 +26,9 @@ const LEVEL: Record<string, string> = { band: "Bands", use: "Uses", channel: "Ch
 
 /** Top-level sections. Each owns a sidebar; the sidebar is built per section so that new sections can add their own. */
 type Section = "story" | "atlas" | "roadmap" | "lab";
-const TABS: { id: Section | "radar"; label: string; href: string }[] = [
+const TABS: { id: Section; label: string; href: string }[] = [
   { id: "story", label: "Story", href: "#story" }, { id: "atlas", label: "Atlas", href: "#atlas" },
   { id: "roadmap", label: "Roadmap", href: "#roadmap" }, { id: "lab", label: "Lab", href: "#lab" },
-  { id: "radar", label: "Radar", href: "#lab/radar" }, // a shortcut into the Lab: it keeps the Lab sidebar
 ];
 const link = (href: string, text: string, extra = "") => `<a href="${esc(href)}" ${extra}>${text}</a>`;
 const labLinks = () => LAB.map((g) => `<section><h3>${esc(g.title)}</h3><div class="nav">${g.items.map((x) => link(hrefOf(x), esc(x.title))).join("")}</div></section>`).join("");
@@ -124,7 +123,7 @@ function route() {
   app.classList.toggle("no-side", sec === "");
   if (sec !== sideFor) { sideFor = sec; side.innerHTML = sec ? SIDE[sec]() : ""; setSide(sideDefault); }
   else setSide(sideOff);
-  app.querySelectorAll<HTMLAnchorElement>(".tabs a").forEach((a) => { const on = a.dataset.s === (h === "lab/radar" ? "radar" : sec); a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  app.querySelectorAll<HTMLAnchorElement>(".tabs a").forEach((a) => { const on = a.dataset.s === sec; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   const stage = /^lab\/(signal|feed|antenna|path)$/.test(h);
   [...side.querySelectorAll<HTMLAnchorElement>("a"), ...labMenu.querySelectorAll<HTMLAnchorElement>("a")].forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${h}` || (h === "story" && a.getAttribute("href") === "#story") || (stage && a.getAttribute("href") === "#lab/chain") || (h === "wifi-link-budget" && a.getAttribute("href") === "#lab/link-budget")));
   if (window.matchMedia("(max-width:820px)").matches) setSide(true); // on a phone the sidebar is a drawer: closed after every move
