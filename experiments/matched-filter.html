@@ -22,15 +22,16 @@ input[type=range]{display:block;width:100%;height:28px;margin:0;accent-color:var
 <body>
 <main class="app">
 <style>
-.top{grid-area:top;padding:14px 18px 6px;display:grid;gap:2px;min-height:98px;align-content:start}
+.top{grid-area:top;padding:14px 18px 6px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;min-height:98px;align-content:start}
+#zoom{grid-column:2;grid-row:1/3;align-self:start;justify-self:end}#hint{grid-column:2;font-size:13.5px;color:var(--mut);margin:0;text-align:right}
 h1{font-size:15px;font-weight:500;color:var(--mut);margin:0}
 #sum{margin:0;font-size:21px;line-height:1.3}#sum b{font-size:27px;font-weight:600}#say{margin:0;color:var(--mut)}
-#stage{grid-area:stage;position:relative}#stage canvas{position:absolute;inset:0;width:100%;height:100%;}
+#stage{grid-area:stage;position:relative}#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:zoom-in}#stage.in canvas{cursor:grab}
 .play{grid-area:play;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding:8px 18px 14px}
 #go{min-width:96px;min-height:46px;background:var(--go);border-color:var(--go);color:#081116;font-weight:600}
 .play output,aside output{float:right;font-weight:600}.play label,aside label{font-size:14.5px}
 </style>
-<div class="top"><h1>Matched filter: slide, multiply, add</h1><p id="sum"></p><p id="say"></p></div>
+<div class="top"><h1>Matched filter: slide, multiply, add</h1><button id="zoom">Zoom to spikes</button><p id="sum"></p><p id="say"></p><p id="hint">Scroll or pinch to zoom, drag to move</p></div>
 <div id="stage"><canvas id="c" role="img" aria-label="Rows: transmitted pulse, each echo, received signal, sliding sent pattern, products and the resulting spikes"></canvas></div>
 <div class="play"><button id="go">Play</button><label>Slide the sent pattern <output id="oP"></output><input type="range" id="sP" min="0" max="100" step="1" value="0"></label></div>
 <style>
@@ -42,21 +43,21 @@ h2{font-size:17px;font-weight:600;margin:0 0 6px}aside p{margin:2px 0 0;font-siz
 #found{margin:0;padding:0;list-style:none;font-size:15px}#found li{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:5px 0}
 details{font-size:14px;color:var(--mut)}summary{cursor:pointer;min-height:26px}details p{margin:6px 0 0}
 @media (max-width:900px){.app{height:auto;min-height:100%;grid-template:auto minmax(400px,1fr) auto auto / minmax(0,1fr);grid-template-areas:"top" "stage" "play" "side"}aside{border:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;overflow:visible}details{grid-column:1/-1}}
-@media (max-width:560px){.top{padding:10px 12px 2px;min-height:112px}#sum{font-size:17px}#sum b{font-size:21px}#say{font-size:14.5px}.play{padding:4px 12px 10px;gap:12px}aside{grid-template-columns:minmax(0,1fr);padding:12px}}
+@media (max-width:560px){#hint{display:none}#say{grid-column:1/-1}#zoom{padding:0 10px;font-size:14.5px}.top{padding:10px 12px 2px;min-height:112px}#sum{font-size:17px}#sum b{font-size:21px}#say{font-size:14.5px}.play{padding:4px 12px 10px;gap:12px}aside{grid-template-columns:minmax(0,1fr);padding:12px}}
 </style>
 <aside>
 <section><h2>Transmitted pulse</h2><label>Pulse width <output id="oT"></output><input type="range" id="sT" min="2" max="30" step="1" value="20"></label><label>Chirp bandwidth <output id="oB"></output><input type="range" id="sB" min="5" max="150" step="5" value="150"></label><p id="info"></p></section>
 <section><h2>Echoes, by start time</h2><div id="list"></div><button id="add">Add echo</button></section>
 <section><h2>Receiver noise</h2><label>Echo strength over noise <output id="oN"></output><input type="range" id="sN" min="-20" max="30" step="1" value="20"></label></section>
 <section><h2>Spikes found</h2><ul id="found"></ul></section>
-<details><summary>About this model</summary><p>The recording is 50 µs long and opens 400 µs after the pulse was sent. Signals are complex samples, one every 1 ÷ bandwidth, and every product and total is calculated from them. Block shading shows the chirp’s frequency, dark at the start and light at the end.</p><p>Simplified: equal, still jets; each echo arrives with its own wave position; no side-lobe weighting. Distances assume the 400 µs start.</p></details>
+<details><summary>About this model</summary><p>The recording is 50 µs long and opens 400 µs after the pulse was sent. Signals are complex samples, one every 1 ÷ bandwidth, and every product and total is calculated from them. Block shading shows the chirp’s frequency, dark at the start and light at the end.</p><p>Simplified: equal, still jets; each echo arrives with its own wave position; no side-lobe weighting. When you zoom in, the received row is scaled to fill its height. Distances assume the 400 µs start.</p></details>
 </aside>
 </main>
 <script>
 {
 const $=i=>document.getElementById(i),PI=Math.PI,LIGHT=299792458,W=50e-6,OPEN=400e-6,OS=4,F0=10e9,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const INK='#e9f3f4',MUT='#a9c6c6',SENT='#8fb8ff',PLUS='#8fdc8a',MINUS='#ff9c9c',COL=['#7ee2c8','#ffd968','#f2a7c9','#d9b48c','#b7c9d6'],PH=[0,PI/2,2.2,4,5.3];
-const S={echo:[5,11,20],k:0,seen:0,play:false};let q,dirty=true,x=0;
+const S={echo:[5,11,20],k:0,seen:0,play:false,va:0,vb:W};let q,dirty=true,x=0;const inn=()=>S.vb-S.va<W*.999;
 
 const tw={};
 function fft(re,im,inv){const n=re.length;if(!tw[n]){const c=new Float64Array(n/2),s=new Float64Array(n/2);for(let i=0;i<n/2;i++){c[i]=Math.cos(2*PI*i/n);s[i]=Math.sin(2*PI*i/n)}tw[n]=[c,s]}const[C,Q]=tw[n],sg=inv?1:-1;
@@ -82,43 +83,68 @@ function build(){const T=+$('sT').value*1e-6,B=+$('sB').value*1e6,snr=+$('sN').v
 const neg=s=>String(s).replace('-','\u2212'),dist=m=>m>=1000?(m/1000).toFixed(1)+' km':m<10?+m.toFixed(1)+' m':Math.round(m)+' m',km=t=>((OPEN+t)*LIGHT/2000).toFixed(3)+' km',num=v=>Math.round(v).toLocaleString('en-US');
 /* the products at one slide, turned by one shared phase so that a match counts as plus */
 function products(k){const{n,B,T,kr,rr,ri,L}=q,t0=k/q.F,i0=Math.ceil(t0*B-1e-6),A=new Float64Array(n),C=new Float64Array(n);let a=0,b=0;for(let i=0;i<n&&i0+i<L;i++){const u=(i0+i)/B-t0-T/2,c=Math.cos(PI*kr*u*u),s=Math.sin(PI*kr*u*u),p=rr[i0+i],r=ri[i0+i];a+=A[i]=p*c+r*s;b+=C[i]=r*c-p*s}
- const m=Math.hypot(a,b)||1,co=a/m,si=b/m,bins=Math.min(n,200),v=[];let plus=0,minus=0;for(let c=0;c<bins;c++){let lo=1e9,hi=-1e9;for(let i=Math.floor(c*n/bins);i<Math.floor((c+1)*n/bins);i++){const p=A[i]*co+C[i]*si;lo=Math.min(lo,p);hi=Math.max(hi,p);if(p>0)plus+=p;else minus-=p}v.push([lo,hi])}return{v,plus,minus}}
+ const m=Math.hypot(a,b)||1,co=a/m,si=b/m;let plus=0,minus=0;for(let i=0;i<n;i++){const p=A[i]*co+C[i]*si;if(p>0)plus+=p;else minus-=p}return{plus,minus,i0,at:i=>A[i]*co+C[i]*si}}
 
 /* ---------- picture ---------- */
 let P;
 function draw(){const cv=$('c'),w=cv.clientWidth,H=cv.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!w||!H)return;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(w*d);cv.height=Math.round(H*d)}const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,H);g.lineJoin='round';
  const txt=(s,a,b,c,al='left',bold)=>{g.font=(bold?'600 ':'')+'13.5px "IBM Plex Sans",system-ui,sans-serif';g.fillStyle=c;g.textAlign=al;g.fillText(s,a,b)},line=(a,b,c,wd,dash)=>{g.strokeStyle=c;g.lineWidth=wd;g.setLineDash(dash||[]);g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.setLineDash([])},poly=(p,c,al=1)=>{g.globalAlpha=al;g.fillStyle=c;g.beginPath();p.forEach((o,i)=>i?g.lineTo(...o):g.moveTo(...o));g.fill();g.globalAlpha=1},path=(p,c,wd)=>{g.strokeStyle=c;g.lineWidth=wd;g.beginPath();p.forEach((o,i)=>i?g.lineTo(...o):g.moveTo(...o));g.stroke()};
- const{T,B,at,fine,pk,thr,top,kmax,F}=q,small=w<560,k=S.k,t0=k/F,lh=clamp(H*.27,92,150),h=H-lh,ne=at.length;
+ const{T,B,at,fine,pk,thr,top,kmax,F}=q,small=w<560,k=S.k,t0=k/F,zin=inn(),lh=zin?20:clamp(H*.27,92,150),h=H-lh,ne=at.length;
  const rows=[{t:'Transmitted',a:0,c:SENT,note:small?'':'10.000 to '+((F0+B)/1e9).toFixed(3)+' GHz, sent 400 µs earlier'},...at.map((a,i)=>({t:'Echo '+(i+1),a,c:COL[i],note:(small?'':'starts at ')+(a*1e6).toFixed(small?1:3)+' µs'})),{t:'Received',rec:1,c:INK,gap:.25,win:1},{t:'Sent pattern',a:t0,c:SENT,win:1},{t:'Multiplied',mul:1,c:INK,win:1},{t:'Spikes',sp:1,c:INK}],nl=rows.length;
- let acc=0;rows.forEach(r=>{acc+=(r.gap||0)+(r.sp?1.9:1);r.y=acc-(r.sp?.12:.5)});const gut=small?92:122,rt=small?14:22,ux=(w-gut-rt)/W,uy=(h-36)/acc,X=t=>gut+t*ux,Y=(y,o=0)=>8+(y-o)*uy;
- rows.forEach(r=>{const at0=(t,o=0)=>[X(t),Y(r.y,o)];line(at0(0),at0(W),'#24505c',1.2);txt(r.t,at0(0)[0]-10,at0(0)[1]+4,r.c,'right',true);
+ let acc=0;rows.forEach(r=>{acc+=(r.gap||0)+(r.sp?1.9:1);r.y=acc-(r.sp?.12:.5)});const gut=small?92:122,rt=small?14:22,R0=w-rt,ux=(R0-gut)/(S.vb-S.va),uy=(h-36)/acc,X=t=>gut+(t-S.va)*ux,clip=f=>{g.save();g.beginPath();g.rect(gut,0,R0-gut,H);g.clip();f();g.restore()},Y=(y,o=0)=>8+(y-o)*uy;
+ /* lowest and highest of f(i) in each pixel column, or a stem per number once they are far enough apart */
+ const wave=(y,i0,n,f,u,up,dn)=>{const a=Math.max(0,Math.floor((S.va*B-i0)-1)),b=Math.min(n,Math.ceil(S.vb*B-i0)+1),px=ux/B;if(b<=a)return;
+  if(px>3){for(let i=a;i<b;i++){const p=f(i),x0=X((i0+i)/B),bw=Math.min(px*.6,14);poly([[x0-bw/2,Y(y)],[x0+bw/2,Y(y)],[x0+bw/2,Y(y,p*u)],[x0-bw/2,Y(y,p*u)]],p<0?dn:up)}return}
+  const c0=Math.floor(X((i0+a)/B)),U=[],D=[],k0=Math.max(1,1/px);for(let c=a;c<b;c+=k0){let lo=0,hi=0,l2=1e9,h2=-1e9;for(let i=Math.floor(c);i<Math.min(b,Math.floor(c+k0));i++){const p=f(i);lo=Math.min(lo,p);hi=Math.max(hi,p);l2=Math.min(l2,p);h2=Math.max(h2,p)}const x0=X((i0+c+k0/2)/B);U.push([x0,Y(y,hi*u)]);D.push([x0,Y(y,lo*u)])}
+  const z=[[U[U.length-1][0],Y(y)],[U[0][0],Y(y)]];poly([...U,...z],up);poly([...D,...z],dn)};
+ const tick=(sp,m)=>{const p=10**Math.floor(Math.log10(sp/m));return[1,2,5,10].map(v=>v*p).find(v=>sp/v<=m)};
+ rows.forEach(r=>{const at0=(t,o=0)=>[X(t),Y(r.y,o)];line([gut,Y(r.y)],[R0,Y(r.y)],'#24505c',1.2);txt(r.t,gut-10,Y(r.y)+4,r.c,'right',true);
+  clip(()=>{
   if(r.win)poly([at0(t0,-.48),at0(t0+T,-.48),at0(t0+T,.48),at0(t0,.48)],SENT,.12);
-  if(r.a!==undefined){const s=at0(r.a),e=at0(r.a+T),gr=g.createLinearGradient(s[0],s[1],e[0],e[1]);gr.addColorStop(0,r.c+'40');gr.addColorStop(1,r.c);poly([at0(r.a,-.36),at0(r.a+T,-.36),at0(r.a+T,.36),at0(r.a,.36)],gr)
-   if(r.note){const e=at0(r.a+T);g.font='13.5px "IBM Plex Sans",system-ui,sans-serif';const wd=g.measureText(r.note).width;if(e[0]+10+wd<w-4)txt(r.note,e[0]+10,e[1]-5,r.c);else{const s=at0(r.a);txt(r.note,s[0]-8,s[1]-5,r.c,'right')}}}
-  if(r.rec){const m=q.rec.length,u=.46/q.hi;poly([...q.rec.map((v,i)=>at0((i+.5)/m*W,v[1]*u)),...q.rec.map((v,i)=>at0((i+.5)/m*W,v[0]*u)).reverse()],INK,.9)}
-  if(r.mul){const v=P.v,m=v.length,u=.46/Math.max(1.5,...v.map(o=>Math.max(-o[0],o[1]))),t=i=>t0+(i+.5)/m*T;if(m<80)v.forEach((o,i)=>{const p=Math.abs(o[0])>Math.abs(o[1])?o[0]:o[1],b=T/m*.35;poly([at0(t(i)-b),at0(t(i)+b),at0(t(i)+b,p*u),at0(t(i)-b,p*u)],p<0?MINUS:PLUS)});
-   else{poly([...v.map((o,i)=>at0(t(i),Math.max(0,o[1])*u)),...v.map((o,i)=>at0(t(i),Math.max(0,o[0])*u)).reverse()],PLUS);poly([...v.map((o,i)=>at0(t(i),Math.min(0,o[0])*u)),...v.map((o,i)=>at0(t(i),Math.min(0,o[1])*u)).reverse()],MINUS)}}
-  if(r.sp){const u=1.5/top,m=Math.min(700,kmax),p=[];for(let i=0;i<=m;i++){const s=Math.floor(i/m*kmax);if(s>S.seen)break;let v=0;for(let j=s;j<=Math.min(S.seen,Math.max(s,Math.floor((i+1)/m*kmax)-1));j++)v=Math.max(v,fine[j]);p.push(at0(s/F,v*u))}
-   const e=at0(kmax/F,thr*u);line(at0(0,thr*u),e,MINUS,1.2,[5,4]);if(e[0]+72<w)txt('threshold',e[0]+6,e[1]+4,MINUS);if(p.length>1)path(p,INK,1.8);
-   for(let i=0;i<=50;i+=10){const o=at0(i*1e-6);txt(i+(i===50?' µs':''),Math.min(o[0],w-24),o[1]+17,MUT,'center')}
-   pk.forEach(i=>{if(i>S.seen)return;const n0=near(i),a=at0(i/F,fine[i]*u),b=[X(i/F),Y(rows[1+n0].y,-.36)];line(a,b,COL[n0],1.6,[2,4]);line(at0(i/F),a,COL[n0],3)})}});
+  if(r.a!==undefined){const s=at0(r.a),e=at0(r.a+T),gr=g.createLinearGradient(s[0],s[1],e[0],e[1]);gr.addColorStop(0,r.c+'40');gr.addColorStop(1,r.c);poly([at0(r.a,-.36),at0(r.a+T,-.36),at0(r.a+T,.36),at0(r.a,.36)],gr);
+   if(r.note){g.font='13.5px "IBM Plex Sans",system-ui,sans-serif';const wd=g.measureText(r.note).width;if(e[0]>gut&&e[0]+10+wd<R0+rt-4)txt(r.note,e[0]+10,e[1]-5,r.c);else if(s[0]-8-wd>gut&&s[0]<R0)txt(r.note,s[0]-8,s[1]-5,r.c,'right');else if(e[0]>gut+wd&&s[0]<R0-wd-16){const f=(S.va-r.a)/T;txt(r.note,Math.max(gut,s[0])+8,Y(r.y)+5,f>.45?'#081116':INK)}}}
+  if(r.rec){let m=q.hi;if(zin){m=.5;for(let i=Math.max(0,Math.floor(S.va*B));i<Math.min(q.L,S.vb*B);i++)m=Math.max(m,Math.abs(q.rr[i]))}wave(r.y,0,q.L,i=>q.rr[i],.46/m,INK,INK)}
+  if(r.mul){let m=1.5;for(let i=0;i<q.n;i++)m=Math.max(m,Math.abs(P.at(i)));wave(r.y,P.i0,q.n,P.at,.46/m,PLUS,MINUS)}
+  if(r.sp){const u=1.5/top,p=[],a=Math.max(0,Math.floor(S.va*F)-1),b=Math.min(S.seen,Math.ceil(S.vb*F)+1),k0=Math.max(1,F/ux);for(let i=a;i<=b;i+=k0){let v=0,j0=Math.floor(i);for(let j=j0;j<=Math.min(b,Math.max(j0,Math.floor(i+k0)-1));j++)v=Math.max(v,fine[j]);p.push(at0(j0/F,v*u))}
+   const e=X(kmax/F),ty=Y(r.y,thr*u);line([gut,ty],[Math.min(e,R0),ty],MINUS,1.2,[5,4]);if(p.length>1){if(zin)poly([...p,[p[p.length-1][0],Y(r.y)],[p[0][0],Y(r.y)]],INK,.13);path(p,INK,1.8)}if(e+72<w)txt('threshold',e+6,ty+4,MINUS);else txt('threshold',R0-4,ty-5,MINUS,'right');
+   if(zin&&k/F>=S.va&&k/F<=S.vb){g.fillStyle=SENT;g.beginPath();g.arc(X(t0),Y(r.y,fine[k]*u),5,0,7);g.fill()}
+   const seen=pk.filter(i=>i<=S.seen&&X(i/F)>gut&&X(i/F)<R0);seen.forEach((i,j)=>{const n0=near(i),a=at0(i/F,fine[i]*u),b=[X(i/F),Y(rows[1+n0].y,-.36)];line(a,b,COL[n0],1.6,[2,4]);line(at0(i/F),a,COL[n0],zin?1.5:3,zin?[2,4]:[]);
+    if(zin){const right=j===seen.length-1?1e4:X(seen[j+1]/F)-a[0],s=small?'Echo '+(n0+1):'Echo '+(n0+1)+', '+km(i/F);if(right>(small?56:140))txt(s,Math.min(a[0]+9,R0-(small?52:134)),a[1]+12,COL[n0],'left',true)}})}});
+  if(r.sp){const sp=(S.vb-S.va)*1e6,st=tick(sp,small?4:8),dg=Math.max(0,-Math.floor(Math.log10(st)+1e-9)),y=Y(r.y);for(let i=Math.ceil(S.va*1e6/st-1e-9);i*st<=S.vb*1e6+1e-9;i++){const v=i*st,lastT=(i+1)*st>S.vb*1e6+1e-9;line([X(v*1e-6),y],[X(v*1e-6),y+4],MUT,1);txt(v.toFixed(dg)+(lastT?' µs':''),Math.min(X(v*1e-6),w-26),y+18,MUT,'center')}
+   if(zin){/* the same axis as distance from the first echo in view */const vis=at.map((t,i)=>[t,i]).filter(o=>o[0]>=S.va&&o[0]<=S.vb).sort((a,b)=>a[0]-b[0])[0]||[at[0],0],m=LIGHT/2,sm=(S.vb-S.va)*m,s2=tick(sm,small?4:8);for(let i=Math.ceil((S.va-vis[0])*m/s2);i*s2<=(S.vb-vis[0])*m;i++)txt(neg(+(i*s2).toPrecision(5))+' m',clamp(X(i*s2/m+vis[0]),gut+14,R0-14),y+37,COL[vis[1]],'center');txt(small?'from echo':'from echo '+(vis[1]+1),gut-10,y+37,COL[vis[1]],'right')}}});
  /* the spike row, magnified */
- const res=q.F/B,base=Math.min(40*res,kmax),ord=at.map((t,i)=>[t*F,i]).sort((a,b)=>a[0]-b[0]),cl=[];ord.forEach(e=>{const c=cl[cl.length-1];if(c&&e[0]-c[c.length-1][0]<base*.7)c.push(e);else cl.push([e])});
- const dst=c=>Math.max(0,c[0][0]-k,k-c[c.length-1][0]),pair=k>=kmax&&!S.play&&cl.find(o=>o.length>1),c=pair||cl.reduce((a,b)=>dst(b)<dst(a)?b:a),lo=c[0][0],hi=c[c.length-1][0],span=Math.max(base,(hi-lo)*1.5),z0=(lo+hi)/2-span/2,L=gut,R=w-rt,t1=h+32,bo=H-22,XZ=i=>L+(i-z0)/span*(R-L),YZ=v=>bo-v/top*(bo-t1)*.95,ref=c[0][1],m1=LIGHT/2/F;
+ const c=group();$('zoom').textContent=zin?'Show all':'Zoom to spikes';$('stage').classList.toggle('in',zin);if(zin)return;
+ const res=q.F/B,base=Math.min(40*res,kmax),lo=c[0][0],hi=c[c.length-1][0],span=Math.max(base,(hi-lo)*1.5),z0=(lo+hi)/2-span/2,L=gut,R=w-rt,t1=h+32,bo=H-22,XZ=i=>L+(i-z0)/span*(R-L),YZ=v=>bo-v/top*(bo-t1)*.95,ref=c[0][1],m1=LIGHT/2/F;
  line([18,h+6],[w-18,h+6],'#1f4350',1);txt(small?'Spikes, magnified':'Spikes, magnified '+num(W*F/span)+' times',18,h+25,INK,'left',true);if(!small)txt('distance from echo '+(ref+1),R,h+25,MUT,'right');
  g.save();g.beginPath();g.rect(L,t1-6,R-L,bo-t1+6);g.clip();line([L,YZ(thr)],[R,YZ(thr)],MINUS,1.2,[5,4]);const zp=[];for(let i=Math.max(0,Math.floor(z0));i<=Math.min(S.seen,z0+span+1);i++)zp.push([XZ(i),YZ(fine[i])]);if(zp.length>1){poly([...zp,[zp[zp.length-1][0],bo],[zp[0][0],bo]],INK,.13);path(zp,INK,2)}if(k>=z0&&k<=z0+span){g.fillStyle=SENT;g.beginPath();g.arc(XZ(k),YZ(fine[k]),5,0,7);g.fill()}g.restore();line([L,bo],[R,bo],'#24505c',1.2);
  const vis=pk.filter(i=>i<=S.seen&&XZ(i)>=L&&XZ(i)<=R);vis.forEach((i,j)=>{const n0=near(i),right=j===vis.length-1,a=XZ(i);line([a,YZ(fine[i])],[a,bo],COL[n0],1.5,[2,4]);if(right||j===0||vis.length<4)txt('Echo '+(n0+1),a+(right?9:-9),t1+9,COL[n0],right?'left':'right',true)});
  const sm=span*m1,p10=10**Math.floor(Math.log10(sm/4)),st=[1,2,5,10].map(v=>v*p10).find(v=>sm/v<=(small?5:9)),l0=(z0-lo)*m1;for(let v=Math.ceil(l0/st)*st;v<=l0+sm;v+=st){const a=XZ(v/m1+lo);line([a,bo],[a,bo+4],MUT,1);txt(neg(+(Math.abs(v)<st/9?0:v).toPrecision(5))+' m',clamp(a,L+14,R-18),H-5,MUT,'center')}}
+/* echoes close enough to look at together: the closest group once the run is over, otherwise the one nearest the slide */
+function group(){const{at,F,B,kmax}=q,k=S.k,base=Math.min(40*F/B,kmax),cl=[];at.map((t,i)=>[t*F,i]).sort((a,b)=>a[0]-b[0]).forEach(e=>{const c=cl[cl.length-1];if(c&&e[0]-c[c.length-1][0]<base*.7)c.push(e);else cl.push([e])});
+ const dst=c=>Math.max(0,c[0][0]-k,k-c[c.length-1][0]);return(k>=kmax&&!S.play&&cl.find(o=>o.length>1))||cl.reduce((a,b)=>dst(b)<dst(a)?b:a)}
 const near=i=>{let b=0;q.at.forEach((t,j)=>{if(Math.abs(t*q.F-i)<Math.abs(q.at[b]*q.F-i))b=j});return b};
 
 /* ---------- words ---------- */
 function words(){const k=S.k,t=k/q.F,tot=P.plus-P.minus,done=k>=q.kmax&&!S.play,hit=q.at.findIndex(a=>Math.abs(a*q.F-k)<=1),un=q.at.length-q.pk.length;
  $('sum').innerHTML=num(P.plus)+' plus − '+num(P.minus)+' minus = <b>'+num(tot)+'</b>';
- $('say').textContent=done?(un>0?q.pk.length+' of '+q.at.length+' echoes found. The rest are too close together or lost in the noise.':'Every echo has its own spike, at the moment it started.'):k===0?'Press Play. The sent pattern slides along the received signal, one step at a time.':hit>=0?'In line with echo '+(hit+1)+': nearly every product is plus, so they pile up into a spike.':'Out of line: plus and minus products cancel, so the total stays small.';
- $('oP').textContent=(t*1e6).toFixed(3)+' µs';$('sP').value=k;$('go').textContent=S.play?'Pause':k>=q.kmax?'Replay':'Play';
+ const[va,vb]=range();$('say').textContent=inn()&&!S.play&&(k<va||k>vb)?'Press Replay to slide the pattern through the part in view.':done?(un>0?q.pk.length+' of '+q.at.length+' echoes found. The rest are too close together or lost in the noise.':'Every echo has its own spike, at the moment it started.'):k===0?'Press Play. The sent pattern slides along the received signal, one step at a time.':hit>=0?'In line with echo '+(hit+1)+': nearly every product is plus, so they pile up into a spike.':'Out of line: plus and minus products cancel, so the total stays small.';
+ $('oP').textContent=(t*1e6).toFixed(3)+' µs';const[pa,pb]=range();$('sP').min=pa;$('sP').max=pb;$('sP').value=k;$('go').textContent=S.play?'Pause':k>=pb||k<pa?'Replay':'Play';
  const f=q.pk.filter(i=>i<=S.seen);$('found').innerHTML=f.length?f.map(i=>'<li><span style="color:'+COL[near(i)]+'">'+(i/q.F*1e6).toFixed(3)+' µs</span><span>'+km(i/q.F)+'</span></li>').join(''):'<li>None yet</li>'}
 
 /* ---------- controls ---------- */
+/* slides that Play and the slider cover: the part in view */
+const range=()=>inn()?[clamp(Math.ceil(S.va*q.F),0,q.kmax),clamp(Math.floor(S.vb*q.F),1,q.kmax)]:[0,q.kmax];
+let glide=null;
+function view(a,b){const sp=clamp(b-a,Math.max(30/q.B,6e-8),W),m=clamp((a+b)/2,sp/2,W-sp/2);return[m-sp/2,m+sp/2]}
+function setView(a,b){[S.va,S.vb]=view(a,b);dirty=true}
+function zoomAt(px,f){const c=$('c'),w=c.clientWidth,L=w<560?92:122,R=w-(w<560?14:22),u=clamp((px-L)/(R-L),0,1),t=S.va+u*(S.vb-S.va),sp=view(0,(S.vb-S.va)*f),n=sp[1]-sp[0];glide=null;setView(t-u*n,t-u*n+n)}
+$('zoom').onclick=()=>{S.play=false;if(inn())glide=[0,W];else{const c=group(),a=c[0][0]/q.F,b=c[c.length-1][0]/q.F,p=Math.max(20/q.B,(b-a)*.3);glide=view(a-p,b+p);S.seen=Math.max(S.seen,Math.min(q.kmax,Math.ceil(glide[1]*q.F)))}if(matchMedia('(prefers-reduced-motion:reduce)').matches){setView(...glide);glide=null}dirty=true};
+{const c=$('c'),pt=new Map();let d=null;const X0=e=>e.clientX-c.getBoundingClientRect().left;
+ c.addEventListener('wheel',e=>{e.preventDefault();if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){const m=e.deltaX/c.clientWidth*(S.vb-S.va);glide=null;setView(S.va+m,S.vb+m)}else zoomAt(X0(e),Math.exp(clamp(e.deltaY*(e.deltaMode?30:1),-240,240)*.0022))},{passive:false});
+ const base=()=>{const p=[...pt.values()];d=p.length?{m:p.reduce((a,b)=>a+b,0)/p.length,w:p.length>1?Math.abs(p[0]-p[1]):0,n:p.length}:null};
+ c.onpointerdown=e=>{pt.set(e.pointerId,X0(e));c.setPointerCapture(e.pointerId);base()};
+ c.onpointermove=e=>{if(!pt.has(e.pointerId))return;pt.set(e.pointerId,X0(e));const o=d;base();if(!o||o.n!==d.n)return;glide=null;if(d.n>1&&o.w>8&&d.w>8)zoomAt(d.m,o.w/d.w);const m=(d.m-o.m)/c.clientWidth*(S.vb-S.va)*1.12;setView(S.va-m,S.vb-m)};
+ c.onpointerup=c.onpointercancel=e=>{pt.delete(e.pointerId);base()};c.ondblclick=e=>{if(inn())$('zoom').onclick();else zoomAt(X0(e),.1)}}
 const maxStart=()=>50-(+$('sT').value);
 function list(){$('list').innerHTML=S.echo.map((t,i)=>'<div><i style="background:'+COL[i]+'"></i><label for="e'+i+'">Echo '+(i+1)+'</label><input id="e'+i+'" type="number" min="0" max="'+maxStart()+'" step="0.1" value="'+Math.min(t,maxStart())+'" inputmode="decimal"><span>µs</span><button aria-label="Remove echo '+(i+1)+'"'+(S.echo.length<2?' disabled':'')+'>×</button></div>').join('');
  $('list').querySelectorAll('input').forEach((e,i)=>{e.oninput=()=>{const v=parseFloat(e.value);if(isFinite(v)){S.echo[i]=clamp(v,0,maxStart());fresh()}};e.onchange=()=>{e.value=Math.min(S.echo[i],maxStart())}});
@@ -128,14 +154,15 @@ function fresh(){const p=q?S.k/q.kmax:0,s=q?S.seen/q.kmax:0;S.play=false;build()
 $('add').onclick=()=>{const m=maxStart(),l=Math.min(m,Math.max(...S.echo));S.echo.push(+(l+4<=m?l+4:Math.max(0,Math.min(...S.echo)-3)).toFixed(3));list();fresh()};
 $('sT').oninput=()=>{list();fresh()};$('sB').oninput=$('sN').oninput=fresh;
 $('sP').oninput=e=>{S.play=false;S.k=x=+e.target.value;S.seen=Math.max(S.seen,S.k);dirty=true};
-$('go').onclick=()=>{if(S.play)S.play=false;else{if(S.k>=q.kmax){S.k=x=S.seen=0}S.play=true}dirty=true};
+$('go').onclick=()=>{if(S.play)S.play=false;else{const[a,b]=range();if(S.k>=b||S.k<a){S.k=x=S.seen=a}S.play=true}dirty=true};
 const ro=new ResizeObserver(()=>dirty=true);ro.observe($('c'));document.fonts?.ready.then(()=>dirty=true);
 
 let last=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
- if(S.play){/* quick through empty stretches, slow past the start of each echo */const u=q.kmax/4500,d=Math.min(...q.at.map(t=>Math.abs(t*q.F-x)))/u;x=Math.min(q.kmax,x+dt*u*clamp(d*3,14*Math.min(1,OS/u),430));S.k=Math.round(x);S.seen=Math.max(S.seen,S.k);if(S.k>=q.kmax)S.play=false;dirty=true}
+ if(S.play){/* quick through empty stretches, slow past the start of each echo */const u=q.kmax/4500,d=Math.min(...q.at.map(t=>Math.abs(t*q.F-x)))/u;const[pa,pb]=range();x=Math.min(pb,x+(inn()?dt*(pb-pa)/8:dt*u*clamp(d*3,14*Math.min(1,OS/u),430)));S.k=Math.round(x);S.seen=Math.max(S.seen,S.k);if(S.k>=pb)S.play=false;dirty=true}
+ if(glide){/* zoom evenly in scale */const e=Math.min(1,dt*6),s0=S.vb-S.va,s1=glide[1]-glide[0],n=s0*(s1/s0)**e,f=Math.abs(s0-s1)<1e-12?1:(s0-n)/(s0-s1),a=S.va+(glide[0]-S.va)*f;S.va=Math.max(0,a);S.vb=Math.min(W,a+n);if(Math.abs(n/s1-1)<.01){[S.va,S.vb]=glide;glide=null}dirty=true}
  if(dirty){dirty=false;P=products(S.k);draw();words()}requestAnimationFrame(frame)}
-function start(d){if(d?.echo){S.echo=d.echo;['sT','sB','sN'].forEach((i,n)=>$(i).value=d.v[n]);S.k=d.k;S.seen=d.seen}list();build();requestAnimationFrame(frame)}
+function start(d){if(d?.echo){S.echo=d.echo;['sT','sB','sN'].forEach((i,n)=>$(i).value=d.v[n]);S.k=d.k;S.seen=d.seen;if(d.vb){S.va=d.va;S.vb=d.vb}}list();build();requestAnimationFrame(frame)}
 start();
 }
 </script>

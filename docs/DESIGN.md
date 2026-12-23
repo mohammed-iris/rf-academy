@@ -284,3 +284,5 @@ controls are tabs of native inputs that lay out in columns, not a Tweakpane colu
   the spikes, on one shared time axis. Iris sets pulse width, bandwidth, noise, and up to five echo start times.
 - Everything is calculated from complex samples (one every 1 / bandwidth), with the totals at every slide from an FFT.
 - Flat view only, at Iris's request: the rows must line up exactly in time.
+- The main graph zooms and pans (scroll, pinch, drag, or the "Zoom to spikes" button) down to single numbers; Play and the slide slider then cover
+  only the part in view.
