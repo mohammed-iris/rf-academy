@@ -272,7 +272,7 @@ controls are tabs of native inputs that lay out in columns, not a Tweakpane colu
 ## Radio Lab index (December 2026)
 
 - `#lab` is now an index of everything in the Lab, grouped by topic. The transmit chain moved to `#lab/chain`; its stage links are unchanged.
-- The Lab tab has a drop-down with the same groups; the Lab sidebar lists them too. All three come from `src/experiments.ts`.
+- The Lab tab has a drop-down with the same groups; the Lab sidebar shows them as a tree, open by default. Groups fold, ☰ hides the column, and the browser remembers both. All three come from `src/experiments.ts`.
 - Iris's radio and radar pages made as Claude artifacts were copied into `experiments/`. Changes made to the copies: search metadata removed;
   the two design canvases saved as still pictures of each board; formulas in the chirp notes written as plain text, and its three figures redrawn as SVG from
   the same formulas. Pages that were already in `docs/mockups/` are listed from there, not copied again.

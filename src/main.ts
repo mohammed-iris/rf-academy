@@ -32,6 +32,13 @@ const TABS: { id: Section; label: string; href: string }[] = [
 ];
 const link = (href: string, text: string, extra = "") => `<a href="${esc(href)}" ${extra}>${text}</a>`;
 const labLinks = () => LAB.map((g) => `<section><h3>${esc(g.title)}</h3><div class="nav">${g.items.map((x) => link(hrefOf(x), esc(x.title))).join("")}</div></section>`).join("");
+// the Lab sidebar is a tree: groups fold, and the browser remembers which ones and whether the column is hidden
+const memo = {
+  get(k: string) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* private mode: fine */ } },
+};
+const folded = new Set((memo.get("rc-lab-folded") ?? "Earlier versions and designs").split("|"));
+const labTree = () => LAB.map((g) => `<details data-g="${esc(g.title)}"${folded.has(g.title) ? "" : " open"}><summary>${esc(g.title)}<span>${g.items.length}</span></summary><div class="nav">${g.items.map((x) => link(hrefOf(x), esc(x.title))).join("")}</div></details>`).join("");
 const SIDE: Record<Section, () => string> = {
   story: () => `<h3>Story</h3><div class="nav">${link("#story", "All chapters")}${chapters().map((e) => link(`#story/${e.meta.chapter}`, `${e.meta.chapter}. ${esc(e.title)}`)).join("")}</div>`,
   atlas: () => `<h3>Atlas</h3><div class="nav">${ATLAS_TABS.map(([id, label]) => link(`#atlas/${id}`, label)).join("")}</div>
@@ -40,7 +47,7 @@ const SIDE: Record<Section, () => string> = {
     ${[...groups].map(([k, list]) => `<h3>${esc(LEVEL[k] ?? k)}</h3><div class="nav">${list.map((e) => link(`#${e.id}`, esc(e.title))).join("")}</div>`).join("")}
     <h3>Lessons</h3><div class="nav">${Object.entries(LESSONS).map(([k, l]) => link(`#${k}`, esc(l.title)) + (k === "wifi" ? link("#lab/link-budget", "Link budget and SNR", 'class="sub"') : "")).join("")}</div>`,
   roadmap: () => `<h3>Roadmap</h3><div class="nav">${link("#roadmap", "Overview")}${SHELVES.map((x) => link(`#roadmap/${x.id}`, esc(x.title))).join("")}</div>`,
-  lab: () => `<h3>Radio Lab</h3><div class="nav">${link("#lab", "All experiments")}${link("#lab/tour", "2-minute tour")}</div>${labLinks()}`,
+  lab: () => `<div class="tree"><div class="nav">${link("#lab", "Radio Lab", 'class="root"')}</div><div class="tree-in">${labTree()}<div class="nav">${link("#lab/tour", "2-minute tour")}</div></div></div>`,
 };
 
 document.documentElement.classList.add("mode-beginner"); // plain names first, technical names beside them
@@ -72,9 +79,15 @@ for (const zone of [drop.parentElement!, labMenu]) {
   zone.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { clearTimeout(closing); closing = window.setTimeout(() => labMenu.hidePopover(), 250); } });
 }
 drop.addEventListener("click", (e) => { if (performance.now() - hoverAt < 600) e.preventDefault(); }); // a click right after the hover must not close it again
+const phone = () => window.matchMedia("(max-width:820px)").matches;
 let sideOff = false, sideFor: Section | "" = "";
 const setSide = (off: boolean) => { sideOff = off; app.classList.toggle("side-off", off); tg.setAttribute("aria-expanded", String(!off)); };
-tg.onclick = () => setSide(!sideOff);
+tg.onclick = () => { setSide(!sideOff); if (sideFor === "lab" && !phone()) memo.set("rc-lab-side", sideOff ? "off" : "on"); };
+side.addEventListener("click", (e) => { // only a person's own folding is remembered, not a group opened to show the current page
+  const d = (e.target as Element).closest("summary")?.parentElement as HTMLDetailsElement | null; if (!d?.dataset.g) return;
+  if (d.open) folded.add(d.dataset.g); else folded.delete(d.dataset.g); // the click comes before the change
+  memo.set("rc-lab-folded", [...folded].join("|"));
+});
 const search = app.querySelector<HTMLInputElement>("input[type=search]")!;
 search.addEventListener("change", () => { const e = vault.resolve(search.value); if (e) { location.hash = e.id; search.value = ""; } });
 
@@ -108,17 +121,17 @@ function route() {
   } else if (h === "lab/link-budget" || h === "wifi-link-budget") {
     sec = "lab"; crumb.innerHTML = `<a href="#lab">Radio Lab</a> › <a href="#wifi">Wi-Fi</a> › <b>Link budget</b>`; app.classList.add("no-insp"); insp.replaceChildren(); cleanup = linkBudgetView(main);
   } else if (h === "lab/radar") {
-    sec = "lab"; sideDefault = true; crumb.innerHTML = `<a href="#lab">Radio Lab</a> › <b>AESA radar</b>`;
+    sec = "lab"; crumb.innerHTML = `<a href="#lab">Radio Lab</a> › <b>AESA radar</b>`;
     app.classList.add("fit", "no-insp"); insp.replaceChildren(); cleanup = radarView(main);
   } else if (h.startsWith("lab/") && fileExperiment(h.slice(4))) {
     const x = fileExperiment(h.slice(4))!;
-    sec = "lab"; sideDefault = true; crumb.innerHTML = `<a href="#lab">Radio Lab</a> › <b>${esc(x.title)}</b>`;
+    sec = "lab"; crumb.innerHTML = `<a href="#lab">Radio Lab</a> › <b>${esc(x.title)}</b>`;
     app.classList.add("fit", "no-insp"); insp.replaceChildren(); cleanup = experimentView(main, x);
   } else if (h.startsWith("lab/") && ["chain", "tour", "signal", "feed", "antenna", "path"].includes(h.slice(4))) {
-    sec = "lab"; sideDefault = true; crumb.innerHTML = `<a href="#lab">Radio Lab</a> › <b>Transmit chain</b>`;
+    sec = "lab"; crumb.innerHTML = `<a href="#lab">Radio Lab</a> › <b>Transmit chain</b>`;
     app.classList.add("fit", "no-insp"); insp.replaceChildren(); cleanup = benchView(main, h.split("/")[1]);
   } else if (h === "lab" || h.startsWith("lab/")) {
-    sec = "lab"; sideDefault = true; crumb.innerHTML = ""; app.classList.add("no-insp"); insp.replaceChildren(); cleanup = labIndex(main);
+    sec = "lab"; crumb.innerHTML = ""; app.classList.add("no-insp"); insp.replaceChildren(); cleanup = labIndex(main);
   } else if (h in LESSONS) {
     crumb.innerHTML = `${atlasCrumb} › <b>${esc(LESSONS[h].title)}</b>`;
     cleanup = lessonView(main, insp, h);
@@ -131,13 +144,15 @@ function route() {
     crumb.innerHTML = b ? `${atlasCrumb} › <a href="#spectrum">Spectrum</a> › <b>${b.name}</b>` : `${atlasCrumb} › <b>Spectrum</b>`;
     cleanup = spectrumView(main, insp, b ? band : undefined);
   }
+  if (sec === "lab") sideDefault = memo.get("rc-lab-side") === "off";
   app.classList.toggle("no-side", sec === "");
   if (sec !== sideFor) { sideFor = sec; side.innerHTML = sec ? SIDE[sec]() : ""; setSide(sideDefault); }
   else setSide(sideOff);
   app.querySelectorAll<HTMLAnchorElement>(".tabs a").forEach((a) => { const on = a.dataset.s === sec; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   const stage = /^lab\/(signal|feed|antenna|path)$/.test(h);
   [...side.querySelectorAll<HTMLAnchorElement>("a"), ...labMenu.querySelectorAll<HTMLAnchorElement>("a")].forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${h}` || (h === "story" && a.getAttribute("href") === "#story") || (stage && a.getAttribute("href") === "#lab/chain") || (h === "wifi-link-budget" && a.getAttribute("href") === "#lab/link-budget")));
-  if (window.matchMedia("(max-width:820px)").matches) setSide(true); // on a phone the sidebar is a drawer: closed after every move
+  const here = side.querySelector<HTMLElement>(".tree a.on"), fold = here?.closest("details"); if (fold) fold.open = true;
+  if (phone()) setSide(true); else here?.scrollIntoView({ block: "nearest" }); // on a phone the sidebar is a drawer: closed after every move
   main.scrollTop = 0;
 }
 addEventListener("hashchange", route);
