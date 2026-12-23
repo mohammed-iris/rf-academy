@@ -3,14 +3,14 @@
 import * as T from "three";
 import "./radar.css";
 import { C as LIGHT } from "../units";
-import { RADAR, detectChance, dopplerHz, echoW, faceFieldVm, fieldAt, halfChanceRangeM, horizonKm, makeArray, noiseW, pattern, snr, threshold, type AesaArray, type UV } from "../radar";
+import { RADAR, PULSE_FS, detectChance, dopplerHz, dopplerSpectrum, echoW, faceFieldVm, fieldAt, foldHz, halfChanceRangeM, horizonKm, makeArray, noiseW, pattern, pulseSpectrum, snr, threshold, type AesaArray, type UV } from "../radar";
 
 const PI = Math.PI, D = PI / 180;
 const HTML = `<div class="rd-wrap"><div id="left">
 <div id="view"><div class="bar" id="tabs"><button id="tAir" aria-pressed="true">Airspace</button><button id="tArr" aria-pressed="false">Array face</button></div>
 <div class="bar" id="cams"><button data-c="p" aria-pressed="true">Perspective</button><button data-c="s" aria-pressed="false">Side</button><button data-c="t" aria-pressed="false">Top</button></div>
 <div id="say" aria-live="polite"><b id="st">Starting</b><span id="st2"></span><small id="clk"></small></div></div>
-<div id="scopes"><figure><figcaption>Receiver, dB over noise</figcaption><canvas id="asc" aria-label="Receiver trace"></canvas></figure><figure><figcaption>Operator display</figcaption><canvas id="ppi" aria-label="Sector display"></canvas></figure></div>
+<div id="scopes" data-g="fft"><div id="gsel" role="group" aria-label="Graph"><button data-g="range">Range</button><button data-g="fft" data-f="dop">FFT Doppler</button><button data-g="fft" data-f="pul">FFT pulse</button></div><figure class="g-range"><figcaption>Range (time domain), dB over noise</figcaption><canvas id="asc" aria-label="Receiver trace"></canvas></figure><figure class="g-fft"><figcaption>FFT (frequency domain), dBm<span id="fsel" role="group" aria-label="FFT of"><button data-f="dop">Doppler</button><button data-f="pul">Pulse</button></span></figcaption><canvas id="spc" aria-label="Live FFT spectrum"></canvas></figure><figure><figcaption>Operator display</figcaption><canvas id="ppi" aria-label="Sector display"></canvas></figure></div>
 </div>
 <div id="panel">
 <h1>AESA radar</h1>
@@ -42,9 +42,12 @@ const HTML = `<div class="rd-wrap"><div id="left">
 <li>Pick the stealthy jet. A 500 times smaller echo shortens range only about 4.7 times, because range follows the fourth root.</li>
 <li>Drop the jet to 0.1 km. At long range it sits below the radar horizon, whatever the power.</li>
 <li>Halve the array width. You lose power, transmit gain and receive gain together, so range falls about 2.8 times.</li></ul>
+<h2>The FFT graph</h2>
+<p><b>Doppler</b> takes one sample per pulse at the jet’s range (16 pulses, or 64 in track) and shows the jet’s speed as a spike. At 1,000 pulses a second it can only show ±500 Hz, so a 20 kHz shift is folded in. <b>Pulse</b> looks inside the 20 µs echo: a hump about 50 kHz wide around 10 GHz.</p>
+<p>Both are live FFTs of simulated samples, echo plus random noise. More pulses in one FFT means narrower steps, so less noise in each: that is why the noise reads lower in Doppler.</p>
 <h2>What the model includes</h2>
 <p>10 GHz carrier (3 cm wave, typical of fighter and naval radars), half-wave module spacing, 20 µs pulses, 1,000 pulses a second, cross-sections are typical values, 16 pulses added per look and 64 in track, 3 dB noise figure, 6 dB losses. Detection uses a fluctuating (Swerling 1) echo with one false alarm per million cells.</p>
-<p>Left out: ground clutter, weather, jamming and Doppler ambiguity. The jet and radar site are drawn far larger than life; distances, angles and beam shapes are to scale.</p></section>
+<p>Left out: ground clutter, weather, and jamming. Tracking ignores Doppler folding, which the FFT does show. The jet and radar site are drawn far larger than life; distances, angles and beam shapes are to scale.</p></section>
 </div></div>`;
 
 export function radarView(main: HTMLElement): () => void {
@@ -179,6 +182,7 @@ function endPulse(){pulse=null;shells.forEach(s=>s.visible=false);echoes.forEach
 const horizon=()=>horizonKm(RADAR.heightM,val('alt')*1000);
 const seen=()=>J.d<horizon();
 const jsnr=(b:UV,n:number)=>{if(!seen())return 0;const[u,v,w]=toUV(jetAt(J.d));if(w<=0)return 0;return snr(A,A.gain*pattern(A,u,v,b),val('rcs'),n,J.d*1000)};
+const vr=()=>val('spd')*(jetAt(J.d).length()-jetAt(J.d-.1).length())/.1;
 const gs=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*PI*Math.random());
 function meas(s:number){const p=jetAt(J.d),r=p.length(),sa=A.beamU/1.6/Math.sqrt(2*s),[u,v]=toUV(p);return fromUV([u+gs()*sa,v+gs()*sa]).multiplyScalar(r+gs()*.15/Math.sqrt(2*s))}
 function look(b:UV,n:number){const s=jsnr(b,n);if(Math.random()>=detectChance(s)||s<1)return null;const z=meas(Math.max(s,THR));pl.push(z);if(pl.length>60)pl.shift();lastHit=simT;return z}
@@ -196,9 +200,10 @@ function fire(){pulse={q:0,t:0,R:J.d,b:val('mode')==='man'?manB():jb()};beam=pul
 function mkTrace(b:UV,n:number){const c=800,a=new Float32Array(c);for(let i=0;i<c;i++)a[i]=-Math.log(1-Math.random());const s=jsnr(b,n),k=Math.round(J.d/RMAX*c);if(k<c)for(let i=-2;i<3;i++)if(a[k+i]!==undefined)a[k+i]+=s*[1,.2,.03][Math.abs(i)];trace={a,s,n}}
 /* ---------- 2D scopes ---------- */
 function cv(id:string):[CanvasRenderingContext2D,number,number]{const c=$(id),r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}const g=c.getContext('2d')!;g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);g.font='13px IBM Plex Sans,system-ui,sans-serif';return[g,w,h]}
-function scopeA(){const[g,w,h]=cv('asc'),L=30,B=h-20,y=(d:number)=>B-(clamp(d,-8,50)+8)/58*(B-22),x=(r:number)=>L+r/RMAX*(w-L-8);g.fillStyle='#a9c6c6';g.strokeStyle='#24505a';g.lineWidth=1;
+function scopeA(){const[g,w,h]=cv('asc'),L=30,tall=h>=120,B=h-(tall?34:20),y=(d:number)=>B-(clamp(d,-8,50)+8)/58*(B-22),x=(r:number)=>L+r/RMAX*(w-L-8);g.fillStyle='#a9c6c6';g.strokeStyle='#24505a';g.lineWidth=1;
  for(const d of[0,20,40]){g.beginPath();g.moveTo(L,y(d));g.lineTo(w-8,y(d));g.stroke();g.fillText(String(d),4,y(d)+4)}
- for(let r=0;r<=RMAX;r+=30)g.fillText(r+(r===RMAX||w<330?'':' km'),Math.min(x(r),w-26),h-5);
+ /* range, and the echo's round-trip time: a second row where there is height, the same row where there is only width, km alone on a phone */
+ for(let r=0;r<=RMAX;r+=30){const km=r+(r===RMAX||w<330?'':' km'),us=Math.round(r*2e9/LIGHT)+(r===RMAX?'':' \u00b5s'),one=!tall&&w>=480&&r<RMAX?km+' \u00b7 '+us:km,q=Math.min(x(r),w-4-g.measureText(one).width);g.fillText(one,q,tall?h-19:h-5);if(tall){g.fillStyle='#7fa3a6';g.fillText(us,q,h-4);g.fillStyle='#a9c6c6'}}
  const upto=pulse?Math.min(RMAX,LIGHT*pulse.t/2000):RMAX;if(trace){g.strokeStyle='#ffd968';g.lineWidth=1.5;g.beginPath();const n=800;for(let i=0;i<n;i++){const r=(i+.5)/n*RMAX;if(r>upto)break;const q=y(db(trace.a[i]+1e-3));i?g.lineTo(x(r),q):g.moveTo(x(r),q)}g.stroke()}
  g.strokeStyle='#ff6b6b';g.setLineDash([6,4]);g.beginPath();g.moveTo(L,y(db(THR)));g.lineTo(w-8,y(db(THR)));g.stroke();g.setLineDash([]);g.fillStyle='#ff9c9c';g.fillText('Detection threshold, '+db(THR).toFixed(1)+' dB',L+6,y(db(THR))-6);
  if(pulse){g.strokeStyle='#eef6f4';g.beginPath();g.moveTo(x(upto),20);g.lineTo(x(upto),B);g.stroke()}
@@ -207,7 +212,18 @@ function scopeA(){const[g,w,h]=cv('asc'),L=30,B=h-20,y=(d:number)=>B-(clamp(d,-8
 /* signal and noise at the receiver input, per pulse, then what adding the pulses gives */
 function levels(g:CanvasRenderingContext2D,w:number,L:number){const n=trk?64:16,q=jsnr(jb(),n),N=db(noiseW())+30,f=(v:number)=>v.toFixed(0).replace('-','\u2212'),has=q>1e-3,S=has?f(db(q*noiseW()/n)+30):'',R=has?f(db(q))+' dB':'';
  const long=has?`Beam on jet: signal ${S} dBm  \u00b7  noise ${f(N)} dBm  \u00b7  S/N ${R} after ${n} pulses (+${db(n).toFixed(0)} dB)`:`No echo from the jet  \u00b7  noise ${f(N)} dBm`,short=has?`Signal ${S} \u00b7 noise ${f(N)} dBm \u00b7 S/N ${R}`:`No echo \u00b7 noise ${f(N)} dBm`;
- g.fillStyle='#eef6f4';g.fillText(g.measureText(long).width<=w-L-8?long:short,L,13,w-L-4)}
+ g.fillStyle='#eef6f4';const mid=short+(has?`, ${n} pulses`:''),fit=(t:string)=>g.measureText(t).width<=w-L-4;g.fillText(fit(long)?long:fit(mid)?mid:short,L,13,w-L-4)}
+/* live FFT of the receiver samples at the jet's range, with the beam on the jet (or where you steer it) */
+let spec=null as Float64Array|null,fmode='dop';
+function scopeF(){const[g,w,h]=cv('spc');if(!w)return;const man=val('mode')==='man',n=trk?64:16,q=jsnr(man?manB():jb(),n),dop=fmode==='dop',sig=q*noiseW()/n,fd=dopplerHz(vr()),dbm=(x:number)=>db(x)+30,f=(v:number)=>v.toFixed(0).replace('-','\u2212');
+ if(S.play||!spec)spec=dop?dopplerSpectrum(sig,fd,n):pulseSpectrum(sig,fd,n);
+ const span=dop?1/RADAR.priS:PULSE_FS,at=dop?foldHz(fd):fd,N=dbm(noiseW()/(dop?n:1)),has=q>1e-3,sn=dbm(sig)-N,L=40,tall=h>=120,B=h-20,y=(d:number)=>B-(clamp(d,-155,-65)+155)/90*(B-22),x=(hz:number)=>L+(hz/span+.5)*(w-L-8);
+ g.lineWidth=1;g.strokeStyle='#24505a';for(const d of tall?[-140,-120,-100,-80]:[-140,-100]){g.beginPath();g.moveTo(L,y(d));g.lineTo(w-8,y(d));g.stroke();g.fillStyle='#a9c6c6';g.fillText(f(d),4,y(d)+4)}
+ for(const k of[-.5,-.25,0,.25,.5]){if(w<330&&Math.abs(k)===.25)continue;const v=k*span/(dop?1:1e3),t=k===0?(dop?'0 Hz':'10 GHz'):(k>0?'+':'\u2212')+Math.abs(v)+(k===.5&&(w>=370||w<330&&w>=260)?(dop?' Hz':' kHz'):''),m=g.measureText(t).width;g.fillText(t,clamp(x(k*span)-m/2,L,w-4-m),h-5)}
+ g.strokeStyle='#ffd968';g.lineWidth=1.5;g.beginPath();spec.forEach((p,i)=>{const X=L+i/spec!.length*(w-L-8),Y=y(dbm(p));i?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke();
+ g.strokeStyle='#9fe0b4';g.setLineDash([6,4]);g.beginPath();g.moveTo(L,y(N));g.lineTo(w-8,y(N));g.stroke();g.setLineDash([]);
+ if(has&&sn>3){const X=x(at),Y=y(dbm(sig));g.fillStyle='#eef6f4';g.beginPath();g.moveTo(X,Y-3);g.lineTo(X-5,Y-11);g.lineTo(X+5,Y-11);g.fill();if(tall){const t=dop?(fd/1e3).toFixed(1)+' kHz shift, folded':'Echo, +'+(fd/1e3).toFixed(1)+' kHz',m=g.measureText(t).width,r=X+10+m>w-6;g.fillText(t,r?X-10-m:X+10,Math.max(30,Y-3))}}
+ const t=has?`Signal ${f(dbm(sig))} \u00b7 noise ${f(N)} dBm \u00b7 S/N ${f(sn)} dB`:`No echo \u00b7 noise ${f(N)} dBm`;g.fillStyle='#eef6f4';g.fillText(t,L,13,w-L-4)}
 function scopeP(){const[g,w,h]=cv('ppi'),k=Math.min(h-10,(w-10)/1.75),cx=w/2,cy=h-5,P=(p:any)=>[cx+p.x/RMAX*k,cy+p.z/RMAX*k],a0=-PI/2-60*D,a1=-PI/2+60*D;g.fillStyle='#0e3a42';g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,k,a0,a1);g.fill();
  const az=Math.atan2(fromUV(beam).x,-fromUV(beam).z),bw=Math.max(.02,A.beamU/2);g.fillStyle='#b77dffaa';g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,k,-PI/2+az-bw,-PI/2+az+bw);g.fill();
  g.strokeStyle='#3c747c';for(const r of[.25,.5,.75,1]){g.beginPath();g.arc(cx,cy,k*r,a0,a1);g.stroke()}
@@ -219,8 +235,8 @@ const noTags=()=>{for(const k in tags)tags[k].hidden=true};
 /* ---------- text ---------- */
 const pw=(x:number)=>x>=1e3?(x/1e3).toFixed(1)+' kW':x.toFixed(0)+' W';
 function text(){const s=jsnr(jb(),16),g=A.gain*(toUV(jetAt(J.d))[2]),pr=echoW(A,g,val('rcs'),J.d*1e3);
- const p0=jetAt(J.d),p1=jetAt(J.d-.1),vr=val('spd')*(p0.length()-p1.length())/.1*1;
- const n=[['Peak transmit power',pw(A.txW)],['Antenna gain',db(A.gain).toFixed(1)+' dBi'],['Beamwidth',(A.beamU/D).toFixed(1)+'°'],['Half-chance detection range',(R50/1e3).toFixed(0)+' km'],['Echo power back',seen()?(db(pr)+30).toFixed(0)+' dBm':'none'],['Receiver noise',(db(noiseW())+30).toFixed(0)+' dBm'],['Signal over noise',s>1e-3?db(s).toFixed(1)+' dB':'none'],['Chance per look',(seen()?100*detectChance(s):0).toFixed(s>1e-3&&detectChance(s)<.01?2:0)+' %'],['Doppler shift',(dopplerHz(vr)/1000).toFixed(1)+' kHz'],['Full search takes',frameS.toFixed(1)+' s']];
+ const p0=jetAt(J.d);
+ const n=[['Peak transmit power',pw(A.txW)],['Antenna gain',db(A.gain).toFixed(1)+' dBi'],['Beamwidth',(A.beamU/D).toFixed(1)+'°'],['Half-chance detection range',(R50/1e3).toFixed(0)+' km'],['Echo power back',seen()?(db(pr)+30).toFixed(0)+' dBm':'none'],['Receiver noise',(db(noiseW())+30).toFixed(0)+' dBm'],['Signal over noise',s>1e-3?db(s).toFixed(1)+' dB':'none'],['Chance per look',(seen()?100*detectChance(s):0).toFixed(s>1e-3&&detectChance(s)<.01?2:0)+' %'],['Doppler shift',(dopplerHz(vr())/1000).toFixed(1)+' kHz'],['Full search takes',frameS.toFixed(1)+' s']];
  $('nums').innerHTML=n.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
  $('oR').textContent=J.d.toFixed(0)+' km';$('dist').value=J.d;$('oH').textContent=val('alt').toFixed(1)+' km';$('oV').textContent=val('spd')+' m/s';$('oP').textContent=val('pw')+' W';$('oA').textContent=val('az')+'°';$('oE').textContent=val('el')+'°';
  let a,b,c;
@@ -272,15 +288,18 @@ function setCam(c:any){S.cam=c;const r=rig[S.view],h=HOME[S.view];r.t.copy(h.t);
 root.querySelectorAll<HTMLElement>('#cams button').forEach(b=>b.onclick=()=>setCam(b.dataset.c));
 $('play').onclick=()=>{S.play=!S.play;text()};$('again').onclick=()=>{S.run++;reset();refresh();text()};
 $('pulse').onclick=()=>{if(S.view!=='air')setView('air');S.play=true;endPulse();fire();text()};
-$('dist').oninput=(e:any)=>{endPulse();J.d=+e.target.value;trk=null;hits=[];pl=[];text();cutUI()};
+$('dist').oninput=(e:any)=>{spec=null;endPulse();J.d=+e.target.value;trk=null;hits=[];pl=[];text();cutUI()};
 $('cut').oninput=(e:any)=>{const v=+e.target.value;if(S.view==='air')S.cutAir=v;else{S.cutArr[val('cdir') as Cut]=v;fields(false)}cutUI()};
-for(const i of IDS)$(i).addEventListener('input',()=>{if(i==='n'||i==='tap'||i==='pw'||i==='rcs'||i==='alt'||i==='mode'){refresh();if(i==='n'||i==='tap'){buildArr();if(S.view==='arr')steerNear(nb,true)}}
+for(const i of IDS)$(i).addEventListener('input',()=>{spec=null;if(i==='n'||i==='tap'||i==='pw'||i==='rcs'||i==='alt'||i==='mode'){refresh();if(i==='n'||i==='tap'){buildArr();if(S.view==='arr')steerNear(nb,true)}}
  if(i==='mode'){trk=null;hits=[];if(val('mode')==='man'){const p=dirAE(0,0);const q=jetAt(J.d);$('az').value=Math.round(Math.atan2(q.x,-q.z)/D)-8;$('el').value=5}}
  if(S.view==='arr'&&(i==='az'||i==='el'||i==='mode'))pend=.3;if(i==='cdir'&&S.view==='arr')fields(false);cutUI();text()});
+function graph(g:string,f?:string){$('scopes').dataset.g=g;if(f&&f!==fmode){fmode=f;spec=null}press('#fsel button',b=>b.dataset.f===fmode);press('#gsel button',b=>b.dataset.g===g&&(g==='range'||b.dataset.f===fmode));scopeA();scopeF()}
+root.querySelectorAll<HTMLElement>('#gsel button').forEach(b=>b.onclick=()=>graph(b.dataset.g!,b.dataset.f));
+root.querySelectorAll<HTMLElement>('#fsel button').forEach(b=>b.onclick=()=>graph($('scopes').dataset.g,b.dataset.f));
 /* ---------- start ---------- */
-reset();refresh();buildArr();text();
+reset();refresh();buildArr();text();graph('range');
 let raf=0,last=performance.now(),tt=0;
-const loop=(n:number)=>{const dt=clamp((n-last)/1000,0,.05);last=n;frame(dt);if((tt-=dt)<=0){tt=.12;text();scopeA();scopeP();if(S.view==='air'&&S.cutAir==null)cutUI()}raf=requestAnimationFrame(loop)};
+const loop=(n:number)=>{const dt=clamp((n-last)/1000,0,.05);last=n;frame(dt);if((tt-=dt)<=0){tt=.12;text();scopeA();scopeF();scopeP();if(S.view==='air'&&S.cutAir==null)cutUI()}raf=requestAnimationFrame(loop)};
 raf=requestAnimationFrame(loop);
 return()=>{cancelAnimationFrame(raf);for(const x of[...rtP,...rtS])x.dispose();for(const s of[air,nf,fs])s.traverse((o:any)=>{o.geometry?.dispose();for(const m of[o.material].flat())m?.dispose?.()});posT.dispose();R.dispose();R.forceContextLoss()};
 }
