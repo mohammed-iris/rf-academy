@@ -387,7 +387,7 @@ a.at-ref:hover{border-color:var(--ink)}.at-ref b{font-weight:600;overflow-wrap:a
 /* Radio Lab: index, standalone pages, notes, and the drop-down in the top bar */
 .lab-index h2{font:500 22px var(--serif);margin:34px 0 12px}
 .lab-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
-.lab-cards .rc-door{gap:8px;padding:18px}.lab-cards .rc-door .t{color:var(--mut);font-size:15px}.lab-cards .rc-door .k{margin-top:auto;padding-top:4px;color:var(--trace);font-size:13px}
+.lab-cards .rc-door{gap:8px;padding:0 18px 16px;overflow:hidden}.lab-cards img{display:block;width:calc(100% + 36px);max-width:none;height:auto;margin:0 -18px 8px;border-bottom:1px solid var(--line)}.lab-cards .rc-door .t{color:var(--mut);font-size:15px}.lab-cards .rc-door .k{margin-top:auto;padding-top:4px;color:var(--trace);font-size:13px}
 .lab-frame{display:block;width:100%;height:100%;border:0;background:var(--bg)}
 .lab-notes{max-width:800px}.lab-notes h2{font:500 24px var(--serif);margin:36px 0 10px}.lab-notes figure{margin:24px 0}.lab-notes figure svg{width:100%;height:auto;font-family:inherit}
 .lab-notes figcaption{color:var(--mut);font-size:14px}.lab-notes pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;overflow:auto}
