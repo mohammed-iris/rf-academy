@@ -95,13 +95,14 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 @media (max-width:900px){
   html,body{height:auto}
   .app{height:auto}
-  .main{display:flex;flex-direction:column}
+  .main{display:flex;flex-direction:column;flex:none}
+  .left,.side{flex:none}
   .stage{flex:none;height:min(104vw,66vh);min-height:300px}
   .slices{height:auto;grid-template-columns:1fr}
   .scard{grid-template-columns:1fr}
   .scard canvas{width:100%;height:auto}
   .side{overflow:visible}
-  .hud.tl{max-width:72%}
+  .hud.tl{top:62px;max-width:calc(100% - 20px)}
 }
 @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
 </style>
