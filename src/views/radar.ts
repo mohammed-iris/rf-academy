@@ -10,7 +10,7 @@ const HTML = `<div class="rd-wrap"><div id="left">
 <div id="view"><div class="bar" id="tabs"><button id="tAir" aria-pressed="true">Airspace</button><button id="tArr" aria-pressed="false">Array face</button></div>
 <div class="bar" id="cams"><button data-c="p" aria-pressed="true">Perspective</button><button data-c="s" aria-pressed="false">Side</button><button data-c="t" aria-pressed="false">Top</button></div>
 <div id="say" aria-live="polite"><b id="st">Starting</b><span id="st2"></span><small id="clk"></small></div></div>
-<div id="scopes"><figure><figcaption>Receiver, dB over noise</figcaption><canvas id="asc" aria-label="Receiver trace"></canvas></figure><figure><figcaption>Operator display</figcaption><canvas id="ppi" aria-label="Sector display"></canvas></figure></div>
+<div id="scopes"><figure><figcaption>Receiver, dB over noise, against range and echo time</figcaption><canvas id="asc" aria-label="Receiver trace"></canvas></figure><figure><figcaption>Operator display</figcaption><canvas id="ppi" aria-label="Sector display"></canvas></figure></div>
 </div>
 <div id="panel">
 <h1>AESA radar</h1>
@@ -196,9 +196,10 @@ function fire(){pulse={q:0,t:0,R:J.d,b:val('mode')==='man'?manB():jb()};beam=pul
 function mkTrace(b:UV,n:number){const c=800,a=new Float32Array(c);for(let i=0;i<c;i++)a[i]=-Math.log(1-Math.random());const s=jsnr(b,n),k=Math.round(J.d/RMAX*c);if(k<c)for(let i=-2;i<3;i++)if(a[k+i]!==undefined)a[k+i]+=s*[1,.2,.03][Math.abs(i)];trace={a,s,n}}
 /* ---------- 2D scopes ---------- */
 function cv(id:string):[CanvasRenderingContext2D,number,number]{const c=$(id),r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}const g=c.getContext('2d')!;g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);g.font='13px IBM Plex Sans,system-ui,sans-serif';return[g,w,h]}
-function scopeA(){const[g,w,h]=cv('asc'),L=30,B=h-20,y=(d:number)=>B-(clamp(d,-8,50)+8)/58*(B-22),x=(r:number)=>L+r/RMAX*(w-L-8);g.fillStyle='#a9c6c6';g.strokeStyle='#24505a';g.lineWidth=1;
+function scopeA(){const[g,w,h]=cv('asc'),L=30,tall=h>=120,B=h-(tall?34:20),y=(d:number)=>B-(clamp(d,-8,50)+8)/58*(B-22),x=(r:number)=>L+r/RMAX*(w-L-8);g.fillStyle='#a9c6c6';g.strokeStyle='#24505a';g.lineWidth=1;
  for(const d of[0,20,40]){g.beginPath();g.moveTo(L,y(d));g.lineTo(w-8,y(d));g.stroke();g.fillText(String(d),4,y(d)+4)}
- for(let r=0;r<=RMAX;r+=30)g.fillText(r+(r===RMAX||w<330?'':' km'),Math.min(x(r),w-26),h-5);
+ /* range, and the echo's round-trip time: a second row where there is height, the same row where there is only width, km alone on a phone */
+ for(let r=0;r<=RMAX;r+=30){const km=r+(r===RMAX||w<330?'':' km'),us=Math.round(r*2e9/LIGHT)+(r===RMAX?'':' \u00b5s'),one=!tall&&w>=480&&r<RMAX?km+' \u00b7 '+us:km,q=Math.min(x(r),w-4-g.measureText(one).width);g.fillText(one,q,tall?h-19:h-5);if(tall){g.fillStyle='#7fa3a6';g.fillText(us,q,h-4);g.fillStyle='#a9c6c6'}}
  const upto=pulse?Math.min(RMAX,LIGHT*pulse.t/2000):RMAX;if(trace){g.strokeStyle='#ffd968';g.lineWidth=1.5;g.beginPath();const n=800;for(let i=0;i<n;i++){const r=(i+.5)/n*RMAX;if(r>upto)break;const q=y(db(trace.a[i]+1e-3));i?g.lineTo(x(r),q):g.moveTo(x(r),q)}g.stroke()}
  g.strokeStyle='#ff6b6b';g.setLineDash([6,4]);g.beginPath();g.moveTo(L,y(db(THR)));g.lineTo(w-8,y(db(THR)));g.stroke();g.setLineDash([]);g.fillStyle='#ff9c9c';g.fillText('Detection threshold, '+db(THR).toFixed(1)+' dB',L+6,y(db(THR))-6);
  if(pulse){g.strokeStyle='#eef6f4';g.beginPath();g.moveTo(x(upto),20);g.lineTo(x(upto),B);g.stroke()}
