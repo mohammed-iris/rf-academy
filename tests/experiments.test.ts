@@ -13,6 +13,10 @@ describe("Radio Lab catalogue", () => {
   it("points every entry at a route or an existing file", () => {
     for (const x of EXPERIMENTS) expect(x.page || (x.file && at(x.file)), x.id).toBeTruthy();
   });
+  it("has a thumbnail for every entry", () => {
+    const thumbs = Object.keys(import.meta.glob("../experiments/thumbs/*.webp"));
+    expect(thumbs.map((p) => p.split("/").pop()!.replace(".webp", "")).sort()).toEqual(EXPERIMENTS.map((x) => x.id).sort());
+  });
   it("lists every page in experiments/", () => {
     for (const f of Object.keys(raw).filter((p) => p.startsWith("../experiments/")).map((p) => p.split("/").pop()!)) expect(byFile(f), f).toBeDefined();
   });

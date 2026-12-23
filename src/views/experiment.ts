@@ -8,6 +8,9 @@ import three from "../../experiments/vendor/three.r128.min.txt?raw";
 const raw = { ...import.meta.glob<string>(["../../docs/mockups/*.html", "../../experiments/*.{html,md}"], { query: "?raw", import: "default", eager: true }) };
 const FILES = new Map(Object.entries(raw).map(([path, text]) => [path.split("/").pop()!, text]));
 
+const thumbs = import.meta.glob<string>("../../experiments/thumbs/*.webp", { query: "?inline", import: "default", eager: true });
+const thumb = (id: string) => thumbs[`../../experiments/thumbs/${id}.webp`];
+
 /** Outside links open a new tab; links to another standalone page are handed to the app. */
 const LINKS = `<script>addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");
 if(/^https?:/.test(h)){a.target="_blank";a.rel="noopener"}else if(/\\.html/.test(h)){e.preventDefault();parent.postMessage({labPage:h.replace(/[?#].*/,"").split("/").pop()},"*")}},true)</script>`;
@@ -22,7 +25,7 @@ export function offline(html: string): string {
 export function labIndex(main: HTMLElement): () => void {
   const page = el("div", "page lab-index");
   page.innerHTML = `<h1>Radio Lab</h1><p class="lede">Simulations, interactive pages and notes on radio and radar. New here? <a href="#lab/tour">Take the 2-minute tour</a> of the transmit chain.</p>
-    ${LAB.map((g) => `<section><h2>${esc(g.title)}</h2><div class="lab-cards">${g.items.map((x) => `<a class="rc-door" href="${hrefOf(x)}"><b>${esc(x.title)}</b><span class="t">${esc(x.text)}</span><span class="k">${x.kind}</span></a>`).join("")}</div></section>`).join("")}`;
+    ${LAB.map((g) => `<section><h2>${esc(g.title)}</h2><div class="lab-cards">${g.items.map((x) => `<a class="rc-door" href="${hrefOf(x)}"><img src="${thumb(x.id)}" alt="" width="480" height="270"><b>${esc(x.title)}</b><span class="t">${esc(x.text)}</span><span class="k">${x.kind}</span></a>`).join("")}</div></section>`).join("")}`;
   main.replaceChildren(page);
   return () => {};
 }

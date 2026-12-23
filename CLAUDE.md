@@ -42,7 +42,8 @@ CI runs typecheck, tests and build on every push and PR. `.github/workflows/page
   (its 3D view is the core scene) + `src/bench-draw.ts` (side graphs). Add a section: one entry in `TABS` and `SIDE` in `main.ts`.
 - `src/experiments.ts`: the Lab catalogue. It feeds the Lab index, the Lab drop-down in the top bar and the Lab sidebar. Standalone pages
   live in `experiments/` (copies of Iris's Claude artifacts) or `docs/mockups/`; `src/views/experiment.ts` shows them in a frame with web fonts
-  removed and the bundled three.js r128. To add one: put the file there and add one line to the catalogue.
+  removed and the bundled three.js r128. To add one: put the file there, add one line to the catalogue and
+  a 480 x 270 screenshot of the page as `experiments/thumbs/<id>.webp`.
 - `src/views/`: spectrum home, entry page, the first-version lessons. `src/animations/`: one module per animation,
   named by an entry's `animation:` front matter.
 - `src/lessons.ts`, `src/draw.ts`: first-version lessons, shown under the shell until they become entries.
