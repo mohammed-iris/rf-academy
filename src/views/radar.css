@@ -5,7 +5,7 @@ h1,h2{font-family:"Newsreader",Charter,Georgia,serif;font-weight:400;line-height
 button,select{font:inherit;font-weight:500;color:var(--ink);background:#15262f;border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 12px;font-size:14px;white-space:nowrap;cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--deep);border-color:var(--ink)}
 button.go{background:var(--tx);color:#06201b;border-color:var(--tx);font-weight:600}
-:focus-visible{outline:3px solid var(--echo);outline-offset:2px}
+:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
 input[type=range]{width:100%;accent-color:var(--tx);height:28px;margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -14,24 +14,24 @@ input[type=range]{width:100%;accent-color:var(--tx);height:28px;margin:0}
 #left{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
 #view{container-type:size;position:relative;overflow:hidden;background:#123;touch-action:none}
 #view canvas{display:block;width:100%;height:100%;cursor:grab}
-.bar{position:absolute;display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:#081116d9;z-index:3}
-.bar button{min-height:30px;padding:0 11px;border:0;border-radius:7px;background:none}.bar button[aria-pressed=true]{background:var(--ink)}
+.bar{position:absolute;display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:8px;background:#081116d9;z-index:3}
+.bar button{min-height:36px;padding:0 11px;border:0;border-radius:6px;background:none}.bar button[aria-pressed=true]{background:var(--ink)}
 #tabs{left:12px;top:12px}#cams{right:12px;top:12px}
-#say{position:absolute;left:12px;bottom:12px;max-width:min(430px,calc(100% - 24px));background:#081116e0;border-radius:10px;padding:9px 13px;font-size:14px;line-height:1.4;z-index:3}
+#say{position:absolute;left:12px;bottom:12px;max-width:min(430px,calc(100% - 24px));background:#081116e0;border-radius:12px;padding:9px 13px;font-size:14px;line-height:1.4;z-index:3}
 #say b{font:600 17px/1.3 "IBM Plex Sans",system-ui,sans-serif;display:block}
 #say small{font-size:13px;color:var(--dim);display:block}
 .tag{position:absolute;left:0;top:0;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;text-shadow:0 1px 4px #04181c,0 0 2px #04181c;z-index:2}
 #scopes{display:grid;overflow:hidden;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,.8fr);background:var(--deep)}
 figure{margin:0;padding:8px 12px;display:flex;flex-direction:column}
 figure+figure{border-left:1px solid var(--line)}
-figcaption{display:flex;align-items:center;min-height:30px;margin-bottom:4px;font-size:14px;color:var(--dim)}figure canvas{flex:none;width:100%;height:clamp(140px,27cqh,240px)}
+figcaption{display:flex;align-items:center;min-height:36px;margin-bottom:4px;font-size:14px;color:var(--dim)}figure canvas{flex:none;width:100%;height:clamp(140px,27cqh,240px)}
 #gsel{display:none}
-.g-fft figcaption{gap:8px}#fsel{margin-left:auto;display:flex;gap:4px}#fcap{white-space:nowrap}#fsel button{min-height:28px;padding:0 9px;font-size:13px}
+.g-fft figcaption{gap:8px}#fsel{margin-left:auto;display:flex;gap:4px}#fcap{white-space:nowrap}#fsel button{min-height:36px;padding:0 10px;font-size:13px}
 /* wide: the two graphs share the space under the view, and the operator display sits under the controls */
 @container (min-width:1000px){.rd-wrap{grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1fr) 320px}#left,#scopes{display:contents}#view{grid-area:1/1/2/3}#panel{grid-area:1/3/2/4;border-left:1px solid var(--line)}
 figure{background:var(--deep);border-top:1px solid var(--line)}.g-range{grid-area:2/1}.g-fft{grid-area:2/2}#scopes figure:last-child{grid-area:2/3}}
 /* no room for three graphs: one slot, and buttons to choose what it shows */
-@container (max-width:999px){#scopes{grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}#gsel{display:flex;gap:6px;grid-column:1/-1;padding:6px 10px 2px}#gsel button{min-height:32px;padding:0 11px}#fsel{display:none}#scopes .g-fft{border-left:0}#scopes[data-g=range] .g-fft,#scopes[data-g=fft] .g-range{display:none}}
+@container (max-width:999px){#scopes{grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}#gsel{display:flex;gap:6px;grid-column:1/-1;padding:6px 10px 2px}#gsel button{min-height:36px;padding:0 11px}#fsel{display:none}#scopes .g-fft{border-left:0}#scopes[data-g=range] .g-fft,#scopes[data-g=fft] .g-range{display:none}}
 @container (max-width:860px){.rd-wrap{grid-template:minmax(0,1fr) auto/minmax(0,1fr)}figure{padding:4px 10px}figcaption{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}figure canvas{height:92px}
 #say{padding:7px 11px;left:8px;bottom:8px;max-width:calc(100% - 16px)}#say b{font-size:19px}#st2{font-size:14px;line-height:1.3;display:block}#say small{font-size:13px;line-height:1.3}}
 @container (max-width:560px){#tabs{left:8px;top:8px}#cams{top:54px;left:8px;right:auto}#say small{display:none}figcaption,.g-fft figcaption{display:none}figure canvas{height:80px}#st2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}

@@ -89,7 +89,8 @@ function moved(h: string): string | undefined {
 
 let cleanup = () => {}, shown = "";
 function route() {
-  let h = decodeURIComponent(location.hash.slice(1));
+  let h = location.hash.slice(1);
+  try { h = decodeURIComponent(h); } catch { /* a damaged address, e.g. "#%": use it as it is */ }
   const to = moved(h);
   if (to === "home") { location.replace(`${ROOT}/radio/`); return; }
   if (to) { h = to; history.replaceState(null, "", `#${h}`); }
@@ -129,6 +130,8 @@ function route() {
   const label = SECTIONS.find(([id]) => id === section)![1];
   document.title = `${title} · Resonant Curiosity`;
   path.innerHTML = [[`${ROOT}/`, "Home"], [`${ROOT}/${section}/`, label], ...trail].map(([to, t]) => `${link(to, t)}<span>/</span>`).join("") + `<b>${esc(title)}</b>`;
+  // pages without a heading of their own (frames, the atlas, the bench) are named by the path
+  if (!main.querySelector("h1")) { const b = path.querySelector("b")!; b.setAttribute("role", "heading"); b.setAttribute("aria-level", "1"); }
   if (side.dataset.s !== section) { side.dataset.s = section; side.innerHTML = here.innerHTML = SIDE[section]; }
   for (const a of app.querySelectorAll<HTMLAnchorElement>(".side a,.here a")) current(a, a.getAttribute("href") === at || a.dataset.at === at);
   for (const a of nav.querySelectorAll<HTMLAnchorElement>("[data-s]")) current(a, a.dataset.s === section);

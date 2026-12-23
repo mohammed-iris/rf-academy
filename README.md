@@ -12,7 +12,7 @@ npm ci && npm run dev          # development
 npm test && npm run build      # dist/rf-academy.html opens without a server
 ```
 
-Live site: https://mohammed-iris.github.io/rf-academy/ (opened from the Radio and Radar sections of https://mohammed-iris.github.io/).
+Live site: https://mohammediris.com/rf-academy/ (opened from the Radio and Radar sections of https://mohammediris.com/).
 
 
 Values are simplified for teaching. Power limits and band plans vary by country.
