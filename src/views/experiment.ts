@@ -24,7 +24,7 @@ export function offline(html: string): string {
 
 export function labIndex(main: HTMLElement): () => void {
   const page = el("div", "page lab-index");
-  page.innerHTML = `<h1>Radio Lab</h1><p class="lede">Simulations, interactive pages and notes on radio and radar. New here? <a href="#lab/tour">Take the 2-minute tour</a> of the transmit chain.</p>
+  page.innerHTML = `<h1>Radio Lab</h1><p class="lede">Simulations, interactive pages and notes on radio and radar.</p>
     ${LAB.map((g) => `<section><h2>${esc(g.title)}</h2><div class="lab-cards">${g.items.map((x) => `<a class="rc-door" href="${hrefOf(x)}"><img src="${thumb(x.id)}" alt="" width="480" height="270"><b>${esc(x.title)}</b><span class="t">${esc(x.text)}</span><span class="k">${x.kind}</span></a>`).join("")}</div></section>`).join("")}`;
   main.replaceChildren(page);
   return () => {};

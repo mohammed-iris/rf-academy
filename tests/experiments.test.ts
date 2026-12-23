@@ -8,7 +8,7 @@ const files = EXPERIMENTS.filter((x) => x.file);
 describe("Radio Lab catalogue", () => {
   it("has unique ids that do not collide with the Lab's own routes", () => {
     expect(new Set(EXPERIMENTS.map((x) => x.id)).size).toBe(EXPERIMENTS.length);
-    for (const r of ["radar", "chain", "tour", "signal", "feed", "antenna", "path", "link-budget"]) expect(fileExperiment(r)).toBeUndefined();
+    for (const r of ["radar", "chain", "signal", "feed", "antenna", "path", "link-budget"]) expect(fileExperiment(r)).toBeUndefined();
   });
   it("points every entry at a route or an existing file", () => {
     for (const x of EXPERIMENTS) expect(x.page || (x.file && at(x.file)), x.id).toBeTruthy();

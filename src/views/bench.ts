@@ -5,7 +5,6 @@ import { colour } from "../animations/common";
 import { world, steadyDriver, legendStrip, type Lens } from "../core/world";
 import { drawConstellation, drawLine, drawPath, drawPolar, drawSpectrum, drawWave } from "../bench-draw";
 import { el, esc, fmtHz, loop, still } from "./format";
-import { BENCH_TOUR, markSeen, runTour, seen } from "../tour";
 import { Pane, type FolderApi } from "tweakpane";
 import * as Essentials from "@tweakpane/plugin-essentials";
 import type { RadioGridApi } from "@tweakpane/plugin-essentials";
@@ -83,9 +82,8 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
         ${([["e", "Electric field E"], ["eShell", "E shells (3D)"], ["h", "Magnetic field H"], ["s", "Power flow S"], ["glow", "Average power"], ["pattern", "Pattern surface"], ["patternMesh", "Pattern mesh"], ["charge", "Charge and electrons"]] as const).map(([k, t]) => `<label><input type="checkbox" data-layer="${k}"> ${t}</label>`).join("")}
         <div class="bx-chips"><button class="chip" data-a="patonly" title="Only the radiation pattern, as in a textbook">Pattern only</button><button class="chip" data-a="allfields">Everything</button></div>
       </details>
-      <div class="bx-float bx-tools"><button class="btn sm" data-a="zout" aria-label="Zoom out">−</button><span data-o="zoom">1.0×</span><button class="btn sm" data-a="zin" aria-label="Zoom in">+</button><button class="btn sm" data-a="tour">Tour</button><button class="btn sm" data-a="follow" aria-pressed="true" title="Move the camera to the stage you are editing">Follow stage</button><button class="btn sm" data-a="saveA" title="Remember this setup as A">Save A</button><button class="btn sm" data-a="compare" aria-pressed="false" title="Compare A with the current setup">A vs now</button></div>
+      <div class="bx-float bx-tools"><button class="btn sm" data-a="zout" aria-label="Zoom out">−</button><span data-o="zoom">1.0×</span><button class="btn sm" data-a="zin" aria-label="Zoom in">+</button><button class="btn sm" data-a="follow" aria-pressed="true" title="Move the camera to the stage you are editing">Follow stage</button><button class="btn sm" data-a="saveA" title="Remember this setup as A">Save A</button><button class="btn sm" data-a="compare" aria-pressed="false" title="Compare A with the current setup">A vs now</button></div>
       <div class="bx-float bx-compare" data-o="compare" hidden></div>
-      <div class="bx-float bx-hello" hidden><b>New here?</b> A 2-minute tour shows what to click first.<div><button class="rc-btn hot" data-a="tour">Take the tour</button><button class="btn sm" data-a="hello-no">No thanks</button></div></div>
       <div class="bx-clock" title="One clock drives the signal graphs, the feed-line ripple and the 3D view. Everything is slowed down so you can see it."><button class="btn sm" data-a="play">Pause</button>
         <input type="range" min="0" max="360" step="1" data-in="clock" aria-label="Phase of the wave">
         <button class="btn sm" data-a="speed">1×</button><span data-o="clock"></span></div>
@@ -167,7 +165,6 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
       cells: (x: number, y: number) => { const c = cells[y * cols + x]; return { title: c ? c[1] : "", value: c ? c[0] : "" }; } }) as RadioGridApi<string>;
     api.on("change", (ev) => { if (syncing || ev.value === get() || !ev.value) return; set(ev.value); update(); });
     grids.push({ api, get });
-    // the tour finds cells by data attribute, as it did with the old chips
     if (attr) api.element.querySelectorAll("label").forEach((l, i) => { if (cells[i]) l.setAttribute(`data-${attr}`, cells[i][0]); });
     return api;
   }
@@ -231,7 +228,7 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
       if (rd) reads(rd.addFolder({ title: "Readouts" }), [["fspl", "Free-space loss", "32.44 + 20 log₁₀(d km) + 20 log₁₀(f MHz)"], ["rx", "Received", "EIRP − path loss − walls + Rx gain"], ["margin", "Link margin", "Received − sensitivity"]]);
     }
   }
-  /** Bring the panel up to date after a preset, the tour or another stage changed the numbers. */
+  /** Bring the panel up to date after a preset or another stage changed the numbers. */
   function syncPanes() {
     syncing = true;
     for (const g of grids) { const v = g.get(); if (g.api.value.rawValue !== v) g.api.value.rawValue = v; }
@@ -279,8 +276,6 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
     else if (d.a === "zout") { follow = false; view.zoomBy(0.8); }
     else if (d.a === "play") { playing = !playing; b.textContent = playing ? "Pause" : "Play"; }
     else if (d.a === "speed") { speed = speed === 1 ? 0.25 : speed === 0.25 ? 2 : 1; b.textContent = `${speed}×`; }
-    else if (d.a === "tour") { q(".bx-hello").hidden = true; markSeen("bench"); startTour(); return; }
-    else if (d.a === "hello-no") { q(".bx-hello").hidden = true; markSeen("bench"); return; }
     else if (d.a === "follow") { follow = !follow; b.setAttribute("aria-pressed", String(follow)); }
     else if (d.a === "saveA") { snapA = snapshot(calc()); }
     else if (d.a === "compare") { compare = !compare; b.setAttribute("aria-pressed", String(compare)); }
@@ -405,14 +400,10 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
   });
   const fmtTime = (t: number) => (t >= 1e-3 ? `${(t * 1e3).toFixed(2)} ms` : t >= 1e-6 ? `${(t * 1e6).toFixed(2)} µs` : t >= 1e-9 ? `${(t * 1e9).toFixed(2)} ns` : `${(t * 1e12).toFixed(0)} ps`);
 
-  let endTour = () => {};
-  function startTour() { endTour(); follow = true; endTour = runTour(BENCH_TOUR, () => { endTour = () => {}; }); }
   buildSide();
-  if (startStage === "tour") { s.stage = "signal"; setTimeout(startTour, 400); markSeen("bench"); }
-  else if (!seen("bench")) q(".bx-hello").hidden = false;
   if (!playing) q('[data-a="play"]').textContent = "Play";
   update();
   const onResize = () => { view.resize(); update(); };
   addEventListener("resize", onResize);
-  return () => { stop(); panes.forEach((p) => p.dispose()); view.destroy(); endTour(); removeEventListener("resize", onResize); };
+  return () => { stop(); panes.forEach((p) => p.dispose()); view.destroy(); removeEventListener("resize", onResize); };
 }

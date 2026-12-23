@@ -47,7 +47,7 @@ const SIDE: Record<Section, () => string> = {
     ${[...groups].map(([k, list]) => `<h3>${esc(LEVEL[k] ?? k)}</h3><div class="nav">${list.map((e) => link(`#${e.id}`, esc(e.title))).join("")}</div>`).join("")}
     <h3>Lessons</h3><div class="nav">${Object.entries(LESSONS).map(([k, l]) => link(`#${k}`, esc(l.title)) + (k === "wifi" ? link("#lab/link-budget", "Link budget and SNR", 'class="sub"') : "")).join("")}</div>`,
   roadmap: () => `<h3>Roadmap</h3><div class="nav">${link("#roadmap", "Overview")}${SHELVES.map((x) => link(`#roadmap/${x.id}`, esc(x.title))).join("")}</div>`,
-  lab: () => `<div class="tree"><div class="nav">${link("#lab", "Radio Lab", 'class="root"')}</div><div class="tree-in">${labTree()}<div class="nav">${link("#lab/tour", "2-minute tour")}</div></div></div>`,
+  lab: () => `<div class="tree"><div class="nav">${link("#lab", "Radio Lab", 'class="root"')}</div><div class="tree-in">${labTree()}</div></div>`,
 };
 
 document.documentElement.classList.add("mode-beginner"); // plain names first, technical names beside them
@@ -96,6 +96,7 @@ function route() {
   cleanup(); app.classList.remove("fit", "no-insp");
   let h = decodeURIComponent(location.hash.slice(1));
   if (h === "bench" || h.startsWith("bench/")) { h = h === "bench" ? "lab/chain" : "lab" + h.slice(5); history.replaceState(null, "", `#${h}`); } // the old name for the Lab
+  if (h === "lab/tour") { h = "lab/chain"; history.replaceState(null, "", "#lab/chain"); } // the guided tour is gone; old links open the bench
   const entry = vault.byId.get(h), atlasCrumb = `<a href="#atlas">Atlas</a>`;
   let sec: Section | "" = "atlas", sideDefault = false; // sidebar hidden by default on reading and instrument pages
   if (entry) {
@@ -127,7 +128,7 @@ function route() {
     const x = fileExperiment(h.slice(4))!;
     sec = "lab"; crumb.innerHTML = `<a href="#lab">Radio Lab</a> › <b>${esc(x.title)}</b>`;
     app.classList.add("fit", "no-insp"); insp.replaceChildren(); cleanup = experimentView(main, x);
-  } else if (h.startsWith("lab/") && ["chain", "tour", "signal", "feed", "antenna", "path"].includes(h.slice(4))) {
+  } else if (h.startsWith("lab/") && ["chain", "signal", "feed", "antenna", "path"].includes(h.slice(4))) {
     sec = "lab"; crumb.innerHTML = `<a href="#lab">Radio Lab</a> › <b>Transmit chain</b>`;
     app.classList.add("fit", "no-insp"); insp.replaceChildren(); cleanup = benchView(main, h.split("/")[1]);
   } else if (h === "lab" || h.startsWith("lab/")) {
