@@ -6,7 +6,7 @@ import { colour } from "../animations/common";
 import { vault } from "../notebook";
 import { linkify, type Entry } from "../vault";
 import { el, esc, loop, still } from "./format";
-import { markSeen, seen } from "../tour";
+import { markSeen, seen } from "../seen";
 import { dipole as dipoleCalc, lineMatch } from "../chain";
 import { drawLine, drawPolar } from "../bench-draw";
 import { Pane } from "tweakpane";
@@ -29,8 +29,8 @@ export function homeView(main: HTMLElement): () => void {
     <div class="rc-k hot">Radio communication</div>
     <h1 class="rc-q">Right now, your phone is talking to a tower you cannot see. Through walls. At the speed of light.</h1>
     <p class="rc-how">How?</p>
-    <div class="rc-cta"><a class="rc-btn hot" href="#story/1">Begin the story</a><a class="rc-btn" href="#lab/tour">Take the 2-minute tour</a><a class="rc-btn" href="#lab">Open the Radio Lab</a></div>
-    <p class="rc-hint">New to radio? Start with the story, or let the tour show you the lab.</p>
+    <div class="rc-cta"><a class="rc-btn hot" href="#story/1">Begin the story</a><a class="rc-btn" href="#lab">Open the Radio Lab</a></div>
+    <p class="rc-hint">New to radio? Start with the story.</p>
   </section>
   <section class="rc-doors">
     <a class="rc-door" href="#story"><span class="rc-k">Story</span><b>From one electron to a radio link</b><span>${ch.length} chapters, each starting from a question. Every idea is built from the one before.</span></a>
