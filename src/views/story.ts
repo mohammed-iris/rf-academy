@@ -1,12 +1,10 @@
-// Radio home, story index and story chapters. Words live in notebook/story/*.md; this file only lays them out.
+// The story: one page, nine chapters. Words live in notebook/story/*.md; this file only lays them out.
 import { marked } from "marked";
-import { electron, type Motion } from "../animations/electron";
 import { dipole3d, PALETTES, type Focus, type Palette } from "../animations/dipole3d";
 import { colour } from "../animations/common";
 import { vault } from "../notebook";
 import { linkify, type Entry } from "../vault";
-import { el, esc, loop, still } from "./format";
-import { markSeen, seen } from "../seen";
+import { current, el, esc, loop, still } from "./format";
 import { dipole as dipoleCalc, lineMatch } from "../chain";
 import { drawLine, drawPolar } from "../bench-draw";
 import { Pane } from "tweakpane";
@@ -20,112 +18,64 @@ const md = (text: string) => marked.parse(linkify(text ?? "", vault), { async: f
 export const chapters = () => vault.entries.filter((e) => e.meta.level === "story").sort((a, b) => Number(a.meta.chapter) - Number(b.meta.chapter));
 const plain = (s: string) => (s ?? "").trim().replace(/\s+/g, " ");
 
-/** Section home: the opening question and three doors. */
-export function homeView(main: HTMLElement): () => void {
-  const ch = chapters(), page = el("div", "rc-page rc-home");
-  page.innerHTML = `
-  <section class="rc-hero">
-    <svg class="rc-ripples" viewBox="0 0 400 400" aria-hidden="true">${[40, 80, 125, 175].map((r, i) => `<circle cx="200" cy="200" r="${r}" style="animation-delay:${-i * 0.8}s"/>`).join("")}</svg>
-    <div class="rc-k hot">Radio communication</div>
-    <h1 class="rc-q">Right now, your phone is talking to a tower you cannot see. Through walls. At the speed of light.</h1>
-    <p class="rc-how">How?</p>
-    <div class="rc-cta"><a class="rc-btn hot" href="#story/1">Begin the story</a><a class="rc-btn" href="#lab">Open the Radio Lab</a></div>
-    <p class="rc-hint">New to radio? Start with the story.</p>
-  </section>
-  <section class="rc-doors">
-    <a class="rc-door" href="#story"><span class="rc-k">Story</span><b>From one electron to a radio link</b><span>${ch.length} chapters, each starting from a question. Every idea is built from the one before.</span></a>
-    <a class="rc-door" href="#atlas"><span class="rc-k">Atlas</span><b>The map of radio</b><span>Spectrum, radio blocks, antennas and links, curated from the best sources.</span></a>
-    <a class="rc-door" href="#roadmap"><span class="rc-k">Roadmap</span><b>Your route into RF</b><span>Syllabus, textbooks, certifications and tutorials, free and open first.</span></a>
-    <a class="rc-door" href="#lab"><span class="rc-k">Radio Lab</span><b>Try it yourself</b><span>Every simulation, interactive page and set of notes in one list: radar, electrons, antennas and links.</span></a>
-    <a class="rc-door" href="#lab/radar"><span class="rc-k">AESA radar</span><b>Spot a jet with radar</b><span>Steer a 10 GHz array of small modules, fly a jet past it and see when it is detected.</span></a>
-  </section>`;
-  main.replaceChildren(page);
-  return () => {};
+const PARTS = [["read", "Read"], ["try", "Try it"], ["more", "Sources"]] as const;
+type PartId = (typeof PARTS)[number][0];
+const at = (e: Entry) => Number(e.meta.chapter);
+const hasTry = (e: Entry) => Boolean(e.meta.core && (e.meta.lab === "load" || e.meta.lab === "length")) || Boolean(e.meta.switchon && e.sections["Switching on"]);
+const known = (e: Entry) => e.links.map((l) => vault.resolve(l)).filter((t): t is Entry => !!t && t.id !== "library");
+const partsOf = (e: Entry) => PARTS.filter(([id]) => id === "read" || (id === "try" ? hasTry(e) : Boolean(e.sections.References) || known(e).length > 0));
+
+/** The story on one page: a strip of chapters that stays put, and the chosen chapter sliding in under it. */
+export function storyView(main: HTMLElement, n: number, want?: string): () => void {
+  const all = chapters(), e = all.find((x) => at(x) === n)!, parts = partsOf(e), part: PartId = parts.find(([id]) => id === want)?.[0] ?? "read";
+  let page = main.querySelector<HTMLElement>(":scope>.st");
+  if (!page) {
+    page = el("div", "st");
+    page.innerHTML = `<nav class="st-strip" aria-label="Chapters"><div>${all.map((x) => `<a href="#story/${at(x)}"><i>${at(x)}</i>${esc(x.title)}</a>`).join("")}<span class="st-line"></span></div></nav><article class="rc-page rc-chapter"></article>`;
+    main.replaceChildren(page);
+  }
+  const was = Number(page.dataset.n ?? n), body = page.querySelector<HTMLElement>("article")!, strip = page.querySelector<HTMLElement>(".st-strip")!;
+  page.dataset.n = String(n);
+  strip.querySelectorAll("a").forEach((a, i) => current(a, at(all[i]) === n));
+  const place = () => { const a = strip.querySelector<HTMLElement>("[aria-current]")!, line = strip.querySelector<HTMLElement>(".st-line")!; line.style.transform = `translateX(${a.offsetLeft}px) scaleX(${a.offsetWidth / 100})`;
+    strip.scrollTo({ left: a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2, behavior: still.matches ? "auto" : "smooth" }); };
+  place(); document.fonts?.ready.then(place);
+  addEventListener("resize", place);
+
+  const prev = all.find((x) => at(x) === n - 1), next = all.find((x) => at(x) === n + 1);
+  body.innerHTML = `<h1 class="rc-title">${esc(e.title)}</h1><p class="rc-ask">${esc(plain(e.sections.Question))}</p>
+    ${parts.length > 1 ? `<nav class="st-parts" aria-label="${esc(e.title)}">${parts.map(([id, label]) => `<a href="#story/${n}${id === "read" ? "" : `/${id}`}"${id === part ? ' aria-current="true"' : ""}>${label}</a>`).join("")}</nav>` : ""}
+    ${part === "try" ? tryPart(e) : part === "more" ? morePart(e) : readPart(e)}
+    <nav class="rc-next" aria-label="Previous and next chapter">${prev ? `<a href="#story/${n - 1}"><span>Previous</span><b>${esc(prev.title)}</b></a>` : "<span></span>"}${next ? `<a class="fwd" href="#story/${n + 1}"><span>Next</span><b>${esc(next.title)}</b></a>` : ""}</nav>`;
+  if (!still.matches && was !== n) body.animate([{ transform: `translateX(${n > was ? 48 : -48}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "cubic-bezier(.2,.7,.2,1)" });
+  if (main.scrollTop > page.offsetTop) main.scrollTop = 0;
+
+  const each = (q: string, mount: (f: HTMLElement) => () => void) => [...body.querySelectorAll<HTMLElement>(q)].map(mount);
+  const stops = [
+    ...each(".rc-charges", mountCharges), ...each(".rc-fig[data-core]", (f) => mountCore(f, f.dataset.core as Lens, f.dataset.lab as CoreLab | undefined)),
+    ...each(".rc-switch:not([data-core]):not(.rc-charges)", mountSwitch), ...each(".rc-fig[data-d3]", (f) => mountDipole(f, f.dataset.d3 as Focus, f.dataset.lab as Lab | undefined)),
+  ];
+  return () => { removeEventListener("resize", place); stops.forEach((x) => x()); };
 }
 
-/** All chapters, in order. */
-export function storyIndex(main: HTMLElement): () => void {
-  const page = el("div", "rc-page rc-index");
-  page.innerHTML = `<div class="rc-k hot">Story</div><h1 class="rc-title">From one electron to a radio link</h1>
-    <p class="rc-lede">A guided path from first principles. Each chapter starts with a question and adds one idea.</p>
-    <ol class="rc-chapters">${chapters().map((e) => { const ready = e.meta.status !== "planned";
-      return `<li><a href="#story/${e.meta.chapter}" class="${ready ? "" : "planned"}"><span class="rc-num">${e.meta.chapter}</span><span><b>${esc(e.title)}</b><span>${esc(plain(e.sections.Question))}</span></span><small>${ready ? "Read" : "Coming soon"}</small></a></li>`; }).join("")}</ol>`;
-  main.replaceChildren(page);
-  return () => {};
+function readPart(e: Entry) {
+  const S = e.sections, cam = String(e.meta.camera ?? "antenna");
+  const figure = e.meta.animation === "charges" ? chargeFigure(switchSteps(S["From one electron to many"])) : e.meta.core ? coreFigure(cam as Lens) : e.meta.animation === "dipole3d" ? dipoleFigure(cam) : "";
+  return `<div class="rc-grid"><div class="rc-nar">${md(S.Opening)}</div>${notes(e, "The number")}</div>${figure}
+    <div class="rc-grid"><div class="rc-nar">${md(S.After)}${e.meta.see && e.meta.seeTitle ? `<p><a class="rc-btn" href="${esc(String(e.meta.see))}">${esc(String(e.meta.seeTitle))}</a></p>` : ""}<div class="rc-take">${md(S.Takeaway)}</div></div>
+    ${S["Turning point"] ? `<aside class="rc-turn">${md(S["Turning point"])}</aside>` : ""}</div>`;
 }
-
-/** One chapter: question, narration, animation with one "try this" control, takeaway, notes and the way on. */
-export function chapterView(main: HTMLElement, n: number): () => void {
-  const all = chapters(), e = all.find((x) => Number(x.meta.chapter) === n);
-  if (!e) return storyIndex(main);
-  const next = all.find((x) => Number(x.meta.chapter) === n + 1), S = e.sections;
-  // chapter rail: fixed at the side on wide screens, a sticky strip on phones; the current chapter fills as you read
-  const progress = `<nav class="rc-progress" aria-label="Chapter ${n} of ${all.length}">${all.map((x) => { const c = Number(x.meta.chapter);
-    return `<a href="#story/${c}" class="${c === n ? "now" : c < n ? "done" : ""}"${c === n ? ' aria-current="page"' : ""}><i>${c}</i><span>${esc(x.title)}</span></a>`; }).join("")}</nav>`;
-  const page = el("article", "rc-page rc-chapter");
-  const planned = e.meta.status === "planned";
-  page.innerHTML = `${progress}
-    <div class="rc-k hot">Chapter ${n} · ${esc(e.title)}</div>
-    <h1 class="rc-q">${esc(plain(S.Question))}</h1>
-    ${planned ? `<p class="rc-lede">This chapter is still being written. Until then, explore it here:</p><p><a class="rc-btn hot" href="${esc(String(e.meta.see ?? "#lab"))}">Explore now</a></p>` : `
-    <div class="rc-grid"><div class="rc-nar">${md(S.Opening)}</div>${notes(e, "The number")}</div>
-    ${e.meta.animation === "charges" ? chargeFigure(switchSteps(S["From one electron to many"])) : e.meta.animation === "electron" ? electronFigure() : e.meta.core ? coreFigure(String(e.meta.camera ?? "antenna") as Lens) : e.meta.animation === "dipole3d" ? dipoleFigure(String(e.meta.camera ?? "antenna")) : `<a class="rc-soon" href="${esc(String(e.meta.see ?? "#lab"))}"><span class="rc-k">Animation in progress</span><b>See it now in the Radio Lab →</b></a>`}
-    ${S["Turning point"] ? `<section class="rc-turn"><span class="rc-k hot">Turning point</span>${md(S["Turning point"])}</section>` : ""}
-    ${e.meta.core && e.meta.lab === "load" ? coreFigure("cable", "load") : e.meta.core && e.meta.lab === "length" ? coreFigure("antenna", "length") : e.meta.lab === "length" || e.meta.lab === "load" ? dipoleFigure(e.meta.lab === "length" ? "antenna" : "cable", e.meta.lab) : ""}
-    ${e.meta.switchon && S["Switching on"] ? switchFigure(switchSteps(S["Switching on"])) : ""}
-    <div class="rc-grid"><div class="rc-nar">${md(S.After)}<div class="rc-take"><span class="rc-k hot">Takeaway</span>${md(S.Takeaway)}</div></div>
-      <aside class="rc-notes">${e.links.length ? `<span class="rc-k">Go deeper</span>` : ""}<div class="rc-chips">${e.links.map((l) => { const t = vault.resolve(l); return t ? `<a class="chip" href="#${esc(t.id)}">${esc(t.title)}</a>` : `<span class="chip na" title="Atlas entry not written yet">${esc(l.replace(/\[\[|\]\]/g, ""))}</span>`; }).join("")}</div>
-      ${S.References ? `<span class="rc-k">References</span><div class="rc-refs">${md(S.References)}</div>` : ""}</aside></div>`}
-    <nav class="rc-next">${next ? `<a href="#story/${n + 1}"><span class="rc-k">Next · Chapter ${n + 1}</span><b>${esc(next.title)}</b></a>` : `<a href="#lab"><span class="rc-k">The end of the story</span><b>Open the Radio Lab</b></a>`}
-      <a href="#story" class="rc-all"><span class="rc-k">Story</span><b>All chapters</b></a></nav>`;
-  main.replaceChildren(page);
-  main.scrollTop = 0;
-  const onScroll = () => { const max = main.scrollHeight - main.clientHeight; page.style.setProperty("--read", String(max > 0 ? Math.min(1, main.scrollTop / max) : 1)); };
-  main.addEventListener("scroll", onScroll, { passive: true }); onScroll();
-  const unScroll = () => main.removeEventListener("scroll", onScroll);
-  if (planned) return unScroll;
-  if (e.meta.animation === "charges") { const stop = mountCharges(page.querySelector<HTMLElement>(".rc-charges")!); return () => { unScroll(); stop(); }; }
-  if (e.meta.animation === "electron") { const stop = mountElectron(page); return () => { unScroll(); stop(); }; }
-  const coreStops = [...page.querySelectorAll<HTMLElement>(".rc-fig[data-core]")].map((f) => mountCore(f, f.dataset.core as Lens, f.dataset.lab as CoreLab | undefined));
-  const unCore = () => coreStops.forEach((x) => x());
-  const figs = [...page.querySelectorAll<HTMLElement>(".rc-fig[data-d3]")];
-  const sw = page.querySelector<HTMLElement>(".rc-switch:not([data-core])"), swStop0 = sw ? mountSwitch(sw) : () => {}, swStop = () => { swStop0(); unCore(); };
-  const stops = [swStop, ...figs.map((f) => mountDipole(f, f.dataset.d3 as Focus, f.dataset.lab as Lab | undefined))];
-  return () => { unScroll(); stops.forEach((x) => x()); };
+function tryPart(e: Entry) {
+  return (e.meta.lab === "load" ? coreFigure("cable", "load") : e.meta.lab === "length" ? coreFigure("antenna", "length") : "")
+    + (e.meta.switchon && e.sections["Switching on"] ? switchFigure(switchSteps(e.sections["Switching on"])) : "");
+}
+function morePart(e: Entry) {
+  const links = known(e);
+  return `<div class="rc-refs">${md(e.sections.References ?? "")}</div>${links.length ? `<div class="rc-chips">${links.map((t) => `<a class="chip" href="#${esc(t.id)}">${esc(t.title)}</a>`).join("")}</div>` : ""}`;
 }
 
 function notes(e: Entry, key: string) {
-  return e.sections[key] ? `<aside class="rc-notes"><span class="rc-k">${esc(key)}</span><div class="rc-num-note">${md(e.sections[key])}</div></aside>` : "<aside></aside>";
-}
-
-function electronFigure() {
-  return `<figure class="rc-fig"><div class="rc-stage"><canvas aria-label="Perspective view of one electron and its field lines. Drag to turn."></canvas>
-    <div class="rc-cap"><span class="hot">electric field lines</span> · <span class="obs">magnetic field rings</span> · a change of motion sends a ripple of both outward at c</div></div>
-    <div class="rc-try"><span class="rc-k hot">Try this</span>
-      <button class="rc-btn" data-m="shake" aria-pressed="true">One sharp shake</button><button class="rc-btn" data-m="glide">Steady glide</button><button class="rc-btn" data-m="wiggle">Keep shaking</button>
-      <label class="rc-rate">Shake rate <input type="range" min="0.2" max="1.5" step="0.05" value="0.6"><output>0.60 per second</output></label>
-      <button class="rc-btn" data-v="mag" aria-pressed="true">Magnetic field</button><button class="rc-btn" data-v="plane" aria-pressed="true">One slice only</button><button class="rc-btn" data-v="side" aria-pressed="false">Side view</button>
-      <p class="rc-real">Slowed down. Your 2.4 GHz Wi-Fi antenna does this 2.4 billion times a second; an FM station at 100 MHz, 100 million times.</p></div></figure>`;
-}
-
-function mountElectron(page: HTMLElement) {
-  const cv = page.querySelector<HTMLCanvasElement>(".rc-stage canvas")!, anim = electron(cv, colour(cv));
-  const first = page.querySelector<HTMLButtonElement>('[data-m="shake"]')!;
-  if (!seen("story-try")) { first.classList.add("rc-pulse"); first.insertAdjacentHTML("afterend", '<span class="rc-tip">Start here</span>'); }
-  page.querySelectorAll<HTMLButtonElement>(".rc-try button").forEach((b) => b.addEventListener("click", () => { markSeen("story-try"); first.classList.remove("rc-pulse"); page.querySelector(".rc-tip")?.remove(); }));
-  const rate = page.querySelector<HTMLInputElement>(".rc-rate input")!, out = page.querySelector<HTMLOutputElement>(".rc-rate output")!;
-  page.querySelectorAll<HTMLButtonElement>("[data-m]").forEach((b) => b.addEventListener("click", () => {
-    anim.set(b.dataset.m as Motion); page.querySelectorAll("[data-m]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-  }));
-  rate.addEventListener("input", () => { anim.setRate(Number(rate.value)); anim.set("wiggle"); out.textContent = `${Number(rate.value).toFixed(2)} per second`;
-    page.querySelectorAll("[data-m]").forEach((x) => x.setAttribute("aria-pressed", String((x as HTMLElement).dataset.m === "wiggle"))); });
-  page.querySelectorAll<HTMLButtonElement>("[data-v]").forEach((b) => b.addEventListener("click", () => {
-    const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(on));
-    if (b.dataset.v === "plane") anim.setPlane(on); else if (b.dataset.v === "mag") anim.setMag(on); else anim.side(on);
-  }));
-  if (still.matches) { anim.tick(1.3, false); return () => anim.destroy(); }
-  const stop = loop((dt) => anim.tick(dt, true));
-  return () => { stop(); anim.destroy(); };
+  return e.sections[key] ? `<aside class="rc-notes"><div class="rc-num-note">${md(e.sections[key])}</div></aside>` : "<aside></aside>";
 }
 
 type Lab = "length" | "load";
@@ -136,8 +86,8 @@ const zOf = (v: number) => 5 * 200 ** (v / 100), vOf = (z: number) => (100 * Mat
 
 function dipoleFigure(cam: string, lab?: Lab) {
   const views: [Focus, string][] = [["cable", "Inside the cable"], ["antenna", "The antenna"], ["space", "The space around it"]];
-  const head = lab === "length" ? `<div class="rc-fighead"><span class="rc-k hot">Try it</span><b>Change the antenna's length</b><span>Watch the current, the charge and the wave. Past one wavelength the doughnut splits into lobes.</span></div>`
-    : lab === "load" ? `<div class="rc-fighead"><span class="rc-k hot">Try it</span><b>Change what the cable sees at the end</b><span>A 50 Ω cable meets an antenna. Any other impedance turns part of the wave back, and the two waves make a ripple that stays in place.</span></div>` : "";
+  const head = lab === "length" ? `<div class="rc-fighead"><b>Change the antenna's length</b><span>Watch the current, the charge and the wave. Past one wavelength the doughnut splits into lobes.</span></div>`
+    : lab === "load" ? `<div class="rc-fighead"><b>Change what the cable sees at the end</b><span>A 50 Ω cable meets an antenna. Any other impedance turns part of the wave back, and the two waves make a ripple that stays in place.</span></div>` : "";
   const real = lab === "length" ? `<p class="rc-real">The pattern and feed resistance are for a thin wire with a sinusoidal current, the standard textbook model (Balanis, <i>Antenna Theory</i>, ch. 4). The cable is hidden here: away from λ/2 the antenna also adds reactance, so a real cable would not be matched.</p>`
     : lab === "load" ? `<p class="rc-real">Here the antenna is treated as a plain resistance you choose; a real antenna's impedance is set by its length and shape (chapter 3). Spokes: voltage between core and shield. Rings: current. The line above the cable traces the largest voltage each point reaches. At 2.4 GHz in RG-58 (velocity factor 0.66) the quiet spots are 4.1 cm apart.</p>`
     : `<p class="rc-real">One cycle here takes 3 seconds; at 2.4 GHz it takes 0.42 ns, so time is slowed about 7 billion times. The electrons' motion is magnified several trillion times: in a real Wi-Fi antenna each moves less than an atom's width. Near the antenna the real field is more tangled than the spheres show; from about a wavelength out it settles into them.</p>`;
@@ -248,7 +198,7 @@ function mountLab(fig: HTMLElement, lab: Lab, sc: ReturnType<typeof dipole3d>, c
 // ---------- figures on the core scene (src/core/world.ts): same world, same legend, same controls everywhere ----------
 type CoreLab = "load" | "length";
 function coreFigure(lens: Lens, lab?: CoreLab) {
-  const head = lab === "length" ? `<div class="rc-fighead"><span class="rc-k hot">Try it</span><b>Change the antenna's length</b><span>Watch the current, the charge and the field. Past one wavelength the doughnut splits into lobes.</span></div>` : lab === "load" ? `<div class="rc-fighead"><span class="rc-k hot">Try it</span><b>Change what the cable sees at the end</b><span>A 50 Ω cable meets an antenna. Any other impedance turns part of the wave back, and the two waves make a ripple that stays in place.</span></div>` : "";
+  const head = lab === "length" ? `<div class="rc-fighead"><b>Change the antenna's length</b><span>Watch the current, the charge and the field. Past one wavelength the doughnut splits into lobes.</span></div>` : lab === "load" ? `<div class="rc-fighead"><b>Change what the cable sees at the end</b><span>A 50 Ω cable meets an antenna. Any other impedance turns part of the wave back, and the two waves make a ripple that stays in place.</span></div>` : "";
   const real = lab === "length"
     ? "The current is the textbook thin-wire standing wave, I = sin(k(h − |y|))·cos ωt, drawn so its largest value is the same at every length; the fields are computed from it with the light-speed delay. The polar plot, feed resistance and gain come from the same model (Balanis, Antenna Theory, ch. 4). The cable is hidden: away from λ/2 the antenna also adds reactance, so a real cable would not be matched."
     : lab === "load"

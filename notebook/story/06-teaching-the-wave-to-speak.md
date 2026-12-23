@@ -5,6 +5,7 @@ level: story
 chapter: 6
 status: draft
 see: "#lab/signal"
+seeTitle: "Transmit chain: signal"
 next: story-7
 links: ["[[Library]]"]
 ---

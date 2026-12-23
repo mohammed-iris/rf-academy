@@ -28,3 +28,6 @@ export function themeColours(host: Element, names: string[]): Record<string, str
   for (const n of names) { probe.style.color = `var(--${n})`; out[n] = getComputedStyle(probe).color; }
   probe.remove(); return out;
 }
+
+/** Marks the current link in a set. */
+export const current = (a: Element, on: boolean) => (on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));

@@ -35,7 +35,7 @@ export function switchSteps(text: string): string[] {
 
 export function switchFigure(steps: string[]) {
   return `<figure class="rc-fig rc-labfig rc-switch">
-    <div class="rc-fighead"><span class="rc-k hot">Watch it happen</span><b>Switching on</b><span>From the first wave leaving the radio to a steady standing wave on the antenna. The simulation pauses at each step; press Continue.</span></div>
+    <div class="rc-fighead"><b>Switching on</b><span>From the first wave leaving the radio to a steady standing wave on the antenna. The simulation pauses at each step; press Continue.</span></div>
     <div class="rc-labbody"><div class="rc-stage rc-3d"><div class="rc-gl" aria-label="3D view of the radio, the cable and the antenna as the transmitter switches on. Drag to turn, scroll to zoom."></div>
       ${legendStrip()}
       <canvas class="rc-ray rc-scope" aria-hidden="true"></canvas><canvas class="rc-ray rc-armplot" aria-hidden="true"></canvas><div class="rc-stagenav"><button class="rc-btn hot sm" data-go>Switch on</button></div></div>

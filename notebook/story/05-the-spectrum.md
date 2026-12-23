@@ -4,7 +4,8 @@ title: The spectrum
 level: story
 chapter: 5
 status: draft
-see: "#spectrum"
+see: "#atlas"
+seeTitle: "Spectrum atlas"
 next: story-6
 links: ["[[Library]]"]
 ---

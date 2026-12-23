@@ -14,7 +14,7 @@ docker compose up -d --build
 ```
 
 CI runs typecheck, tests and build on every push and PR. `.github/workflows/pages.yml` deploys to GitHub Pages on push to main
-(the app at the root, mock-ups under `/mockups/`). Docker is kept for local use.
+(the app at the root; `scripts/redirects.mjs` forwards old `/mockups/` addresses). Docker is kept for local use.
 
 ## Layout
 
@@ -36,21 +36,25 @@ CI runs typecheck, tests and build on every push and PR. `.github/workflows/page
   chapter 1 figure "From one electron to many" (`src/views/chargefig.ts`, steps in that chapter's section).
 - `src/vault.ts`: parses entries (front matter, `## ` sections, `[[wikilinks]]`, backlinks). Pure and tested.
   `src/notebook.ts` loads `notebook/**/*.md` at build time.
-- `src/main.ts`: app shell (top tabs Story / Atlas / Roadmap / Lab, one sidebar per section, no visible scroll bars) and hash routes: `#home` (default, Radio home), `#story`, `#story/<n>`,
-  `#atlas` (mind map, `src/atlas-tree.ts` + `src/views/atlasmap.ts`), `#spectrum`, `#band-vhf`, `#<entry id>`, `#wifi|microwave|satellite`, `#roadmap`, `#roadmap/<shelf>`
-  (`src/views/roadmap.ts`, frame only), `#lab` (Radio Lab index), `#lab/<id>` (one experiment), `#lab/chain` and `#lab/feed` etc. (transmit chain; `#bench` still redirects). The transmit chain is `src/views/bench.ts`
-  (its 3D view is the core scene) + `src/bench-draw.ts` (side graphs). Add a section: one entry in `TABS` and `SIDE` in `main.ts`.
-- `src/experiments.ts`: the Lab catalogue. It feeds the Lab index, the Lab drop-down in the top bar and the Lab sidebar. Standalone pages
-  live in `experiments/` (copies of Iris's Claude artifacts) or `docs/mockups/`; `src/views/experiment.ts` shows them in a frame with web fonts
-  removed and the bundled three.js r128. To add one: put the file there, add one line to the catalogue and
-  a 480 x 270 screenshot of the page as `experiments/thumbs/<id>.webp`.
+- `src/main.ts`: app shell and hash routes. The header, sidebar and path are the main site's (`src/site.ts`; the original is
+  `src/layouts/Base.astro` in the `mohammed-iris.github.io` repository, with the design and writing rules in its `docs/HANDBOOK.md`).
+  There is no home page here: the bare address, `#home` and `#lab` open the main site's Radio section. Routes: `#story/<n>` and
+  `#story/<n>/try|more`, `#roadmap`, `#atlas/<tab>`, `#spectrum`, `#band-vhf`, `#<entry id>`, `#wifi|microwave|satellite`, `#antennas`,
+  `#lab/<id>`, `#lab/chain` and its stages. Moved addresses are handled in `moved()`. The main site links to these routes: keep them working.
+- `src/experiments.ts`: the catalogue behind the sidebar, the search and the frames. Standalone pages live in `experiments/` or
+  `docs/mockups/`; `src/views/experiment.ts` shows them in a frame with the shared fonts (`src/fonts.ts`) and palette and the bundled
+  three.js r128. To add one: put the file there, add one line to the catalogue and its file name to the glob in `experiment.ts`
+  (`dark: true` if it draws on dark only). Replaced pages go in `ARCHIVE` with the address that took over.
+- `src/views/story.ts`: the story on one page. The chapter strip stays put and the chapter slides in under it; Read, Try it and
+  Sources are parts of a chapter and appear only when they have content.
+- `src/views/atlas.ts`: tabs, items and pages appear once they have a source; nothing says "coming soon" or "not fetched".
 - `src/views/`: spectrum home, entry page, the first-version lessons. `src/animations/`: one module per animation,
   named by an entry's `animation:` front matter.
 - `src/lessons.ts`, `src/draw.ts`: first-version lessons, shown under the shell until they become entries.
 - Control panels (bench side column, story "Try it" figures) use Tweakpane with `@tweakpane/plugin-essentials`, themed
   through the `--tp-*` variables in `src/style.css`. Build new controls with it rather than hand-made sliders.
 - `notebook/`: the entries, one Markdown file each (Obsidian-compatible). `notebook/story/` holds the story chapters
-  (`level: story`, sections Question, Opening, After, Takeaway, The number, References); `src/views/story.ts` lays them out.
+  (`level: story`, sections Question, Opening, After, Takeaway, The number, References; `see` and `seeTitle` link a chapter to its tool).
 
 ## Rules
 
@@ -69,5 +73,6 @@ CI runs typecheck, tests and build on every push and PR. `.github/workflows/page
 - Never use the word "kink" (in copy, labels or docs). Say the field line bends, or a ripple travels outward.
 - No runtime network requests: the single-file build must work offline. Bundle any library.
 - Keep dependencies few; add one only when it does real work (e.g. KaTeX, three.js).
+- No welcome text, tours, placeholders, or instructions for obvious controls. Question titles only where the question is the lesson.
 - Mock up new page types for Iris's review before writing app code for them.
 - Iris prefers brief answers.

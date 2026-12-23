@@ -13,7 +13,7 @@ const md = (text: string) => marked.parse(linkify(text, vault), { async: false }
 
 export function entryView(main: HTMLElement, insp: HTMLElement, e: Entry): () => void {
   const sections = Object.keys(e.sections).filter((h) => h);
-  const ordered = [...ORDER.filter((h) => sections.includes(h)), ...sections.filter((h) => !ORDER.includes(h) && h !== "My notes"), ...(sections.includes("My notes") ? ["My notes"] : [])];
+  const ordered = [...ORDER.filter((h) => sections.includes(h)), ...sections.filter((h) => !ORDER.includes(h) && h !== "My notes"), ...(sections.includes("My notes") ? ["My notes"] : [])].filter((h) => e.sections[h].trim());
   const intro = e.sections[""] ?? "";
   const lede = String(e.meta.summary ?? "");
   const page = el("div", "page");
@@ -27,17 +27,15 @@ export function entryView(main: HTMLElement, insp: HTMLElement, e: Entry): () =>
   for (const h of ordered) {
     const s = el("section", `part${h === "My notes" ? " notes" : ""}`);
     s.id = `s-${h.toLowerCase().replace(/\W+/g, "-")}`;
-    s.innerHTML = `<h2>${esc(h)}</h2><div class="md">${md(e.sections[h]) || '<p class="cap">Empty. Write it in Obsidian.</p>'}</div>${h === "My notes" ? `<p class="cap">From ${esc(e.file)}. Edit in Obsidian; the app never writes here.</p>` : ""}`;
+    s.innerHTML = `<h2>${esc(h)}</h2><div class="md">${md(e.sections[h])}</div>`;
     page.append(s);
   }
 
   const range = Array.isArray(e.meta.range) ? (e.meta.range as number[]) : null;
-  const props: [string, string][] = [["level", String(e.meta.level ?? "")], ["range", range ? `${fmtHz(range[0])} to ${fmtHz(range[1])}` : ""], ["path", Array.isArray(e.meta.path) ? `stage ${e.meta.path[0]}, no. ${e.meta.path[1]}` : ""], ["file", e.file]];
-  const back = vault.backlinks(e.id);
-  insp.innerHTML = `<h3>Outline</h3><div class="card2 l">${ordered.map((h) => `<a href="#${esc(e.id)}" data-to="s-${h.toLowerCase().replace(/\W+/g, "-")}">${esc(h)}</a>`).join("")}</div>
-    <h3>Properties</h3><div class="card2"><dl>${props.filter((p) => p[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>
-    <h3>Links</h3><div class="card2 l">${e.links.map((l) => { const t = vault.resolve(l); return t ? `<a href="#${esc(t.id)}">${esc(t.title)}</a>` : `<span class="na" title="Not written yet">${esc(l)}</span>`; }).join("") || '<p class="cap">None</p>'}</div>
-    <h3>Linked from</h3><div class="card2 l">${back.map((b) => `<a href="#${esc(b.id)}">${esc(b.title)}</a>`).join("") || '<p class="cap">Nothing links here yet</p>'}</div>`;
+  const back = vault.backlinks(e.id), links = e.links.map((l) => vault.resolve(l)).filter((t): t is Entry => !!t);
+  const listed = (title: string, list: Entry[]) => (list.length ? `<h3>${title}</h3><div class="card2 l">${list.map((t) => `<a href="#${esc(t.id)}">${esc(t.title)}</a>`).join("")}</div>` : "");
+  insp.innerHTML = `<h3>Outline</h3><div class="card2 l">${ordered.map((h) => `<a href="#${esc(e.id)}" data-to="s-${h.toLowerCase().replace(/\W+/g, "-")}">${esc(h)}</a>`).join("")}</div>${range ? `
+    <h3>Range</h3><div class="card2">${fmtHz(range[0])} to ${fmtHz(range[1])}</div>` : ""}${listed("Links", links)}${listed("Linked from", back)}`;
   insp.querySelectorAll<HTMLAnchorElement>("[data-to]").forEach((a) => (a.onclick = (ev) => { ev.preventDefault(); document.getElementById(a.dataset.to!)?.scrollIntoView({ behavior: still.matches ? "auto" : "smooth" }); }));
   return () => stop();
 }

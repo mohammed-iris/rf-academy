@@ -3,7 +3,7 @@ import { LESSONS, type Control, type Values, type View } from "../lessons";
 import { constellation, scene, scope, spectrum } from "../draw";
 import { el, loop, still } from "./format";
 
-export function lessonView(main: HTMLElement, insp: HTMLElement, kind: string): () => void {
+export function lessonView(main: HTMLElement, kind: string): () => void {
   const L = LESSONS[kind];
   const app = el("div", "page lesson");
   main.replaceChildren(app);
@@ -34,7 +34,7 @@ export function lessonView(main: HTMLElement, insp: HTMLElement, kind: string): 
     return box;
   };
   app.append(t("h1", "", L.title), t("p", "lede", L.sub));
-  const row = t("div", "row"), note = t("div", "note", "Pick a scenario, then change one value at a time.");
+  const row = t("div", "row"), note = t("div", "note", L.scenarios[0][1]);
   for (const [name, text, set] of L.scenarios) {
     const b = t("button", "btn", name);
     b.onclick = () => { values = { ...L.start, ...set }; note.textContent = text; row.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); update(); };
@@ -60,7 +60,6 @@ export function lessonView(main: HTMLElement, insp: HTMLElement, kind: string): 
   }
   app.append(t("h2", "", "Definitions"), wrap, t("h2", "", "Best practices"), list, t("p", "cap", "Simplified teaching model with typical values. Use vendor data, local regulations and planning tools for real designs."));
   update();
-  insp.innerHTML = `<h3>Lesson</h3><div class="card2"><p>${L.sub}</p></div><h3>Scenarios</h3><div class="card2 l">${L.scenarios.map(([n]) => `<span class="na">${n}</span>`).join("")}</div><p class="cap">Interactive lesson from the first version of RF Academy. It becomes a notebook entry later.</p>`;
   let acc = 0, time = 0;
   return loop((dt) => {
     acc += dt; time += still.matches ? 0 : dt;

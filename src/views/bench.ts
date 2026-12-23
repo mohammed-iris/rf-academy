@@ -41,8 +41,6 @@ const ANTENNAS: { id: string; label: string; kind: AntennaKind; lWl: number; not
   { id: "dip1", label: "Full-wave dipole", kind: "dipole", lWl: 1, note: "Very high feed resistance" },
   { id: "edz", label: "Extended double Zepp", kind: "dipole", lWl: 1.25, note: "1.25 λ, narrow main lobe" },
   { id: "mast", label: "Broadcast mast", kind: "mast", lWl: 0.25, note: "λ/4 tower for MF AM" },
-  { id: "yagi", label: "Yagi-Uda", kind: "yagi", lWl: 0.5, note: "Coming later" },
-  { id: "patch", label: "Patch", kind: "patch", lWl: 0.5, note: "Coming later" },
 ];
 const ENVS = [
   { id: "free", label: "Free space", walls: 0, wallDb: 0 },
@@ -350,8 +348,8 @@ export function benchView(main: HTMLElement, startStage?: string): () => void {
       qa('[data-o="linenote"]').forEach((e) => (e.innerHTML += extra));
     } else if (s.stage === "antenna") {
       setO("forband", `for ${fmtHz(s.hz)}`);
-      setO("antlist", ANTENNAS.map((a) => { const f = suits(a.kind, s.hz), soon = a.note === "Coming later", dis = soon || !f.ok;
-        return `<button class="bx-item" data-ant="${a.id}" aria-pressed="${s.antenna === a.id}" ${dis ? `aria-disabled="true" title="${esc(soon ? "Coming later" : f.why)}"` : ""}><span>${esc(a.label)}</span><small>${esc(dis && !soon ? f.why : a.note)}</small></button>`; }).join(""));
+      setO("antlist", ANTENNAS.map((a) => { const f = suits(a.kind, s.hz), dis = !f.ok;
+        return `<button class="bx-item" data-ant="${a.id}" aria-pressed="${s.antenna === a.id}" ${dis ? `aria-disabled="true" title="${esc(f.why)}"` : ""}><span>${esc(a.label)}</span><small>${esc(dis ? f.why : a.note)}</small></button>`; }).join(""));
       R.phys = fmtLen(k.physM);
       setO("gainBig", `${k.ant.gainDbi.toFixed(2)} dBi`); setO("antsum", `${fmtR(k.ant.rFeed)} at the feed · beamwidth ${k.ant.beamwidthDeg.toFixed(0)}° · ${k.ant.lobes} lobe${k.ant.lobes > 1 ? "s" : ""}`);
       Object.assign(R, { rin: fmtR(k.ant.rFeed), gain: `${k.ant.gainDbi.toFixed(2)} dBi`, bw: `${k.ant.beamwidthDeg.toFixed(0)}°`, pol: "Vertical",
