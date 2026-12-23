@@ -2,7 +2,7 @@
 // Keep the sections, their order and the logo the same in both.
 
 /** Published next to the main site, links are root-relative, so they also work under a custom domain. Elsewhere (a file, localhost) they are absolute. */
-export const siteRoot = (path: string) => (/^\/rf-academy(\/|$)/.test(path) ? "" : "https://mohammed-iris.github.io");
+export const siteRoot = (path: string) => (/^\/rf-academy(\/|$)/.test(path) ? "" : "https://mohammediris.com");
 
 export type SectionId = "radio" | "radar";
 export const SECTIONS = [["radio", "Radio"], ["radar", "Radar"], ["networks", "Networks"], ["apps", "Apps"]] as const;

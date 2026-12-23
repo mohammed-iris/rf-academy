@@ -289,3 +289,18 @@ controls are tabs of native inputs that lay out in columns, not a Tweakpane colu
 - Flat view only, at Iris's request: the rows must line up exactly in time.
 - The main graph zooms and pans (scroll, pinch, drag, or the "Zoom to spikes" button) down to single numbers; Play and the slide slider then cover
   only the part in view.
+
+## Controls (December 2026)
+
+One set of controls for every page and every framed lab, following `docs/HANDBOOK.md` in the main site's repository.
+Pages use `.btn`, `.btn.sm` and `.chip` in `src/style.css`; framed labs get the same shapes from `CONTROLS` in `src/views/experiment.ts`.
+
+| | Pages | Instruments and labs |
+|---|---|---|
+| Height | 44 px | 36 px, 44 px by touch |
+| Corners | 8 px (`--r1`) | 8 px |
+| Text | IBM Plex Sans 14 px, weight 500 | 13 to 14 px |
+| Panels, cards, pictures | 12 px (`--r2`) | 12 px |
+
+- `signal` (`--b-ctl`) marks what is on. `trace` colours sliders, ticks, focus and, in labs, the main button: orange, cyan and violet belong to the fields there.
+- A slider's `<label>` carries `for`. Its readout is an `<output>`, which would otherwise take the label.

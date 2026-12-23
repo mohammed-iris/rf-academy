@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Matched filter step by step</title>
+<title>Matched filter</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* RF Academy night bench. Orange, cyan and violet stay reserved for E, H and power. */
@@ -33,7 +33,7 @@ h1{font-size:15px;font-weight:500;margin:0}
 </style>
 <div class="top"><h1>Matched filter</h1><button id="zoom">Zoom to spikes</button><p id="sum"></p><p id="say"></p><p id="hint">Scroll or pinch to zoom, drag to move</p></div>
 <div id="stage"><canvas id="c" role="img" aria-label="Rows: transmitted pulse, each echo, received signal, sliding sent pattern, products and the resulting spikes"></canvas></div>
-<div class="play"><button id="go">Play</button><label>Slide the sent pattern <output id="oP"></output><input type="range" id="sP" min="0" max="100" step="1" value="0"></label></div>
+<div class="play"><button id="go">Play</button><label for="sP">Slide the sent pattern <output id="oP"></output><input type="range" id="sP" min="0" max="100" step="1" value="0"></label></div>
 <style>
 aside{grid-area:side;background:var(--panel);border-left:1px solid var(--line);padding:14px 18px;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:16px}
 h2{font-size:17px;font-weight:600;margin:0 0 6px}aside p{margin:2px 0 0;font-size:14px;color:var(--mut)}aside label{display:block}
@@ -46,9 +46,9 @@ details{font-size:14px;color:var(--mut)}summary{cursor:pointer;min-height:26px}d
 @media (max-width:560px){#hint{display:none}#say{grid-column:1/-1}#zoom{padding:0 10px;font-size:14.5px}.top{padding:10px 12px 2px;min-height:112px}#sum{font-size:17px}#sum b{font-size:21px}#say{font-size:14.5px}.play{padding:4px 12px 10px;gap:12px}aside{grid-template-columns:minmax(0,1fr);padding:12px}}
 </style>
 <aside>
-<section><h2>Transmitted pulse</h2><label>Pulse width <output id="oT"></output><input type="range" id="sT" min="2" max="30" step="1" value="20"></label><label>Chirp bandwidth <output id="oB"></output><input type="range" id="sB" min="5" max="150" step="5" value="150"></label><p id="info"></p></section>
+<section><h2>Transmitted pulse</h2><label for="sT">Pulse width <output id="oT"></output><input type="range" id="sT" min="2" max="30" step="1" value="20"></label><label for="sB">Chirp bandwidth <output id="oB"></output><input type="range" id="sB" min="5" max="150" step="5" value="150"></label><p id="info"></p></section>
 <section><h2>Echoes, by start time</h2><div id="list"></div><button id="add">Add echo</button></section>
-<section><h2>Receiver noise</h2><label>Echo strength over noise <output id="oN"></output><input type="range" id="sN" min="-20" max="30" step="1" value="20"></label></section>
+<section><h2>Receiver noise</h2><label for="sN">Echo strength over noise <output id="oN"></output><input type="range" id="sN" min="-20" max="30" step="1" value="20"></label></section>
 <section><h2>Spikes found</h2><ul id="found"></ul></section>
 <details><summary>About this model</summary><p>The recording is 50 µs long and opens 400 µs after the pulse was sent. Signals are complex samples, one every 1 ÷ bandwidth, and every product and total is calculated from them. Block shading shows the chirp’s frequency, dark at the start and light at the end.</p><p>Simplified: equal, still jets; each echo arrives with its own wave position; no side-lobe weighting. When you zoom in, the received row is scaled to fill its height. Distances assume the 400 µs start.</p></details>
 </aside>

@@ -20,29 +20,29 @@ const HTML = `<div class="rd-wrap"><div id="left">
 <section id="jet-s"><div class="g">
 <label class="full">Targets<select id="tgt"><option value="one" selected>One jet</option><option value="range">Two jets, different range</option><option value="speed">Two jets, different speed</option><option value="dir">Two jets, different direction</option><option value="form">Tight formation, splits when close</option><option value="own">Two jets, my own gaps</option></select></label>
 <label>Radar cross-section<select id="rcs"><option value="40">Airliner, 40 m²</option><option value="5" selected>Fighter, 5 m²</option><option value="1">Small fighter, 1 m²</option><option value="0.01">Stealthy, 0.01 m²</option></select></label>
-<label>Distance <output id="oR"></output><input type="range" id="dist" min="8" max="118" step="0.5" value="112"></label>
-<label>Height <output id="oH"></output><input type="range" id="alt" min="0.1" max="15" step="0.1" value="9"></label>
-<label>Speed <output id="oV"></output><input type="range" id="spd" min="100" max="700" step="10" value="300"></label>
+<label for="dist">Distance <output id="oR"></output><input type="range" id="dist" min="8" max="118" step="0.5" value="112"></label>
+<label for="alt">Height <output id="oH"></output><input type="range" id="alt" min="0.1" max="15" step="0.1" value="9"></label>
+<label for="spd">Speed <output id="oV"></output><input type="range" id="spd" min="100" max="700" step="10" value="300"></label>
 </div></section>
 <section id="jet2-s"><div class="g">
 <label>Graphs follow<select id="fol"><option value="0">Jet 1</option><option value="1">Jet 2</option></select></label>
-<label>Range gap <output id="oG"></output><input type="range" id="gap" min="-30" max="30" step="0.1" value="15"></label>
-<label>Side gap <output id="oS"></output><input type="range" id="side" min="0" max="20" step="0.1" value="0"></label>
-<label>Extra speed <output id="oX"></output><input type="range" id="dv" min="-30" max="30" step="0.5" value="0"></label>
+<label for="gap">Range gap <output id="oG"></output><input type="range" id="gap" min="-30" max="30" step="0.1" value="15"></label>
+<label for="side">Side gap <output id="oS"></output><input type="range" id="side" min="0" max="20" step="0.1" value="0"></label>
+<label for="dv">Extra speed <output id="oX"></output><input type="range" id="dv" min="-30" max="30" step="0.5" value="0"></label>
 <p class="full">Gaps are measured from jet 1.</p>
 </div></section>
 <section id="radar-s"><div class="g">
 <label>Array size<select id="n"><option value="8">8 × 8 modules</option><option value="16">16 × 16 modules</option><option value="32" selected>32 × 32 modules</option></select></label>
-<label>Module power <output id="oP"></output><input type="range" id="pw" min="1" max="20" step="1" value="10"></label>
+<label for="pw">Module power <output id="oP"></output><input type="range" id="pw" min="1" max="20" step="1" value="10"></label>
 <label class="ck"><input type="checkbox" id="tap">Low side lobes</label>
 <label>Beam control<select id="mode"><option value="auto">Automatic</option><option value="man">I steer the beam</option></select></label>
-<label class="man" hidden>Azimuth <output id="oA"></output><input type="range" id="az" min="-60" max="60" step="0.5" value="0"></label><label class="man" hidden>Elevation <output id="oE"></output><input type="range" id="el" min="0" max="60" step="0.5" value="10"></label>
+<label for="az" class="man" hidden>Azimuth <output id="oA"></output><input type="range" id="az" min="-60" max="60" step="0.5" value="0"></label><label for="el" class="man" hidden>Elevation <output id="oE"></output><input type="range" id="el" min="0" max="60" step="0.5" value="10"></label>
 <label>Airspace clock<select id="rate"><option value="1">Real time</option><option value="10" selected>10 times faster</option><option value="30">30 times faster</option></select></label>
 </div></section>
 <section id="slice-s"><div class="g">
 <label class="ck"><input type="checkbox" id="cutOn" checked>Show the cut plane</label>
 <label class="arrc" hidden>Cut direction<select id="cdir"><option value="h">Horizontal</option><option value="v">Vertical</option><option value="f">Facing the array</option></select></label>
-<label><span id="cutL">Cut azimuth</span> <output id="oC"></output><input type="range" id="cut" min="-60" max="60" step="0.5" value="0"></label>
+<label for="cut"><span id="cutL">Cut azimuth</span> <output id="oC"></output><input type="range" id="cut" min="-60" max="60" step="0.5" value="0"></label>
 <label class="arrc" hidden>Paint<select id="field"><option value="0">Electric field, V/m</option><option value="1">Magnetic field, A/m</option><option value="2">Power flow, W/m²</option></select></label><label class="ck arrc" hidden><input type="checkbox" id="vec" checked>Direction arrows</label>
 <p id="key" style="margin-top:8px"></p>
 </div></section>
