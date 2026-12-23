@@ -61,6 +61,17 @@ labMenu.addEventListener("toggle", () => {
   labMenu.style.left = `${Math.max(8, Math.min(r.left, innerWidth - labMenu.offsetWidth - 8))}px`;
 });
 labMenu.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) labMenu.hidePopover(); });
+// with a mouse it opens on hover; the short delay on leaving lets the pointer cross the gap to the menu
+let closing = 0, hoverAt = -Infinity;
+for (const zone of [drop.parentElement!, labMenu]) {
+  zone.addEventListener("pointerenter", (e) => {
+    if (e.pointerType !== "mouse") return;
+    clearTimeout(closing);
+    if (zone !== labMenu && !labMenu.matches(":popover-open")) { labMenu.showPopover(); hoverAt = performance.now(); }
+  });
+  zone.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { clearTimeout(closing); closing = window.setTimeout(() => labMenu.hidePopover(), 250); } });
+}
+drop.addEventListener("click", (e) => { if (performance.now() - hoverAt < 600) e.preventDefault(); }); // a click right after the hover must not close it again
 let sideOff = false, sideFor: Section | "" = "";
 const setSide = (off: boolean) => { sideOff = off; app.classList.toggle("side-off", off); tg.setAttribute("aria-expanded", String(!off)); };
 tg.onclick = () => setSide(!sideOff);
