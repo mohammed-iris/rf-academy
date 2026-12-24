@@ -7,7 +7,8 @@
     "dev": "vite --port 9810",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build": "vite build && node scripts/single.mjs"
+    "build": "vite build && node scripts/single.mjs",
+    "pages": "node scripts/pages.mjs _site && node scripts/redirects.mjs _site/mockups"
   },
   "devDependencies": {
     "@tweakpane/core": "2.0.5",

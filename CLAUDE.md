@@ -41,6 +41,10 @@ CI runs typecheck, tests and build on every push and PR. `.github/workflows/page
   There is no home page here: the bare address, `#home` and `#lab` open the main site's Radio section. Routes: `#story/<n>` and
   `#story/<n>/try|more`, `#roadmap`, `#atlas/<tab>`, `#spectrum`, `#band-vhf`, `#<entry id>`, `#wifi|microwave|satellite`, `#antennas`,
   `#lab/<id>`, `#lab/chain` and its stages. Moved addresses are handled in `moved()`. The main site links to these routes: keep them working.
+- `src/addresses.ts`: the published path, title and description of every page (`/rf-academy/aesa-radar/` opens `#lab/radar`). Search
+  engines ignore `#`, so a new page needs a line here; hash addresses keep working and turn into the path. Text under a simulation is
+  in `pages/<name>.md`. `src/published.ts` and `scripts/pages.mjs` write one HTML file per page and the sitemap (`npm run pages`).
+  Add new paths to `scripts/rf-academy-routes.txt` in the main site too.
 - `src/experiments.ts`: the catalogue behind the sidebar, the search and the frames. Standalone pages live in `experiments/` or
   `docs/mockups/`; `src/views/experiment.ts` shows them in a frame with the shared fonts (`src/fonts.ts`) and palette and the bundled
   three.js r128. To add one: put the file there, add one line to the catalogue and its file name to the glob in `experiment.ts`
