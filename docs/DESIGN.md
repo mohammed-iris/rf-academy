@@ -289,6 +289,8 @@ controls are tabs of native inputs that lay out in columns, not a Tweakpane colu
 - Flat view only, at Iris's request: the rows must line up exactly in time.
 - The main graph zooms and pans (scroll, pinch, drag, or the "Zoom to spikes" button) down to single numbers; Play and the slide slider then cover
   only the part in view.
+- The text under it (`pages/matched-filter.md`) runs story, notes (PRI, PRF, duty cycle), calculations, parameter table, from
+  Iris's own notes. The table's example is a 150 MHz chirp at a 1 kHz PRF.
 
 ## Controls (December 2026)
 
