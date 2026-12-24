@@ -18,6 +18,8 @@ import { entryView } from "./views/entry";
 import { lessonView } from "./views/lesson";
 import { linkBudgetView } from "./views/linkbudget";
 import { spectrumView } from "./views/spectrum";
+import { SITE, addressOf, routeOfPath, urlOf, type Address } from "./addresses";
+import { pageText } from "./pagetext";
 
 document.head.append(Object.assign(document.createElement("style"), { textContent: FONT_CSS }));
 document.documentElement.classList.add("mode-beginner"); // plain names first, technical names beside them
@@ -87,14 +89,29 @@ function moved(h: string): string | undefined {
   return h.startsWith("lab/") ? ARCHIVE[h.slice(4)]?.to.slice(1) : undefined;
 }
 
-let cleanup = () => {}, shown = "";
+/** Beside the main site every page has a path (src/addresses.ts). In a file or on localhost the "#" address stays. */
+function settle(h: string): Address | undefined {
+  const at = addressOf(h);
+  if (ROOT === "" && at) history.replaceState(null, "", urlOf(at.page) + (at.exact ? "" : `#${h}`));
+  return at?.page;
+}
+/** The words under a simulation. */
+function about(a: Address) {
+  const text = document.createElement("article"); text.className = "page lab-notes under"; text.innerHTML = pageText(a.text!);
+  main.append(text); main.classList.add("has-text");
+}
+
+let cleanup = () => {}, shown = "", last = "";
 function route() {
-  let h = location.hash.slice(1);
+  let h = location.hash.slice(1) || routeOfPath(location.pathname) || "";
   try { h = decodeURIComponent(h); } catch { /* a damaged address, e.g. "#%": use it as it is */ }
   const to = moved(h);
   if (to === "home") { location.replace(`${ROOT}/radio/`); return; }
   if (to) { h = to; history.replaceState(null, "", `#${h}`); }
-  cleanup(); cleanup = () => {};
+  const page = settle(h);
+  if (h === last) return; // a "#" address and the path it turned into are one visit
+  last = h;
+  cleanup(); cleanup = () => {}; main.classList.remove("has-text");
   app.classList.remove("fit"); app.classList.add("no-insp"); insp.replaceChildren();
   let section: SectionId = "radio", at = `#${h}`, title = "", trail: [string, string][] = [], keep = false;
   const inspector = () => app.classList.remove("no-insp"), instrument = () => app.classList.add("fit");
@@ -128,7 +145,9 @@ function route() {
   }
   shown = at;
   const label = SECTIONS.find(([id]) => id === section)![1];
-  document.title = `${title} · Resonant Curiosity`;
+  if (page?.text) about(page);
+  document.title = page ? `${page.title} · Mohammed Iris` : `${title} · Resonant Curiosity`;
+  if (page) { document.querySelector("link[rel=canonical]")?.setAttribute("href", SITE + urlOf(page)); document.querySelector("meta[name=description]")?.setAttribute("content", page.about); }
   path.innerHTML = [[`${ROOT}/`, "Home"], [`${ROOT}/${section}/`, label], ...trail].map(([to, t]) => `${link(to, t)}<span>/</span>`).join("") + `<b>${esc(title)}</b>`;
   // pages without a heading of their own (frames, the atlas, the bench) are named by the path
   if (!main.querySelector("h1")) { const b = path.querySelector("b")!; b.setAttribute("role", "heading"); b.setAttribute("aria-level", "1"); }
@@ -139,5 +158,5 @@ function route() {
   setMenu(false);
   if (!keep) main.scrollTop = 0;
 }
-addEventListener("hashchange", route);
+addEventListener("hashchange", route); addEventListener("popstate", route);
 route();

@@ -383,3 +383,8 @@ a.at-ref:hover{border-color:var(--ink)}.at-ref b{font-weight:600;overflow-wrap:a
 .rc-next{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.rc-next .fwd{text-align:right}.rc-next a span{color:var(--mut);font-size:14px}
 .rc-chapter .rc-refs{max-width:70ch;margin:24px 0}
 @media(prefers-reduced-motion:reduce){.st-line{transition:none}}
+
+/* Text under a simulation: the instrument fills the page but for a strip that shows there is more below. */
+.app .main.has-text{overflow:auto}.main.has-text>:first-child:not(.page){height:calc(100% - 64px)}
+.under{border-top:1px solid var(--line);padding-top:18px}.under h2:first-child{margin-top:0}.lb+.under{max-width:1000px}
+@media(max-width:1000px){.main.has-text>.bench{height:auto}}
