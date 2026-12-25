@@ -25,6 +25,7 @@ export const LAB: Group[] = [
     { id: "radar", title: "AESA radar", text: "10 GHz array against one or two jets, with range and Doppler processing.", page: "#lab/radar" },
     { id: "radar-trainer", title: "Surface radar trainer", text: "Live PPI with sea clutter, rain, CFAR and tracking.", file: "surface-radar-trainer.html", dark: true },
     { id: "matched-filter", title: "Matched filter", text: "Correlating a 20 µs chirp against overlapping echoes.", file: "matched-filter.html", dark: true },
+    { id: "fmcw", title: "FMCW radar", text: "Two echoes of a 250 MHz sweep, mixed down to beats and sorted by an FFT.", file: "fmcw-radar.html", dark: true },
   ] },
   { section: "radar", title: "Notes", items: [
     { id: "chirp", title: "Chirp and pulse compression", text: "Range resolution from a long pulse, with a worked example.", file: "chirp.md" },

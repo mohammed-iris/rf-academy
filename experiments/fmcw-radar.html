@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FMCW radar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* RF Academy night bench. Orange, cyan and violet stay reserved for E, H and power. */
+:root{color-scheme:dark;--bg:#0a1b22;--plot:#0a161c;--panel:#0d1a21;--line:#1f4350;--ink:#e9f3f4;--dim:#a9c6c6;--tx:#8fb8ff;--a:#7ee2c8;--b:#ffd968;--rx:#e9f3f4}
+html,body{height:100%}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "IBM Plex Sans",system-ui,sans-serif}
+main{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:100%;min-height:600px}
+aside{padding:16px;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;scrollbar-width:none}
+h1{font-size:24px;line-height:1.1;font-weight:800;margin:0 0 4px}
+h2{font-size:15px;font-weight:600;margin:16px 0 6px}
+p{margin:0 0 6px;font-size:14px;color:var(--dim)}
+.f{display:grid;grid-template-columns:1fr 104px 18px;gap:0 8px;align-items:center;font-size:14px}
+.f input[type=range]{grid-column:1/4;width:100%;height:28px;margin:0}
+input[type=number]{font:16px system-ui,sans-serif;width:100%;padding:5px 6px;border:1px solid var(--line);border-radius:4px;background:var(--plot);color:var(--ink)}
+.g{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 14px system-ui,sans-serif;min-height:34px;padding:4px 10px;border:1px solid var(--line);border-radius:4px;background:var(--plot);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}:focus-visible{outline:2px solid var(--tx);outline-offset:1px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:3px 0 3px 7px;border-top:1px solid var(--line);font-weight:400}td:first-child{text-align:left;padding-left:0;color:var(--dim)}th{border:0;font-weight:600}
+section{display:flex;flex-direction:column;padding:10px 14px 8px}
+.plot{flex:1 1 0;min-height:0;position:relative;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;padding-bottom:6px}
+.bar span{color:var(--dim);margin-right:2px}.bar span+button~span{margin-left:10px}
+@media(max-width:1000px){main{grid-template-columns:236px minmax(0,1fr)}aside{padding:12px}section{padding:8px 10px}}
+@media(max-width:680px){main{display:flex;flex-direction:column;height:auto}aside{border:0;border-bottom:1px solid var(--line)}.plot{flex:none;height:680px}button{min-height:44px}}
+details{font-size:14px;color:var(--dim);margin-top:14px}summary{cursor:pointer;min-height:26px}details p{margin:6px 0 0}
+</style></head><body>
+<main>
+<aside>
+<h1>FMCW radar</h1>
+<p>A sweep from 10.25 to 10.5 GHz in 1 ms. Waves are drawn slowed down.</p>
+<h2>Targets</h2>
+<div class="f"><label for="An" style="color:var(--a);font-weight:600">Target A</label><input id="An" type="number" min="500" max="20000" step="0.1"><span>m</span><input id="A" type="range" min="500" max="20000" step="1" aria-label="Target A distance"></div>
+<div class="f"><label for="Bn" style="color:var(--b);font-weight:600">Target B</label><input id="Bn" type="number" min="500" max="20000" step="0.1"><span>m</span><input id="B" type="range" min="500" max="20000" step="1" aria-label="Target B distance"></div>
+<h2>Presets</h2><div class="g" id="pre"></div>
+<h2>From beat to distance</h2>
+<table><tr><th></th><th style="color:var(--a)">A</th><th style="color:var(--b)">B</th></tr>
+<tr><td>Beat (MHz)</td><td id="fa"></td><td id="fb"></td></tr>
+<tr><td>Delay (µs)<br>beat ÷ 0.25</td><td id="da"></td><td id="db"></td></tr>
+<tr><td>Range (m)<br>delay × c ÷ 2</td><td id="ra"></td><td id="rb"></td></tr></table>
+<p id="sep" style="margin-top:8px" aria-live="polite"></p>
+<details><summary>About this model</summary><p>Beats, delays, ranges and the FFT output are calculated for the full 250 MHz sweep. The drawn waves have 26 cycles where the real sweep has about 10 million, and their delays are about twice as long as real ones.</p><p>Simplified: still targets, B at 0.6 of A’s strength at any range, no noise, no transmit leakage and no side-lobe weighting. Each echo is seen from its arrival to the end of the sweep.</p></details>
+</aside>
+<section>
+<div class="bar"><span>Time</span><button id="all">Whole sweep</button><button data-tz="0.4" aria-label="Zoom time in">+</button><button data-tz="2.5" aria-label="Zoom time out">−</button><span>Range</span><button id="full">20 km</button><button id="fit">Fit targets</button><button data-rz="0.4" aria-label="Zoom range in">+</button><button data-rz="2.5" aria-label="Zoom range out">−</button></div>
+<div class="plot"><canvas id="c" role="img" tabindex="0" aria-label="Signal rows"></canvas></div>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),C=299792458,P=2*Math.PI,F0=10.25e9,K=2.5e11,T=1e-3,MB=.6,RM=20000;
+const N0=6,N1=40,DM=.25;
+const s={A:10500,B:9500,tc:.5,tw:1,rc:10000,rw:RM};
+const cv=$('c'),g=cv.getContext('2d'),F=(n,d)=>n.toLocaleString('en',{minimumFractionDigits:d,maximumFractionDigits:d}),cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+let W,H,L=132,rowY=[],anim=0,pend=0,col={};
+const css=v=>{const e=document.createElement('i');e.style.color=`var(--${v})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c};
+const theme=()=>{for(const k of['plot','ink','dim','line','tx','a','b','rx'])col[k]=css(k);ask()};
+const ph=t=>P*(N0*t+N1*t*t/2),dl=R=>R/RM*DM;
+/* maths: tested in tests/fmcw.test.ts */
+const beatOf=R=>K*2*R/C,delayOf=R=>2*R/C,extraCycles=gap=>gap/(C/(2*K*T));
+const sinc=x=>Math.abs(x)<1e-9?1:Math.sin(x)/x;
+/** Size of the FFT output at range R for targets [range, strength]: each echo adds up from its arrival to the end of the sweep. */
+function spectrumAt(R,targets){const ft=beatOf(R);let x=0,y=0;for(const[r,m]of targets){const d=delayOf(r),l=T-d,w=K*d-ft,p=P*((((F0*d-K*d*d/2)%1)+w*(d+l/2))%1),v=m*l/T*sinc(P*w*l/2);x+=v*Math.cos(p);y+=v*Math.sin(p)}return Math.hypot(x,y)}
+/* end maths */
+const mag=R=>spectrumAt(R,[[s.A,1],[s.B,MB]]);
+function draw(){
+const dpr=Math.min(devicePixelRatio||1,2);W=cv.parentElement.clientWidth;H=cv.parentElement.clientHeight;const w=Math.round(W*dpr),hh=Math.round(H*dpr);if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh}
+g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+const u=(H-42)/6.8;rowY=[];let y=0;for(let i=0;i<6;i++){const h=i<5?u:u*1.8;if(i===5)y+=20;rowY.push([y,h-6]);y+=h}
+const da=dl(s.A),db=dl(s.B),us=R=>F(delayOf(R)*1e6,1)+' µs later';
+const lab=[['Transmitted','Rising chirp','tx'],['Echo A',us(s.A),'a'],['Echo B',us(s.B),'b'],['Received','Echo A + echo B','rx'],['Mixed','Received × sent','rx'],['FFT output','One peak per target','rx']];
+g.textBaseline='middle';g.lineWidth=1;lab.forEach(([a,b,c],i)=>{const[ry,h]=rowY[i];g.fillStyle=col.plot;g.strokeStyle=col.line;g.fillRect(L,ry,W-L,h);g.strokeRect(L+.5,ry+.5,W-L-1,h);g.textAlign='left';g.fillStyle=col[c];g.font='600 15px "IBM Plex Sans",system-ui,sans-serif';g.fillText(a,0,ry+h/2-8);g.fillStyle=col.dim;g.font='13px "IBM Plex Sans",system-ui,sans-serif';g.fillText(b,0,ry+h/2+10)});
+const row=(i,f)=>{const[ry,h]=rowY[i];g.save();g.beginPath();g.rect(L+1,ry+1,W-L-2,h-1);g.clip();f(ry+h/2,h/2-5,ry,h);g.restore()};
+const t0=s.tc-s.tw/2,n=W-L,line=(fn,m,k,c,lw)=>{g.beginPath();g.strokeStyle=c;g.lineWidth=lw;for(let x=0;x<=n;x++){const v=m-fn(t0+x/n*s.tw)*k;x?g.lineTo(L+x,v):g.moveTo(L,v)}g.stroke()};
+const tx=t=>Math.cos(ph(t)),ea=t=>t<da?0:Math.cos(ph(t-da)),eb=t=>t<db?0:MB*Math.cos(ph(t-db)),rx=t=>ea(t)+eb(t);
+const beat=t=>(t<da?0:Math.cos(ph(t)-ph(t-da)))+(t<db?0:MB*Math.cos(ph(t)-ph(t-db)));
+row(0,(m,k)=>line(tx,m,k,col.tx,2));row(1,(m,k)=>line(ea,m,k,col.a,2));row(2,(m,k)=>line(eb,m,k,col.b,2));row(3,(m,k)=>line(rx,m,k/1.6,col.rx,2));
+row(4,(m,k)=>{g.globalAlpha=.4;line(t=>2*rx(t)*tx(t),m,k/3.2,col.rx,1);g.globalAlpha=1;line(beat,m,k/3.2,col.rx,3)});
+const X=r=>L+(r-s.rc+s.rw/2)/s.rw*n;
+row(5,(m,k,ry,h)=>{const b=ry+h-8,far=s.rw/n>.3,top=Math.max(1,far?1:mag(s.A)),Y=v=>b-v/top*(h-34);
+g.lineWidth=2.5;g.strokeStyle=col.rx;g.beginPath();if(far){g.moveTo(L,b);g.lineTo(W,b)}else for(let x=0;x<=n*2;x++){const v=Y(mag(s.rc+(x/n/2-.5)*s.rw));x?g.lineTo(L+x/2,v):g.moveTo(L,v)}g.stroke();
+g.font='600 14px "IBM Plex Sans",system-ui,sans-serif';[[s.A,1,'a','A',s.A>=s.B],[s.B,MB,'b','B',s.B>s.A]].forEach(([r,v,c,t,right])=>{const x=X(r);g.strokeStyle=g.fillStyle=col[c];g.beginPath();if(far){g.lineWidth=3;g.moveTo(x,b);g.lineTo(x,Y(v))}else{g.lineWidth=1;g.setLineDash([5,4]);g.moveTo(x,b);g.lineTo(x,ry+22)}g.stroke();g.setLineDash([]);g.textAlign=right?'left':'right';g.fillText(t,x+(right?3:-3),far?Y(v)-9:ry+12)})});
+g.font='13px "IBM Plex Sans",system-ui,sans-serif';g.fillStyle=col.dim;const axis=(yy,l,m,r)=>{[['left',l,L],['center',m,(L+W)/2],['right',r,W]].forEach(([a,t,x])=>{g.textAlign=a;g.fillText(t,x,yy)})};
+const pc=v=>F(v*100,s.tw<.1?1:0)+'% of sweep',rd=s.rw<50?1:0;
+axis(rowY[4][0]+rowY[4][1]+12,pc(t0),'Time',pc(t0+s.tw));axis(rowY[5][0]+rowY[5][1]+12,F(s.rc-s.rw/2,rd)+' m','Range',F(s.rc+s.rw/2,rd)+' m');
+cv.setAttribute('aria-label',`Six signal rows. FFT peaks for targets at ${F(s.A,1)} m and ${F(s.B,1)} m.`)}
+function side(){for(const k of['A','B']){if(document.activeElement!==$(k+'n'))$(k+'n').value=+s[k].toFixed(1);$(k).value=s[k];const l=k.toLowerCase(),d=delayOf(s[k]);$('f'+l).textContent=F(beatOf(s[k])/1e6,3);$('d'+l).textContent=F(d*1e6,3);$('r'+l).textContent=F(s[k],1)}
+const gap=Math.abs(s.A-s.B),n=extraCycles(gap);$('sep').textContent=`Gap ${F(gap,1)} m = ${F(n,n<10?1:0)} extra beat cycles in the real sweep. `+(n<.99?'Under 1, so the peaks merge.':n<1.5?'About 1: the limit of separation.':'More than 1, so two peaks.')}
+function ask(){if(!pend)pend=requestAnimationFrame(()=>{pend=0;draw()})}
+function lim(){s.tw=cl(s.tw,.02,1);s.tc=cl(s.tc,s.tw/2,1-s.tw/2);s.rw=cl(s.rw,2,RM);s.rc=cl(s.rc,s.rw/2,RM-s.rw/2)}
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function go(to){cancelAnimationFrame(anim);const a={...s},st=performance.now(),D=calm.matches?0:450,f=n=>{const u=D?cl((n-st)/D,0,1):1,e=u*u*(3-2*u);for(const[w,c]of[['tw','tc'],['rw','rc']])if(to[w]){s[w]=a[w]*(to[w]/a[w])**e;const q=a[w]===to[w]?e:(a[w]-s[w])/(a[w]-to[w]);s[c]=a[c]+(to[c]-a[c])*q}lim();draw();if(u<1)anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f)}
+const fit=()=>{const w=cl(Math.abs(s.A-s.B)*3,12,RM);return{rw:w,rc:cl((s.A+s.B)/2,w/2,RM-w/2)}};
+$('pre').innerHTML=[['Near and far',15000,3000],['1 km apart',10500,9500],['100 m',10500,10400],['3 m',10500,10497],['1 m',10500,10499],['0.6 m',10500,10499.4],['0.3 m',10500,10499.7]].map(p=>`<button data-a="${p[1]}" data-b="${p[2]}">${p[0]}</button>`).join('');
+$('pre').onclick=e=>{const d=e.target.dataset;if(!d.a)return;s.A=+d.a;s.B=+d.b;side();go(fit())};
+for(const k of['A','B'])for(const id of[k,k+'n'])$(id).oninput=e=>{const v=+e.target.value;if(!(v>=500&&v<=RM))return;s[k]=v;side();ask()};
+for(const id of['An','Bn'])$(id).onblur=()=>setTimeout(side);
+$('all').onclick=()=>go({tw:1,tc:.5});$('full').onclick=()=>go({rw:RM,rc:RM/2});$('fit').onclick=()=>go(fit());
+document.querySelectorAll('[data-tz]').forEach(b=>b.onclick=()=>go({tw:cl(s.tw*b.dataset.tz,.02,1),tc:s.tc}));
+document.querySelectorAll('[data-rz]').forEach(b=>b.onclick=()=>go({rw:cl(s.rw*b.dataset.rz,2,RM),rc:s.rc}));
+const isR=y=>rowY[5]&&y>=rowY[5][0]-6;
+cv.addEventListener('wheel',e=>{if(e.offsetX<L)return;e.preventDefault();cancelAnimationFrame(anim);const u=(e.offsetX-L)/(W-L)-.5,[w,c]=isR(e.offsetY)?['rw','rc']:['tw','tc'],p=s[c]+u*s[w];s[w]*=Math.exp(cl(e.deltaY,-150,150)*(e.ctrlKey?.012:.004));lim();s[c]=p-u*s[w];lim();ask()},{passive:false});
+let dr=null;
+cv.onpointerdown=e=>{if(e.offsetX<L||e.button)return;cancelAnimationFrame(anim);cv.setPointerCapture(e.pointerId);dr={x:e.offsetX,r:isR(e.offsetY)};cv.style.cursor='grabbing'};
+cv.onpointermove=e=>{if(!dr)return;const k=(e.offsetX-dr.x)/(W-L);dr.x=e.offsetX;if(dr.r)s.rc-=k*s.rw;else s.tc-=k*s.tw;lim();ask()};
+cv.onpointerup=cv.onpointercancel=()=>{dr=null;cv.style.cursor=''};
+const ro=new ResizeObserver(ask);ro.observe(cv.parentElement);
+cv.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d)return;e.preventDefault();if(e.shiftKey)s.rc+=d*s.rw/10;else s.tc+=d*s.tw/10;lim();ask()};
+document.fonts?.ready.then(ask);side();theme();
+}
+</script></body></html>

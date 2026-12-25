@@ -294,6 +294,15 @@ controls are tabs of native inputs that lay out in columns, not a Tweakpane colu
   Iris's own notes. The table's example is a 150 MHz chirp at a 1 kHz PRF.
   The four-panel figure above the table is written by `node scripts/timing-figure.mjs`, to scale, from the same values.
 
+## FMCW radar (December 2026)
+
+- `#lab/fmcw` (`experiments/fmcw-radar.html`): transmitted chirp, echo A, echo B, their sum, the product with the transmitted signal and the FFT
+  output. The five time rows zoom and pan together, the range row on its own.
+- The waves are symbolic, at Iris's request: at real scale they fill the rows as solid blocks. Beats, delays, ranges and the FFT output are
+  calculated for the real sweep (10.25 to 10.5 GHz in 1 ms); the maths between the `maths` marks is tested in `tests/fmcw.test.ts`.
+- No noise, test pattern or close-up view, at Iris's request.
+- The text under it (`pages/fmcw-radar.md`) runs story, notes, calculations, comparison table with the matched filter page's pulsed radar.
+
 ## Controls (December 2026)
 
 One set of controls for every page and every framed lab, following `docs/HANDBOOK.md` in the main site's repository.
