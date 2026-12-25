@@ -49,9 +49,11 @@ export const ADDRESSES: Address[] = [
     ["lab/radar", "aesa-radar", "AESA radar", "AESA radar simulator: beam steering and Doppler", "A 10 GHz phased array against one or two jets, with range and Doppler processing.", "aesa-radar"],
     ["lab/radar-trainer", "surface-radar-trainer", "Surface radar trainer", "Surface radar trainer: PPI, CFAR and tracking", "A live PPI with sea clutter, rain, CFAR detection and tracking.", "surface-radar-trainer"],
     ["lab/matched-filter", "matched-filter", "Matched filter", "Matched filter simulation for radar", "Correlating a 20 µs chirp against overlapping echoes, sample by sample.", "matched-filter"],
+    ["lab/fmcw", "fmcw-radar", "FMCW radar", "FMCW radar simulator: beat frequency and FFT", "Two echoes of a 250 MHz sweep mixed with the transmitted signal, and the FFT that turns their beats into range.", "fmcw-radar"],
   ]),
   ...rows("radar", "Notes", [
     ["lab/chirp", "pulse-compression", "Chirp and pulse compression", "Chirp and pulse compression explained", "How a chirp gives a long radar pulse the range resolution of a short one, with a worked example."],
+    ["lab/pulsed-fmcw", "pulsed-and-fmcw-radar", "Pulsed and FMCW radar", "Pulsed vs FMCW radar: diagrams and equations", "Pulsed and FMCW radar compared: timing, energy, receiver, range, resolution, speed and blind range, with a worked example."],
   ]),
 ];
 

@@ -8,7 +8,7 @@ import three from "../../experiments/vendor/three.r128.min.txt?raw";
 
 const raw = import.meta.glob<string>([
   "../../docs/mockups/{antenna-length-lab,one-electron,roadmap,standing-waves}.html",
-  "../../experiments/{electron-ripples,matched-filter,radiating-electron,surface-radar-trainer}.html", "../../experiments/*.md",
+  "../../experiments/{electron-ripples,fmcw-radar,matched-filter,radiating-electron,surface-radar-trainer}.html", "../../experiments/*.md",
 ], { query: "?raw", import: "default", eager: true });
 const FILES = new Map(Object.entries(raw).map(([path, text]) => [path.split("/").pop()!, text]));
 
