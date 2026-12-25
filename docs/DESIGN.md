@@ -301,7 +301,9 @@ controls are tabs of native inputs that lay out in columns, not a Tweakpane colu
 - The waves are symbolic, at Iris's request: at real scale they fill the rows as solid blocks. Beats, delays, ranges and the FFT output are
   calculated for the real sweep (10.25 to 10.5 GHz in 1 ms); the maths between the `maths` marks is tested in `tests/fmcw.test.ts`.
 - No noise, test pattern or close-up view, at Iris's request.
-- The text under it (`pages/fmcw-radar.md`) runs story, notes, calculations, comparison table with the matched filter page's pulsed radar.
+- The text under it (`pages/fmcw-radar.md`) runs story, notes, calculations.
+- `#lab/pulsed-fmcw` (`experiments/pulsed-fmcw.md`) compares pulsed and FMCW radar in words, equations, tables and five figures. The figures are
+  written by `node scripts/compare-figures.mjs`; change values there, then in the text.
 
 ## Controls (December 2026)
 

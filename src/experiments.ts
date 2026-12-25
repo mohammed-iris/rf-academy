@@ -29,6 +29,7 @@ export const LAB: Group[] = [
   ] },
   { section: "radar", title: "Notes", items: [
     { id: "chirp", title: "Chirp and pulse compression", text: "Range resolution from a long pulse, with a worked example.", file: "chirp.md" },
+    { id: "pulsed-fmcw", title: "Pulsed and FMCW radar", text: "The two compared: timing, energy, receivers, equations and limits.", file: "pulsed-fmcw.md" },
   ] },
 ];
 

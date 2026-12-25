@@ -53,6 +53,7 @@ export const ADDRESSES: Address[] = [
   ]),
   ...rows("radar", "Notes", [
     ["lab/chirp", "pulse-compression", "Chirp and pulse compression", "Chirp and pulse compression explained", "How a chirp gives a long radar pulse the range resolution of a short one, with a worked example."],
+    ["lab/pulsed-fmcw", "pulsed-and-fmcw-radar", "Pulsed and FMCW radar", "Pulsed vs FMCW radar: diagrams and equations", "Pulsed and FMCW radar compared: timing, energy, receiver, range, resolution, speed and blind range, with a worked example."],
   ]),
 ];
 
