@@ -18,7 +18,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource-variable/newsreader": "^6.0.2",
     "@fontsource/ibm-plex-sans": "^5.3.1",
     "@tweakpane/plugin-essentials": "0.2.1",
     "marked": "18.4.2",
